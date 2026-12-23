@@ -1,0 +1,71 @@
+{
+  "id": "ar5rm",
+  "name": "AR-5RM",
+  "title": "Radio Mod CPS",
+  "page": "AR-5RM_CPS.html",
+  "ui_firmware": "AR-5RM_UI_{}.BF",
+  "art_size": [
+    80,
+    64
+  ],
+  "ui_keys": "All of them have two more keys",
+  "apps": [
+    "settings",
+    "text",
+    "chanmgr",
+    "searchqt",
+    "spectrum",
+    "bandsweep",
+    "foxhunt",
+    "rptfinder",
+    "fm"
+  ],
+  "baseline": {
+    "file": "AR-5RM_NRF_BASELINE.BF",
+    "name": "AR-5RM NRF baseline"
+  },
+  "uis": [
+    {
+      "id": "current",
+      "name": "Current",
+      "by": "this project, December 2026",
+      "theme": "NIGHT OPS",
+      "about": "Brackets around the side in use, symbols for power, bandwidth and tones, and a numbered signal meter."
+    },
+    {
+      "id": "clean",
+      "name": "Clean",
+      "by": "this project, November 2026",
+      "theme": "CLEAN BLUE",
+      "about": "Plain panels with large, thin digits. Power, tone and shift are written out."
+    },
+    {
+      "id": "rounded",
+      "name": "Rounded",
+      "by": "this project, November 2026",
+      "theme": "CLASSIC RED",
+      "about": "Bold rounded letters, filled labels and a solid bar for the selected row."
+    },
+    {
+      "id": "original",
+      "name": "Original",
+      "by": "jakegarrett13-afk, UV-5RM Radio Mod",
+      "theme": "ORIGINAL RED",
+      "about": "The UI this firmware started with: both sides always shown, and your startup picture behind the menus."
+    },
+    {
+      "id": "yetifeng",
+      "name": "Yetifeng",
+      "by": "bryceroyal, Yetifeng5RM",
+      "theme": "YETIFENG",
+      "about": "Huge digits for the side in use, with its band, step and tones below, and menus in large letters."
+    },
+    {
+      "id": "kestrel",
+      "name": "Kestrel",
+      "by": "polystirenman, UV-5RM-Kestrel",
+      "theme": "KESTREL",
+      "about": "A card for each side. With dual watch off, the second card shows six settings instead."
+    }
+  ]
+}

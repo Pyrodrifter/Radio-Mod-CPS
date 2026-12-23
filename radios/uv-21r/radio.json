@@ -1,0 +1,78 @@
+{
+  "id": "uv21r",
+  "name": "UV-21R",
+  "title": "UV-21R Radio Mod CPS",
+  "page": "UV-21R_CPS.html",
+  "ui_firmware": "UV-21R_UI_{}.BF",
+  "art_size": [
+    64,
+    80
+  ],
+  "ui_keys": "In all of them the centre key opens the mode menu, and there are two more keys",
+  "apps": [
+    "settings",
+    "text",
+    "chan mgr",
+    "search qt scan",
+    "radio watch",
+    "satellite rx",
+    "arcade",
+    "puzzles",
+    "fm"
+  ],
+  "release": {
+    "version": "v1.0.3",
+    "date": "2026-12-23",
+    "file": "UV-21R_NRF_v1.0.3.BF",
+    "commit": "d43b685a0fb314a82c412b5cb34150ff6ebdcfb1",
+    "repo": "Pyrodrifter/UV-21R-Radio-Mod"
+  },
+  "old_firmware": {
+    "e91726c85b839ce5499269c0d9a81b473ce183d62f6a7b195a24d78eb895ad38": "UV-21R Radio Mod v1.0.2, which can transmit on part of the airband",
+    "48ca2a1c7e9ef856cbda028bcc13ecb23a9e033138df227d0bbefac6e1ea91b2": "UV-21R Radio Mod v1.0.1, which transmits without voice"
+  },
+  "uis": [
+    {
+      "id": "current",
+      "name": "Current",
+      "by": "this project, December 2026",
+      "theme": "NIGHT OPS",
+      "about": "The channel name as large as it fits, symbols for power, bandwidth and tones, and a numbered signal meter."
+    },
+    {
+      "id": "clean",
+      "name": "Clean",
+      "by": "this project, November 2026",
+      "theme": "CLEAN BLUE",
+      "about": "Plain panels with tall, thin letters. Power, tone and shift are written out."
+    },
+    {
+      "id": "rounded",
+      "name": "Rounded",
+      "by": "this project, November 2026",
+      "theme": "CLASSIC RED",
+      "about": "Bold rounded letters, filled labels and a solid bar for the selected row."
+    },
+    {
+      "id": "original",
+      "name": "Original",
+      "by": "jakegarrett13-afk, UV-5RM Radio Mod",
+      "theme": "ORIGINAL RED",
+      "about": "The UI this firmware started with: both sides always shown at the same size, and your startup picture behind the menus."
+    },
+    {
+      "id": "yetifeng",
+      "name": "Yetifeng",
+      "by": "bryceroyal, Yetifeng5RM",
+      "theme": "YETIFENG",
+      "about": "The side in use fills the screen, with its band, step and tones below, and menus are in large letters."
+    },
+    {
+      "id": "kestrel",
+      "name": "Kestrel",
+      "by": "polystirenman, UV-5RM-Kestrel",
+      "theme": "KESTREL",
+      "about": "A card for each side. With dual watch off, the second card shows six settings instead."
+    }
+  ]
+}
