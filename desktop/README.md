@@ -4,7 +4,7 @@ One Windows app for the AR-5RM, the UV-21R and the [other radios](../README.md#r
 
 ## Open the app
 
-Extract the Windows x64 ZIP and run `BaoForge.exe` from the extracted folder. Connect the programming cable with the radio on its normal screen. Choose your radio at the top, then **Read radio**, select the programming cable, then choose **Connect**. Use **Change port** when swapping cables.
+Download the Windows x64 ZIP from the [newest release](https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest), extract all of it and run `BaoForge.exe` from the extracted folder. Connect the programming cable with the radio on its normal screen. Choose your radio at the top, then **Read radio**, select the programming cable, then choose **Connect**. Use **Change port** when swapping cables.
 
 The app saves radio backups under **Documents → BaoForge → Backups** before writing. If you used it when it was called AR-5RM CPS, it keeps your settings and your **Documents → AR-5RM CPS → Backups** folder. **File → Open backup folder** opens that location. **Save CSV**, theme and animation exports open the Windows save dialog.
 

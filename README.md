@@ -4,7 +4,7 @@
 
 **The PC program for Baofeng radios with custom firmware: one file, no install, works offline**
 
-[![Get BaoForge](https://img.shields.io/badge/GET_BAOFORGE-46dcc4?style=for-the-badge)](BaoForge.html) [![Radios](https://img.shields.io/badge/RADIOS-20262b?style=for-the-badge)](#radios) [![Windows app](https://img.shields.io/badge/WINDOWS_APP-20262b?style=for-the-badge)](desktop/README.md) [![Build it](https://img.shields.io/badge/BUILD_IT-20262b?style=for-the-badge)](#build-it)
+[![Get BaoForge](https://img.shields.io/badge/GET_BAOFORGE-46dcc4?style=for-the-badge)](BaoForge.html) [![Radios](https://img.shields.io/badge/RADIOS-20262b?style=for-the-badge)](#radios) [![Windows app](https://img.shields.io/badge/WINDOWS_APP-20262b?style=for-the-badge)](https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest) [![Build it](https://img.shields.io/badge/BUILD_IT-20262b?style=for-the-badge)](#build-it)
 
 <table>
 <tr>
@@ -24,6 +24,8 @@
 1. Open [BaoForge.html](BaoForge.html) and select **Download raw file** at the top right.
 2. Open the file in Chrome or Edge. Other browsers can't reach the cable.
 3. Choose your radio. BaoForge then shows its own pages, apps, UIs and startup art.
+
+**Rather have a Windows app?** Download the ZIP from the [newest release](https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest), extract all of it and start `BaoForge.exe`.
 
 **New to this?** Follow the install steps for your radio: [AR-5RM](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod#install) ·
 [UV-21R](https://github.com/Pyrodrifter/UV-21R-Radio-Mod#install).
