@@ -6,7 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const test = require("node:test");
 
-const page = fs.readFileSync(process.env.CPS_PAGE || path.resolve(__dirname, "../AR-5RM_CPS.html"), "utf8");
+const page = fs.readFileSync(process.env.CPS_PAGE || path.resolve(__dirname, "../BaoForge.html"), "utf8");
 let script = page.match(/<script>([\s\S]*?)<\/script>/)[1].split("/* ---------- wiring")[0];
 for (const [file, mount] of [["cps_updates.js", "function mountUpdates("], ["cps_anim.js", "function mountAnimation("]]) {
   if (!script.includes(mount)) script += "\n" + fs.readFileSync(path.join(__dirname, "../src", file), "utf8");
@@ -594,7 +594,8 @@ const updateTools = `
     stageFirmware: f => { events.push(["firmware", f.name, f.bytes.length, f.sha256, f.source]); },
     stageApps: (list, source) => { events.push(["apps", list.map(a => a.name + a.bytes.length).join(), source]); },
     addThemes: list => { events.push(["themes", list.map(t => t.name).join()]); },
-    baseline: { name: "AR-5RM NRF baseline", sha256: "0".repeat(64) }, apps: [{ name: "FM", bytes: files["UV-5RM Custom Firmware/apps/fm.app"] }],
+    radio: () => radioId(),
+    baseline: () => ({ name: "AR-5RM NRF baseline", sha256: "0".repeat(64) }), apps: () => [{ name: "FM", bytes: files["UV-5RM Custom Firmware/apps/fm.app"] }],
   });
 `;
 
@@ -754,12 +755,12 @@ test("the chosen items are verified, then handed to the page", () => run(updateT
   const boxes = () => element.all().filter(e => e.tagName === "INPUT" && e.type === "checkbox" && e.dataset.item);
   assert.match(element.text(), /1 item is the same as in this build/);
   await element.button("Show all").fire("click");
-  assert.equal(boxes().map(b => b.dataset.item + ":" + b.checked).join(), "firmware:true,app:FM:false,app:TEXT:true,theme:EMBER:false" + (EDITION === "ar5rm" ? ",cps:false" : ""));
+  assert.equal(boxes().map(b => b.dataset.item + ":" + b.checked).join(), "firmware:true,app:FM:false,app:TEXT:true,theme:EMBER:false" );
   assert.match(element.text(), /Same as this build/);
   for (const b of boxes()) { b.checked = true; await b.fire("change"); }
   await element.button("Get selected").fire("click"); await settle();
   const kinds = events.filter(Array.isArray);
-  assert.equal(kinds.map(e => e[0]).join(), (EDITION === "ar5rm" ? "save," : "") + "themes,firmware,apps");
+  assert.equal(kinds.map(e => e[0]).join(), "themes,firmware,apps");
   const given = kind => kinds.find(e => e[0] === kind);
   assert.equal(given("firmware")[3], doc.firmware.sha256);
   assert.match(given("firmware")[4], /v0\\.2\\.0/);
@@ -801,7 +802,7 @@ const FILES = `
   fetch = async url => { asked.push(url); return answers[url] ? new Response(answers[url]) : new Response("", { status: 404 }); };
   const saved = []; saveFile = (name, bytes) => { saved.push([name, bytes.length]); return true; };
   /* A stand-in for one listed file, with contents this test can serve. */
-  const serve = async (item, bytes = fromBase64(JSON.parse(BUNDLED_FIRMWARE).b64)) => {
+  const serve = async (item, bytes = fromBase64(JSON.parse(BUNDLED_FIRMWARE.ar5rm).b64)) => {
     const copy = { ...item, size: bytes.length, sha: await sha256Hex(bytes) };
     KNOWN_FIRMWARE[copy.sha] = [item.id, item.name];
     answers[firmwareUrl(copy)] = bytes;
@@ -892,27 +893,29 @@ test("the page lists the files with buttons, and the included firmware can be ch
   renderFirmwareList();
   await $("fwList").children[0].button("Use").fire("click");
   await settle();
-  assert.equal(firmwareChoice.sha, JSON.parse(BUNDLED_FIRMWARE).sha256 ?? firmwareChoice.sha);
+  assert.equal(firmwareChoice.sha, bundledFirmware().sha256 ?? firmwareChoice.sha);
   assert.deepEqual(asked, [], "the included firmware needs no download");
 `));
 
-const upright = page.includes('const EDITION = "uv21r"'), [artW, artH] = upright ? [128, 160] : [160, 128];
-const readyArt = kind => [...page.matchAll(new RegExp(`data-ready="([^"]+)"><img src="data:image/${kind};base64,([^"]+)"`, "g"))];
-test("the ready-made pictures and animations are the files in this radio's art folder", () => {
-  for (const [kind, folder, count] of [["png", "pictures", 22], ["gif", "animations", 44]]) {
-    const dir = path.join(__dirname, "../radios", upright ? "uv-21r" : "ar-5rm", "art", folder), found = readyArt(kind);
-    assert.equal(found.length, count);
-    assert.deepEqual(found.map(m => `${m[1]}.${kind}`).sort(), fs.readdirSync(dir).sort());
-    for (const [, name, data] of found) assert.ok(Buffer.from(data, "base64").equals(fs.readFileSync(path.join(dir, `${name}.${kind}`))), name);
-  }
-  for (const [, name, data] of readyArt("png")) {
-    const png = Buffer.from(data, "base64");
-    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [artW, artH], name);
-  }
-  assert.ok(!page.includes("__READY_"));
-});
-
-test("the ready-made animations reach the radio's format pixel for pixel", () => run(`
+const READY = vm.runInNewContext("({" + page.match(/const READY_ART = \{ (.*) \};/)[1] + "})");
+for (const [radio, folder, artW, artH] of [["ar5rm", "ar-5rm", 160, 128], ["uv21r", "uv-21r", 128, 160]]) {
+  const art = JSON.parse(READY[radio]);
+  test(`${radio}: the ready-made pictures and animations are the files in its art folder`, () => {
+    for (const [group, kind, count] of [["pictures", "png", 22], ["animations", "gif", 44]]) {
+      const dir = path.join(__dirname, "../radios", folder, "art", group);
+      assert.equal(art[group].length, count);
+      assert.deepEqual(art[group].map(a => `${a[0]}.${kind}`).sort(), fs.readdirSync(dir).sort());
+      for (const [name, title, data] of art[group]) {
+        assert.ok(title);
+        assert.ok(Buffer.from(data, "base64").equals(fs.readFileSync(path.join(dir, `${name}.${kind}`))), name);
+      }
+    }
+    for (const [name, , data] of art.pictures) {
+      const png = Buffer.from(data, "base64");
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [artW, artH], name);
+    }
+  });
+  test(`${radio}: the ready-made animations reach the radio's format pixel for pixel`, () => run(`
   if (artW === 128) { chooseRadio("uv21r"); animFit(); }
   const w = artW / 2, h = artH / 2;
   for (const [name, data] of ready) {
@@ -929,4 +932,26 @@ test("the ready-made animations reach the radio's format pixel for pixel", () =>
       for (let y = 0; y < artH; y++) for (let x = 0; x < artW; x++) if (screen[y * artW + x] !== want[f][(y >> 1) * w + (x >> 1)]) throw new Error(name + " frame " + f);
     }
   }
-`, { artW, artH, ready: readyArt("gif").map(m => [m[1], m[2]]) }));
+`, { artW, artH, ready: art.animations.map(a => [a[0], a[2]]) }));
+}
+
+test("each radio's updates come from its own project, and a list for one is refused by the other", () => run(updateTools + `
+  const mine = await manifest(), theirs = { ...mine, format: "uv-21r-updates-v1" };
+  let radio = "uv21r";
+  fetch = async url => {
+    calls.push(url);
+    if (url.startsWith("https://api.github.com/")) return new Response(JSON.stringify([]));
+    return new Response("", { status: 404 });
+  };
+  const element = new FakeElement("div"), panel = mountUpdates(element, { ...makeHost(), radio: () => radio });
+  await element.button("Check for updates").fire("click"); await settle();
+  assert.ok(calls.length && calls.every(url => url.includes("Pyrodrifter/UV-21R-Radio-Mod")), calls.join());
+  assert.equal(upCheckManifest(theirs).cps, undefined, "the CPS comes from its own project");
+  assert.throws(() => upCheckManifest(mine), /not valid/);
+  assert.throws(() => upCheckManifest({ ...theirs, format: "uv-21r-updates-v2" }), /newer CPS/);
+  radio = "ar5rm"; panel.radioChanged(); calls.length = 0;
+  await element.button("Check for updates").fire("click"); await settle();
+  assert.ok(calls.length && calls.every(url => url.includes("Pyrodrifter/AR-5RM-Radio-Mod")), calls.join());
+  assert.equal(upCheckManifest(mine).version, "0.2.0"); assert.throws(() => upCheckManifest(theirs), /not valid/);
+`));
+

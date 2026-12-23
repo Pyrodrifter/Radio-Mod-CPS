@@ -47,21 +47,17 @@ const KESTREL_SETTINGS = settingsLike({
   ],
 });
 
-/* The radio this copy of the CPS is made for. It starts set to it, and carries that radio's UIs and startup art.
-   Everything else is the same in every copy. build.py fills this in. */
-const EDITION = "__EDITION__";
-const editionHas = id => id === EDITION ? ["readyArt", "uiChoices"] : [];
 const TWO_KEYS = "Hold both small side buttons next to PTT, not PTT itself, and turn the radio on. Keep holding until the screen is black.";
 /* has: what the page shows for it (see data-has in the page). flash: the hardware ID its firmware is made for. */
 const RADIOS = {
   ar5rm: { name: "AR-5RM", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
     flash: "5RHNRF", boot: TWO_KEYS,
-    has: ["bundled", "textApp", "background", "fourThemes", "animation", "sideKey2", "drawing", "factoryBackup", ...editionHas("ar5rm")] },
-  uv21r: { name: "UV-21R NRF", layout: "uv21r", pages: pagesWithout("drafts", "watch", "satellite", "picture"), slots: 9, abi: APP_ABI,
+    has: ["bundled", "textApp", "background", "fourThemes", "animation", "sideKey2", "drawing", "factoryBackup", "readyArt", "uiChoices", "swapsApps"] },
+  uv21r: { name: "UV-21R NRF", layout: "uv21r", pages: EVERY_PAGE, slots: 9, abi: APP_ABI,
     keys: KEY_FUNCTIONS.filter(f => f.code !== 12), settings: settingsLike({ keys: KEY_FUNCTIONS.filter(f => f.code !== 12), bandlock: true }),
     art: { width: 128, height: 160 }, flash: "UV-21R with the NRF board",
     boot: "Take the battery out for 10 seconds, put it back, then hold both side keys while you turn the radio on. The screen stays dark and the flashlight comes on.",
-    has: ["background", "fourThemes", "animation", "sideKey2", "nineApps", "factoryBackup", ...editionHas("uv21r")] },
+    has: ["bundled", "textApp", "background", "fourThemes", "animation", "sideKey2", "factoryBackup", "readyArt", "uiChoices"] },
   uv5rm: { name: "UV-5RM", layout: "uv5rm", pages: pagesWithout("watch", "satellite", "picture"), keys: UV5RM_KEYS, settings: UV5RM_SETTINGS, slots: 9, abi: APP_ABI,
     flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, has: ["bands", "quick", "sideKey2", "drawing", "factoryBackup"] },
   plus: { name: "UV-5RM PLUS", layout: "uv5rm", pages: pagesWithout("watch", "satellite", "picture"), keys: UV5RM_KEYS, settings: UV5RM_SETTINGS, slots: 9, abi: APP_ABI,
@@ -147,9 +143,11 @@ function forgetRadio() {
   radioTable = null; pendingTarget = pendingCurrent = null;
   if (hasApps()) {
     slotState = null; slotPlan = Array(slotCount()).fill("keep"); slotBackups = {}; stagedApps = [];
+    if (firmwareChoice) appsStatus(`${firmwareChoice.label} is no longer chosen, as it was for another radio.`);
     firmwareChoice = null; $("fwReady").checked = false;
     showBundledFirmware();
   }
+  modules.updates?.radioChanged?.();
   if (!profile().pages.includes(page)) showPage("channels");
 }
 
@@ -469,12 +467,7 @@ function renderYetiThemes() {
 const KNOWN_FIRMWARE = {
   /* __UV21R_KNOWN__ */
   "2b06c88361992a009f52ab4298a642ea01e09e3625df5350fd5e6fdc8796daf5": ["ar5rm", "the AR-5RM NRF baseline"],
-  "671946ad2a65dd564bd1ee35c6bdf31ed52f79033e19503353bee36b77268c9f": ["ar5rm", "the AR-5RM NRF baseline with the Current UI"],
-  "1593aa2017c7477b8439f0420eaa84cfa62900e3b3cf32200573c0e5ff11db1d": ["ar5rm", "the AR-5RM NRF baseline with the Clean UI"],
-  "380a7a5f68b691fd1f5a94335e005b36498c2ceda4344eeceb5bab6ac840b47e": ["ar5rm", "the AR-5RM NRF baseline with the Rounded UI"],
-  "8fb421ab404c2a5d24334ead664175235def5d5cc7a6b9b6d229ce3cf91d6d74": ["ar5rm", "the AR-5RM NRF baseline with the Original UI"],
-  "558492e4251d806c72c66a5e067e1ffe71f8644d51846d4c667b54cda7bc1dbe": ["ar5rm", "the AR-5RM NRF baseline with the Yetifeng UI"],
-  "56f75920c318087d5788fc256e222006c9b7486a6cc4b1249c9f3d3feba39f48": ["ar5rm", "the AR-5RM NRF baseline with the Kestrel UI"],
+  /* __AR5RM_UIS__ */
   "a6a002468e61ef3df7976ac63ab94b69570a118309aba6ffafa07902bc0693d2": ["ar5rm", "the AR-5RM NRF baseline v0.2.1, which can transmit on part of the airband"],
   "edb886a0c2bcce13923c6ab091fd3db919bd20adc51041d389ef10bb66dd0acf": ["ar5rm", "the AR-5RM NRF baseline v0.2.0, Low power only"],
   "b948bc4a58f54c1c383bb84fe2bc28ccde220f4dea5e4a80b27f4facf1058b12": ["ar5rm", "the AR-5RM NRF CLEAN build"],
@@ -495,10 +488,10 @@ const KNOWN_FIRMWARE = {
    a project's later change can't slip in unseen. To offer a newer one, update its line here and in KNOWN_FIRMWARE. */
 const FIRMWARE_FILES = [
   /* __UV21R_FIRMWARE__ */
-  { id: "ar5rm", name: "AR-5RM Clean, November", by: "this project", date: "2026-11-08", about: "Older firmware without the airband block. For its look, use the Clean UI above. Current apps open in the Night Ops colors.",
+  { id: "ar5rm", name: "AR-5RM Glacier, November", by: "this project", date: "2026-11-08", about: "Older firmware without the airband block. For its look, use the Glacier UI above. Current apps open in the Night Ops colors.",
     file: "AR-5RM_NRF_CLEAN.BF", size: 60692, sha: "b948bc4a58f54c1c383bb84fe2bc28ccde220f4dea5e4a80b27f4facf1058b12",
     repo: "Pyrodrifter/AR-5RM-Radio-Mod", commit: "f9448124ff826b0f601a2dae7a6c48dc88e42d8b", path: "AR-5RM Firmware/AR-5RM_NRF_CLEAN.BF" },
-  { id: "ar5rm", name: "AR-5RM Rounded", by: "this project", date: "2026-11-07", about: "The first release. Current apps open in the Night Ops colors.",
+  { id: "ar5rm", name: "AR-5RM Pebble, first version", by: "this project", date: "2026-11-07", about: "The first release. Current apps open in the Night Ops colors.",
     file: "AR-5RM_NRF_ROUNDED.BF", size: 61296, sha: "cb85e213682bb96dfa8718642719b8c5714ef204b18c029ff353bd0c1328bf94",
     repo: "Pyrodrifter/AR-5RM-Radio-Mod", commit: "f9448124ff826b0f601a2dae7a6c48dc88e42d8b", path: "AR-5RM Firmware/AR-5RM_NRF_ROUNDED.BF" },
   { id: "uv5rm", name: "UV-5RM Radio Mod", by: "jakegarrett13-afk", date: "2026-12-20", about: "The project the others here grew from.",
@@ -529,7 +522,7 @@ function firmwareChoices() {
 /* For the list on the Updates page. id: the profile this CPS uses for it. */
 const OTHER_FIRMWARE = [
   { id: "uv21r", name: "UV-21R Radio Mod", by: "Pyrodrifter", fits: "UV-21R with the NRF board", url: "https://github.com/Pyrodrifter/UV-21R-Radio-Mod",
-    about: "This project's firmware for the upright UV-21R. Its nine apps are included here." },
+    about: "This project's firmware for the upright UV-21R. Its 18 apps are included here." },
   { id: "uv5rm", name: "UV-5RM Radio Mod", by: "jakegarrett13-afk", fits: "UV-5RM and UV-5RH with ID 5RHNRFB-YP07", url: "https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod",
     about: "The project the others here grew from." },
   { id: "plus", name: "UV-5RM PLUS Radio Mod", by: "jakegarrett13-afk", fits: "UV-5RM PLUS with ID 5RHNRF", url: "https://github.com/jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod",
@@ -556,8 +549,10 @@ function supportText(id) {
 }
 
 /* ---------- the radio choice on the page ---------- */
-const RADIO_HOME = EDITION === "uv21r" ? "uv21r" : "auto";
-const RADIO_SAVED = EDITION === "uv21r" ? "cps-radio-uv21r" : "cps-radio";
+/* The CPS is the same file for every radio. The UV-21R project gives it that radio's name, and then it starts set to it. */
+const namedForUv21 = /uv-?21r[^/]*$/i.test(globalThis.location?.pathname ?? "");
+const RADIO_HOME = namedForUv21 ? "uv21r" : "auto";
+const RADIO_SAVED = namedForUv21 ? "cps-radio-uv21r" : "cps-radio";
 function savedRadio(id) {
   try { if (id === undefined) return localStorage.getItem(RADIO_SAVED) ?? RADIO_HOME; localStorage.setItem(RADIO_SAVED, id); } catch { /* private windows and file pages may not keep it */ }
   return RADIO_HOME;
@@ -590,6 +585,13 @@ function renderRadio() {
   for (const part of document.querySelectorAll("[data-lacks]")) part.hidden = has(part.dataset.lacks);
   if (document.querySelector("#page-appearance [aria-pressed=true]")?.hidden) showAppearance("viewPictures");
   $("setupRadio").hidden = radioChoice !== "auto";
+  $("firstRadio").hidden = radioChoice !== "auto" || radioCertain();
+  const short = radioId() === "uv21r" ? "UV-21R" : "AR-5RM";
+  $("readyTitle").textContent = `Or use one made for the ${short}`;
+  $("readyAnimationsTitle").textContent = `Made for the ${short}`;
+  $("uiKeys").textContent = UI_KEYS[radioId()] ?? "";
+  $("tunePreset").querySelector("option[value=beacon]").textContent = `Beacon (${radioId() === "uv21r" ? "21R" : "5RM"} in Morse code)`;
+  renderReadyArt();
   $("bandKeyAbout").textContent = now.bandKey ?? "On the front keypad";
   $("flashMap").classList.toggle("sixteen", now.slots === 16);
   $("slotsAbout").textContent = `The radio holds one firmware and up to ${now.slots === 16 ? "16" : "nine"} apps, each in its own 32 KB slot. SETTINGS is permanent. The rest are up to you.`;

@@ -6,17 +6,20 @@
    { "format": "ar-5rm-updates-v1", "version": "0.2.0", "date": "2026-12-24", "notes": "Short text",
      "firmware": { "name", "path", "size", "sha256" },
      "apps": [{ "name", "path", "size", "sha256" }],       name = the title inside the package
-     "themes": [{ "name", "colors": { "bg": [r, g, b], ... } }],
-     "cps": { "path", "size", "sha256" } }
+     "themes": [{ "name", "colors": { "bg": [r, g, b], ... } }] }
 
+   Older lists also have "cps". The CPS now comes from its own project instead, see cps_self.js.
    Only format and version are required. Paths are relative to the repository root. Release downloads can't be
    fetched by a page (no CORS header), so files come from raw.githubusercontent.com. */
-const UP_REPO = "Pyrodrifter/AR-5RM-Radio-Mod";
-const UP_WEB = `https://github.com/${UP_REPO}/`;
-const UP_API = `https://api.github.com/repos/${UP_REPO}/releases?per_page=10`;
-const UP_RAW = `https://raw.githubusercontent.com/${UP_REPO}/`;
-const UP_FORMAT = "ar-5rm-updates-v1", UP_MANIFEST = "updates.json";
-const UP_MAX = { list: 4 << 20, manifest: 256 << 10, firmware: 61456, app: 32768, cps: 8 << 20 };
+/* Each radio's project publishes its own, with its own format name, so a list for one is never used for another. */
+const UP_PROJECTS = {
+  ar5rm: { name: "AR-5RM", repo: "Pyrodrifter/AR-5RM-Radio-Mod", format: "ar-5rm-updates-v" },
+  uv21r: { name: "UV-21R", repo: "Pyrodrifter/UV-21R-Radio-Mod", format: "uv-21r-updates-v" },
+};
+let upProject = UP_PROJECTS.ar5rm;
+const upWeb = () => `https://github.com/${upProject.repo}/`;
+const UP_MANIFEST = "updates.json";
+const UP_MAX = { list: 4 << 20, manifest: 256 << 10, firmware: 61456, app: 32768, cps: 24 << 20 };
 const UP_THEME_COLORS = ["bg", "card", "card_hi", "line", "text", "dim", "accent", "ok", "warn", "alert"];
 const UP_IDLE_MS = 30000;
 const UP_REMEMBER = "ar5rm-cps-check-updates";
@@ -30,7 +33,7 @@ function upFileUrl(tag, path) {
       || path.split("/").some(part => !part || part === "." || part === "..")) {
     throw new Error("The release's update list has an unsafe file path.");
   }
-  return UP_RAW + [...tag.split("/"), ...path.split("/")].map(encodeURIComponent).join("/");
+  return `https://raw.githubusercontent.com/${upProject.repo}/` + [...tag.split("/"), ...path.split("/")].map(encodeURIComponent).join("/");
 }
 
 function upCheckManifest(doc) {
@@ -38,10 +41,10 @@ function upCheckManifest(doc) {
   const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
   const text = (value, max) => typeof value === "string" && value.length > 0 && value.length <= max;
   need(isObject(doc), "not an object");
-  if (doc.format !== UP_FORMAT && /^ar-5rm-updates-v\d+$/.test(doc.format)) {
+  if (typeof doc.format === "string" && doc.format.startsWith(upProject.format) && /^[2-9]$|^[1-9]\d+$/.test(doc.format.slice(upProject.format.length))) {
     throw new Error("This release needs a newer CPS. Download it from the release page.");
   }
-  need(doc.format === UP_FORMAT, "format");
+  need(doc.format === upProject.format + "1", "format");
   need(text(doc.version, 40), "version");
   need(doc.date === undefined || /^\d{4}-\d\d-\d\d$/.test(doc.date), "date");
   need(doc.notes === undefined || (typeof doc.notes === "string" && doc.notes.length <= 4000), "notes");
@@ -54,13 +57,12 @@ function upCheckManifest(doc) {
   };
   const list = (value, what) => { need(value === undefined || (Array.isArray(value) && value.length <= 64), what); return value || []; };
   const unique = (items, what) => { need(new Set(items.map(i => i.name)).size === items.length, `${what} listed twice`); return items; };
-  let firmware = null, cps = null;
+  let firmware = null;
   if (doc.firmware != null) {
     firmware = file(doc.firmware, UP_MAX.firmware, "firmware");
     need(text(doc.firmware.name, 60), "firmware name");
     firmware.name = doc.firmware.name;
   }
-  if (doc.cps != null) cps = file(doc.cps, UP_MAX.cps, "CPS");
   const apps = unique(list(doc.apps, "apps").map(item => {
     const checked = file(item, UP_MAX.app, "app");
     need(/^[\x20-\x7e]{1,16}$/.test(item.name) && typeof item.name === "string", "app name");
@@ -76,7 +78,7 @@ function upCheckManifest(doc) {
     }
     return { name: item.name, colors };
   }), "theme");
-  return { version: doc.version, date: doc.date || "", notes: doc.notes || "", firmware, apps, themes, cps };
+  return { version: doc.version, date: doc.date || "", notes: doc.notes || "", firmware, apps, themes };
 }
 
 /* ---------- network ---------- */
@@ -142,11 +144,11 @@ function upJson(bytes, what) {
   try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new Error(what); }
 }
 
-const upWebLink = url => typeof url === "string" && url.startsWith(UP_WEB) && !url.includes("..") ? url : null;
+const upWebLink = url => typeof url === "string" && url.startsWith(upWeb()) && !url.includes("..") ? url : null;
 
 async function upReleases({ signal }) {
   const strange = "GitHub sent an unexpected reply. Try again later.";
-  const doc = upJson(await upFetch(UP_API, { signal, limit: UP_MAX.list, redirect: "follow" }), strange);
+  const doc = upJson(await upFetch(`https://api.github.com/repos/${upProject.repo}/releases?per_page=10`, { signal, limit: UP_MAX.list, redirect: "follow" }), strange);
   if (!Array.isArray(doc)) throw new Error(strange);
   return doc.filter(r => {
     if (!r || r.draft || typeof r.tag_name !== "string") return false;
@@ -157,7 +159,7 @@ async function upReleases({ signal }) {
     notes: typeof r.body === "string" ? r.body.slice(0, 20000) : "",
     prerelease: Boolean(r.prerelease),
     date: String(r.published_at || "").slice(0, 10),
-    url: upWebLink(r.html_url) || UP_WEB + "releases",
+    url: upWebLink(r.html_url) || upWeb() + "releases",
     assets: (Array.isArray(r.assets) ? r.assets : []).filter(a => a && upWebLink(a.browser_download_url)).map(a => ({
       name: String(a.name).slice(0, 200), size: Number(a.size) || 0, url: a.browser_download_url,
       sha256: /^sha256:[0-9a-f]{64}$/.test(a.digest) ? a.digest.slice(7) : "",
@@ -345,16 +347,22 @@ function mountUpdates(element, host) {
     else if (!auto.checked) upRemembered(false);
   } } });
   const list = upEl("div", { className: "up-list" });
+  const privacy = upEl("p", { className: "up-privacy" });
+  function useProject() {
+    upProject = UP_PROJECTS[host.radio?.()] ?? UP_PROJECTS.ar5rm;
+    privacy.replaceChildren("Checks the ", upLink(upWeb() + "releases", upProject.name + " project on GitHub"), ". Nothing about you or your radio is sent.");
+  }
+  useProject();
   element.replaceChildren(upEl("div", { className: "up-panel" },
     upEl("div", { className: "up-top" }, checkButton, upEl("label", {}, auto, upEl("span", { textContent: "Check when the CPS opens" }))),
-    upEl("p", { className: "up-privacy" }, "Checking contacts ", upLink(UP_WEB + "releases", "GitHub"), ". Nothing about you or your radio is sent."),
+    privacy,
     status, list));
 
   /* What this build bundles, by SHA-256. */
   const bundled = () => local ||= (async () => {
     const apps = new Map();
-    for (const app of host.apps || []) apps.set(app.name, await upHash(app.bytes));
-    return { firmware: host.baseline?.sha256?.toLowerCase() || "", apps };
+    for (const app of host.apps?.() ?? []) apps.set(app.name, await upHash(app.bytes));
+    return { firmware: host.baseline?.()?.sha256?.toLowerCase() || "", apps };
   })();
   function themeKnown(theme) {
     const library = typeof THEME_LIBRARY === "undefined" || !Array.isArray(THEME_LIBRARY) ? [] : THEME_LIBRARY;
@@ -367,28 +375,27 @@ function mountUpdates(element, host) {
     if (manifest.firmware) items.push({ key: "firmware", kind: "firmware", label: manifest.firmware.name, state: compare(mine.firmware, manifest.firmware), item: manifest.firmware });
     for (const app of manifest.apps) items.push({ key: "app:" + app.name, kind: "app", label: app.name, state: compare(mine.apps.get(app.name), app), item: app });
     for (const theme of manifest.themes) items.push({ key: "theme:" + theme.name, kind: "theme", label: theme.name, state: themeKnown(theme) ? "library" : "missing", item: theme });
-    // Releases carry the AR-5RM's page, which isn't this program in another radio's copy.
-    if (manifest.cps && EDITION === "ar5rm") items.push({ key: "cps", kind: "cps", label: "This program, version " + manifest.version, state: "", item: manifest.cps });
     return items;
   }
   const STATES = { same: "Same as this build", different: "Different", missing: "New", library: "In the theme list" };
-  const GROUPS = { firmware: "Firmware", app: "Apps", theme: "Themes", cps: "CPS (saved as a file)" };
+  const GROUPS = { firmware: "Firmware", app: "Apps", theme: "Themes" };
 
   async function check() {
     if (checking || working) return;
-    const mine = checking = new AbortController();
+    const mine = checking = new AbortController(), project = upProject;
     checkButton.textContent = "Cancel";
     checkButton.className = "";
     say("Asking GitHub for releases…");
     try {
       const releases = await upReleases({ signal: mine.signal });
+      if (project !== upProject) throw upCanceled();
       cards = releases.map(release => ({ release, open: false, manifest: undefined, error: "", items: [], picked: new Set(), note: null }));
       list.replaceChildren(...cards.map(card => (card.node = upEl("section", { className: "up-release" }))));
       cards.forEach(draw);
       say(cards.length ? "" : "No releases have been published yet.");
       if (cards.length) await expand(cards[0], mine.signal);
     } catch (error) {
-      say(host.describeError(error), error.upCanceled ? "" : "err");
+      say(project !== upProject ? "" : host.describeError(error), error.upCanceled ? "" : "err");
     } finally {
       checking = null;
       checkButton.textContent = "Check for updates";
@@ -405,6 +412,7 @@ function mountUpdates(element, host) {
     draw(card);
     try {
       const manifest = await upManifest(card.release.tag, { signal });
+      if (!cards.includes(card)) return;
       if (manifest) {
         card.items = itemsOf(manifest, await bundled());
         if (card === cards[0]) select(card);
@@ -458,11 +466,7 @@ function mountUpdates(element, host) {
   /* Everything has been verified. Files and themes first, because staging opens another view. */
   async function hand(chosen, source) {
     const said = [], of = kind => chosen.filter(i => i.kind === kind);
-    const [cps] = of("cps"), themes = of("theme"), [firmware] = of("firmware"), apps = of("app");
-    if (cps) {
-      const saved = await host.saveFile(cps.item.path.split("/").pop(), cps.bytes, "text/html");
-      said.push(saved === false ? "The CPS was not saved." : "The CPS was saved. Open the new file to use it.");
-    }
+    const themes = of("theme"), [firmware] = of("firmware"), apps = of("app");
     if (themes.length) {
       await host.addThemes(themes.map(t => ({ name: t.item.name, colors: t.item.colors })));
       said.push(themes.length === 1 ? "1 theme was added to the theme list." : `${themes.length} themes were added to the theme list.`);
@@ -505,7 +509,7 @@ function mountUpdates(element, host) {
 
   function assets({ release, manifest }) {
     const rows = release.assets.map(a => upEl("li", {}, upLink(a.url, a.name), upEl("span", { className: "up-when", textContent: upSize(a.size) }),
-      a.sha256 && a.sha256 === host.baseline?.sha256 ? upEl("span", { className: "up-chip", textContent: "Same firmware as this build" }) : null));
+      a.sha256 && a.sha256 === host.baseline?.()?.sha256 ? upEl("span", { className: "up-chip", textContent: "Same firmware as this build" }) : null));
     return [
       manifest === null ? upEl("p", { className: "muted", textContent: "This release can't be installed from here. Download its files in the browser, then open them in the CPS." }) : null,
       rows.length ? upEl("ul", { className: "up-assets" }, ...rows) : null,
@@ -563,6 +567,16 @@ function mountUpdates(element, host) {
       local = null;
       if (working) return;
       for (const card of cards) if (card.manifest) bundled().then(mine => { card.items = itemsOf(card.manifest, mine); draw(card); });
+    },
+    /* What was found belongs to the other radio's project. */
+    radioChanged() {
+      if (UP_PROJECTS[host.radio?.()] === upProject) return;
+      checking?.abort();
+      cards = []; local = null;
+      list.replaceChildren();
+      say("");
+      checkButton.className = "primary";
+      useProject();
     },
     dirty: () => Boolean(working),
   };

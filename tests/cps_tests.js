@@ -5,7 +5,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const test = require("node:test");
 
-const page = fs.readFileSync(process.env.CPS_PAGE || path.resolve(__dirname, "../AR-5RM_CPS.html"), "utf8");
+const page = fs.readFileSync(process.env.CPS_PAGE || path.resolve(__dirname, "../BaoForge.html"), "utf8");
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1].split("/* ---------- wiring")[0];
 const fakeRadio = fs.readFileSync(path.join(__dirname, "uploader_tests.js"), "utf8").split("(async function")[0];
 
@@ -147,7 +147,7 @@ test("TEXT draft blocks round-trip eight 50-character messages and reject corrup
 test("CPS backs up and verifies only the TEXT slot when uploading drafts", () => run(`
   const slot = 7, address = SLOT_BASE + slot * SLOT_BYTES;
   const installed = new Uint8Array(SLOT_BYTES).fill(255);
-  const bundled = Uint8Array.from(atob(BUNDLED_TEXT), ch => ch.charCodeAt(0));
+  const bundled = bundledPackage("TEXT");
   installed.set(bundled);
   const untouched = DRAFTS_OFFSET - APP_BLOCK;
   installed[untouched] = 0x5a;
@@ -195,7 +195,7 @@ test("Radio Watch replaces Spectrum only after checking saved channels", () => r
   assert.throws(() => encodeWatch("Out of range: 1001"), /1–1000/);
   const slots = Array.from({ length: SLOT_COUNT }, () => new Uint8Array(SLOT_BYTES).fill(255));
   const spectrum = slots[4];
-  spectrum.set(Uint8Array.from(atob(BUNDLED_WATCH), ch => ch.charCodeAt(0)));
+  spectrum.set(bundledPackage("RADIO WATCH"));
   spectrum.fill(0, 12, 28);
   spectrum.set(new TextEncoder().encode("SPECTRUM"), 12);
   const previous = spectrum.slice();
@@ -615,7 +615,7 @@ test("a plan that installs an app twice is refused before anything is erased", (
 `));
 
 test("firmware files are checked like flash_bf.py and the bundled baseline matches its SHA-256", () => run(`
-  const bundled = JSON.parse(BUNDLED_FIRMWARE);
+  const bundled = bundledFirmware();
   const bytes = fromBase64(bundled.b64);
   assert.equal(await sha256Hex(bytes), bundled.sha256);
   const region = parseBf(bytes);
@@ -698,8 +698,8 @@ test("every library theme stays readable in the screen's 16-bit color", () => ru
     .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  assert.equal(THEME_LIBRARY.length, 14);
-  for (const { name, colors: c } of THEME_LIBRARY) {
+  assert.equal(THEME_LIBRARY.length, 36); assert.equal(UI_SCHEMES.length, 87);
+  for (const { name, colors: c } of [...THEME_LIBRARY, ...UI_SCHEMES]) {
     for (const back of ["bg", "card", "card_hi"]) assert.ok(contrast(c.text, c[back]) >= 4, name + " text on " + back);
     for (const key of ["accent", "alert"]) assert.ok(contrast(c[key], c.card) >= 3, name + " " + key + " on card");
     assert.ok(name.length <= 12 && /^[A-Z ]+$/.test(name));
@@ -952,6 +952,19 @@ test("the note strip edits one note at a time within the radio's limits", () => 
   assert.equal(tuneNotes("not a tune"), null);
 `));
 
+test("every UI has four color schemes of its own, the last one light", () => run(`
+  const names = Object.values(UI_THEMES).flat(), library = [...THEME_LIBRARY, ...UI_SCHEMES];
+  assert.equal(names.length, 30 * 4); assert.equal(new Set(names).size, names.length, "none is in two sets");
+  assert.ok(UI_SCHEMES.every(theme => names.includes(theme.name)));
+  for (const [id, set] of Object.entries(UI_THEMES)) {
+    const colors = set.map(name => library.find(theme => theme.name === name).colors);
+    assert.equal(colors.length, 4);
+    assert.ok(contrast(colors[3].bg, [0, 0, 0]) >= 8, id + " by day");
+    // Whole areas are painted in the signal color, with the background's color for letters.
+    for (const c of colors) assert.ok(contrast(c.ok, c.bg) >= 2.9, id);
+  }
+`));
+
 test("theme files are checked before they reach the library", () => run(`
   const theme = readThemeFile({ format: "ar5rm-theme-v1", name: "harbor 2", colors: { ...THEME_LIBRARY[0].colors, bg: "#0a141e" } });
   assert.equal(theme.name, "HARBOR 2");
@@ -965,11 +978,11 @@ test("theme files are checked before they reach the library", () => run(`
   bad({ colors: { ...THEME_LIBRARY[0].colors, text: [0, 0, 256] } }, /Text/);
   addThemes([{ name: "HARBOR", colors: THEME_LIBRARY[6].colors }]);
   assert.throws(() => addThemes([{ name: "BAD", colors: {} }]), /Background/);
-  assert.equal(themeLibrary().length, THEME_LIBRARY.length + YETI_AS_AR5RM.length + 1);
+  assert.equal(themeLibrary().length, THEME_LIBRARY.length + UI_SCHEMES.length + YETI_AS_AR5RM.length + 1);
 `));
 
 test("hard to read colors are named, and every library theme passes", () => run(`
-  for (const { name, colors } of THEME_LIBRARY) assert.deepEqual(themeWarnings(colors), [], name);
+  for (const { name, colors } of [...THEME_LIBRARY, ...UI_SCHEMES]) assert.deepEqual(themeWarnings(colors), [], name);
   const colors = { ...THEME_LIBRARY[0].colors, text: [70, 70, 70], alert: [24, 25, 27] };
   const warnings = themeWarnings(colors).join(" ");
   assert.match(warnings, /Text is hard to read on/);
@@ -1056,7 +1069,7 @@ test("downloaded apps update in place, then fill empty slots, and never displace
   stageApps([{ name: "text.app", bytes }], "release v9");
   assert.ok(sameBytes(catalogApp("TEXT").bytes, bytes));
   assert.throws(() => stageApps([{ name: "x", bytes: new Uint8Array(200) }], "release v9"), /isn't an app/);
-  const bundled = JSON.parse(BUNDLED_FIRMWARE), fw = fromBase64(bundled.b64);
+  const bundled = bundledFirmware(), fw = fromBase64(bundled.b64);
   await assert.rejects(() => stageFirmware({ name: "new.BF", bytes: fw, sha256: "00", source: "release v9" }), /SHA-256/);
   assert.equal(firmwareChoice, null);
   await stageFirmware({ name: "new.BF", bytes: fw, sha256: bundled.sha256.toUpperCase(), source: "release v9" });
@@ -1182,7 +1195,8 @@ test("downloads and presets keep the two halves of GAMES together", () => run(`$
 `));
 
 test("every ready-made picture and animation has a startup tone the radio can play", () => {
-  const art = [...page.matchAll(/data-(?:ready|picture|animation)="([^"]+)"/g)].map(m => m[1]).sort();
+  const made = JSON.parse(vm.runInNewContext("({" + page.match(/const READY_ART = \{ (.*) \};/)[1] + "})").ar5rm);
+  const art = [...made.pictures, ...made.animations].map(a => a[0]).sort();
   const listed = page.match(/<select id="tunePreset">([\s\S]*?)<\/select>/)[1];
   const offered = [...listed.matchAll(/<optgroup[^>]*>([\s\S]*?)<\/optgroup>/g)].flatMap(g => [...g[1].matchAll(/value="([^"]+)"/g)].map(m => m[1]));
   assert.equal(art.length, 66);

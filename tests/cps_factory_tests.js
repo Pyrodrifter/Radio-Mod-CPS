@@ -1,7 +1,7 @@
 // Run with node --test cps_factory_tests.js after build.py. No radio needed.
 // FACTORY_DUMPS can name folders with a real stock-settings.img and stock-calibration-wire.img to replay as well. Don't publish those.
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm"), test = require("node:test");
-const page = fs.readFileSync(process.env.CPS_PAGE || path.resolve(__dirname, "../AR-5RM_CPS.html"), "utf8");
+const page = fs.readFileSync(process.env.CPS_PAGE || path.resolve(__dirname, "../BaoForge.html"), "utf8");
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1].split("/* ---------- wiring")[0];
 
 function run(body, extra = {}) {

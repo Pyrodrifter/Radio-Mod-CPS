@@ -6,9 +6,8 @@ const path = require("node:path");
 const vm = require("node:vm");
 const test = require("node:test");
 
-const page = fs.readFileSync(process.env.CPS_PAGE || path.resolve(__dirname, "../AR-5RM_CPS.html"), "utf8");
+const page = fs.readFileSync(process.env.CPS_PAGE || path.resolve(__dirname, "../BaoForge.html"), "utf8");
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1].split("/* ---------- wiring")[0];
-const ar5rmPage = { skip: page.includes('const EDITION = "uv21r"') && "for the AR-5RM's page; uv21r_tests.js has the UV-21R's" };
 const fakeRadio = fs.readFileSync(path.join(__dirname, "uploader_tests.js"), "utf8").split("(async function")[0];
 
 function run(body) {
@@ -185,7 +184,7 @@ test("each radio offers only the pages its firmware has", () => run(`
     for (const p of ["settings", "keys", "appearance", "tone", "drafts", "apps"]) assert.ok(pages[id].includes(p), id + " " + p);
     for (const p of ["watch", "satellite", "picture"]) assert.ok(!pages[id].includes(p));
   }
-  assert.ok(!pages.uv21r.includes("picture") && pages.ar5rm.includes("picture") && !pages.yeti.includes("picture"));
+  assert.ok(pages.uv21r.includes("picture") && pages.uv21r.join() === pages.ar5rm.join() && !pages.yeti.includes("picture"));
   assert.ok(!pages.yeti.includes("tone") && pages.yeti.includes("appearance"));
   assert.ok(!pages.kestrel.includes("appearance") && !pages.kestrel.includes("tone"));
   for (const id of ["rhpro", "mini"]) assert.equal(pages[id].join(), "channels,drafts,updates");
@@ -282,12 +281,12 @@ test("the bundled AR-5RM apps are offered to no other radio", () => run(`
   const text = catalogApp("TEXT").bytes;
   for (const id in RADIOS) {
     chooseRadio(id);
-    if (id !== "ar5rm") assert.deepEqual(appCatalog().map(a => a.name), id === "uv21r" ? uv21rBundle().map(a => a.name) : [], id);
+    assert.equal(appCatalog().length, { ar5rm: 36, uv21r: 18 }[id] ?? 0, id);
     if (id !== "ar5rm") assert.throws(() => addAppFile(text, "text.app"), /AR-5RM/);
   }
   chooseRadio("uv25");
-  assert.throws(() => stageApps([{ name: "text.app", bytes: text }], "release"), /AR-5RM/);
-  await assert.rejects(() => stageFirmware({ name: "x.BF", bytes: text, sha256: "", source: "release" }), /AR-5RM/);
+  assert.throws(() => stageApps([{ name: "text.app", bytes: text }], "release"), /another radio/);
+  await assert.rejects(() => stageFirmware({ name: "x.BF", bytes: text, sha256: "", source: "release" }), /another radio/);
 `));
 
 test("SETTINGS is permanent on the UV-21R too, with its own build of it", () => run(`
@@ -359,7 +358,7 @@ test("apps aren't written while it's unsure which radio this is", () => run(`
 `));
 
 test("known firmware files are held to their radio, and flashing needs a chosen one", () => run(`
-  const bundled = JSON.parse(BUNDLED_FIRMWARE), bytes = fromBase64(bundled.b64);
+  const bundled = bundledFirmware(), bytes = fromBase64(bundled.b64);
   assert.equal(KNOWN_FIRMWARE[bundled.sha256][0], "ar5rm", "the bundled baseline is in the list");
   for (const [sha, [id, name]] of Object.entries(KNOWN_FIRMWARE)) assert.ok(/^[0-9a-f]{64}$/.test(sha) && RADIOS[id].flash && name);
   chooseRadio("uv25");
@@ -377,10 +376,13 @@ test("known firmware files are held to their radio, and flashing needs a chosen 
   assert.equal(opened, 0);
 `));
 
-test("the UI choices are known AR-5RM firmware, and a damaged one is refused", ar5rmPage, async () => {
+test("the UI choices are known AR-5RM firmware, and a damaged one is refused", async () => {
   await run(`
     const choices = uiChoices();
-    assert.deepEqual(choices.map(ui => ui.id), ["current", "clean", "rounded", "original", "yetifeng", "kestrel"]);
+    assert.deepEqual(choices.map(ui => ui.id), ["current", "clean", "rounded", "original", "yetifeng", "kestrel",
+      "whisper", "beacon", "cockpit", "halo", "rescue", "starship", "dotboard", "mochi",
+      "nixie", "stencil", "topo", "duplex", "terminal", "poster", "metro", "blueprint",
+      "quartz", "carousel", "quest", "boarding", "outrun", "comic", "cassette", "dusk"]);
     chooseRadio("ar5rm");
     for (const ui of choices) {
       await chooseUi(ui.id);
@@ -388,9 +390,13 @@ test("the UI choices are known AR-5RM firmware, and a damaged one is refused", a
       assert.equal(firmwareChoice.madeFor, "ar5rm", ui.name + " is in the list of known firmware");
       assert.equal($("fwReady").checked, false);
     }
-    assert.equal(new Set(choices.map(ui => ui.sha256)).size, 6);
+    assert.equal(new Set(choices.map(ui => ui.sha256)).size, 30);
     chooseRadio("uv21r");
-    await assert.rejects(() => chooseUi("clean"), /AR-5RM.*UV-21R/);
+    assert.equal(firmwareChoice, null, "an AR-5RM file is not kept for a UV-21R");
+    assert.match($("appsStatus").textContent, /Dusk UI is no longer chosen/);
+    assert.ok(!uiChoices().some(ui => choices.some(other => other.sha256 === ui.sha256)), "the UV-21R has its own");
+    chooseRadio("uv25");
+    await assert.rejects(() => chooseUi("clean"), /no UIs for the UV-25/);
     renderUiChoices();
     assert.equal($("uiPanel").hidden, true);
   `);
@@ -404,36 +410,45 @@ test("the UI choices are known AR-5RM firmware, and a damaged one is refused", a
   `);
 });
 
-test("a UI is shown in any theme, and its colors go to theme place 1", ar5rmPage, () => run(`
+test("a UI is shown in any theme, and its four color schemes go to the radio's four places", () => run(`
   chooseRadio("ar5rm");
   const word = (record, key) => { const i = THEME_KEYS.indexOf(key) * 2; return record[i] | record[i + 1] << 8; };
   for (const ui of uiChoices()) {
     assert.ok(THEME_LIBRARY.some(theme => theme.name === ui.theme));
-    for (const { name, colors } of THEME_LIBRARY) {
+    for (const { name, colors } of [...THEME_LIBRARY, ...UI_SCHEMES]) {
       const record = themeRecord({ name, colors });
       for (const page of ["home", "dual", "menu"]) {
         const pixels = uiPixels(ui.shots, page, record);
         assert.equal(pixels.length, 160 * 128);
         const has = key => pixels.includes(word(record, key)), where = ui.name + " " + page + " in " + name;
         // Yetifeng's menu rows are a mix of two of the theme's colors, and Original's selected row has no accent.
-        assert.ok(page === "menu" ? has("text") || has("accent") : has("text") && has("accent"), where);
+        // Beacon's whole screen is the signal color while it hears someone, and so is the head of Boarding's pass.
+        assert.ok(ui.id === "beacon" && page !== "menu" ? has("ok") && has("bg") : page === "menu" ? has("text") || has("accent") : has("text") && has(ui.id === "boarding" && page !== "vfo" ? "ok" : "accent"), where);
       }
     }
   }
   const own = uiChoices().find(ui => ui.id === "original");
   useUiColors(own);
-  assert.equal(themeName(themePicks[0]), "ORIGINAL RED");
+  assert.deepEqual(themePicks.map(themeName), ["ORIGINAL RED", "ORIG BLUE", "ORIG GREEN", "ORIG DAY"]);
+  assert.equal($("radioTheme").value, "0");
   assert.deepEqual(pendingAppearance(), ["Themes", "Theme in use"]);
   assert.ok(onlyThemes());
   uiColors = themeKey(themeRecord(THEME_LIBRARY.find(theme => theme.name === "PURPLE")));
   useUiColors(own);
-  assert.equal(themeName(themePicks[0]), "PURPLE");
+  assert.deepEqual(themePicks.map(themeName), ["PURPLE", "ORIG BLUE", "ORIG GREEN", "ORIG DAY"]);
+  uiColors = "";
+  // One whose own colors are light has them in the day place, unless another one is shown.
+  const quartz = uiChoices().find(ui => ui.id === "quartz");
+  useUiColors(quartz);
+  assert.equal(themeName(themePicks[3]), "QUARTZ"); assert.equal($("radioTheme").value, "3");
+  uiShown.quartz = 1; useUiColors(quartz);
+  assert.equal($("radioTheme").value, "1"); assert.equal(themeName(uiTheme(quartz)), "QUARTZ BLUE");
   appearance = { themes: null };
   assert.throws(() => useUiColors(own), /Flash the UI first/);
 `));
 
 test("firmware moves between projects on the same radio, never to another radio", () => run(`
-  const firmware = parseBf(fromBase64(JSON.parse(BUNDLED_FIRMWARE).b64)) && fromBase64(JSON.parse(BUNDLED_FIRMWARE).b64), sha = await sha256Hex(firmware);
+  const firmware = parseBf(fromBase64(bundledFirmware().b64)) && fromBase64(bundledFirmware().b64), sha = await sha256Hex(firmware);
   const tryOn = async (madeFor, id) => {
     KNOWN_FIRMWARE[sha] = [madeFor, "a test build"];
     chooseRadio(id);

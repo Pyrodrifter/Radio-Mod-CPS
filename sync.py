@@ -1,12 +1,11 @@
 """Keep the CPS and the radio projects in step.
 
   python sync.py pull AR5RM_REPO UV21R_REPO     bring in their newest firmware, apps and screenshots, then run build.py
-  python sync.py push AR5RM_REPO UV21R_REPO     put the built page in each project, for people who download it there
+  python sync.py push AR5RM_REPO UV21R_REPO     put the built CPS in each project, for people who download it there
   python sync.py check AR5RM_REPO UV21R_REPO    say what differs, and change nothing
 
 The two folders are checkouts of AR-5RM-Radio-Mod and UV-21R-Radio-Mod. This only copies files. It commits nothing.
 """
-import json
 import shutil
 import sys
 from pathlib import Path
@@ -30,9 +29,9 @@ def pairs(ar5rm, uv21r):
 
 
 def pages(ar5rm, uv21r):
-    for folder, repo in (("ar-5rm", ar5rm), ("uv-21r", uv21r)):
-        name = json.loads((ROOT / "radios" / folder / "radio.json").read_text(encoding="utf-8"))["page"]
-        yield ROOT / name, repo / name
+    # The same file under the name each project has always used. The UV-21R's makes it start set to that radio.
+    yield ROOT / "BaoForge.html", ar5rm / "AR-5RM_CPS.html"
+    yield ROOT / "BaoForge.html", uv21r / "UV-21R_CPS.html"
 
 
 def same(a, b):

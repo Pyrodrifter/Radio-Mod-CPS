@@ -1,30 +1,81 @@
-// Run with: node --test uv21r_tests.js after build.py. Checks the UV-21R's page. No radio needed.
+// Run with: node --test uv21r_tests.js after build.py. Checks what the CPS does for the UV-21R. No radio needed.
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm"), test = require("node:test");
 const root = path.resolve(__dirname, "..");
-const page = fs.readFileSync(path.join(root, "UV-21R_CPS.html"), "utf8");
+const page = fs.readFileSync(path.join(root, "BaoForge.html"), "utf8");
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1].split("/* ---------- wiring")[0];
 const own = path.join(root, "radios", "uv-21r");
 const file = name => new Uint8Array(fs.readFileSync(path.join(own, name)));
-function run(body) {
+function run(body, name = "UV-21R_CPS.html") {
   const controls = new Map(), stored = {};
   const document = { getElementById: id => { if (!controls.has(id)) controls.set(id, { classList: { toggle() {}, add() {}, remove() {} } }); return controls.get(id); } };
   const localStorage = { getItem: k => stored[k] ?? null, setItem: (k, v) => { stored[k] = v; } };
-  return vm.runInContext(`${script}\n(async () => { ${body} })()`, vm.createContext({ assert, document, localStorage, file, fs, navigator: {}, performance, setTimeout, clearTimeout,
+  return vm.runInContext(`${script}\n(async () => { ${body} })()`, vm.createContext({ assert, document, localStorage, location: { pathname: "/C:/radio/" + name }, file, fs, navigator: {}, performance, setTimeout, clearTimeout,
     TextEncoder, TextDecoder, atob, btoa, crypto: globalThis.crypto }));
 }
-test("starts set to the UV-21R and remembers another choice", () => run(`
-  assert.equal(savedRadio(), "uv21r"); savedRadio("ar5rm"); assert.equal(savedRadio(), "ar5rm");
-`));
+test("the file name decides the radio it starts with, until another is chosen", async () => {
+  for (const [name, radio] of [["UV-21R_CPS.html", "uv21r"], ["UV-21R_CPS%20(1).html", "uv21r"], ["BaoForge.html", "auto"], ["AR-5RM_CPS.html", "auto"], ["UV-21R/BaoForge.html", "auto"]]) {
+    await run(`assert.equal(savedRadio(), "${radio}", "${name}"); savedRadio("ar5rm"); assert.equal(savedRadio(), "ar5rm");`, name);
+  }
+});
 test("carries exactly the apps in apps/, all for this firmware", () => run(`
   radioChoice = "uv21r";
   const names = ["settings", "text", "chan mgr", "search qt scan", "radio watch", "satellite rx", "arcade", "puzzles", "fm"];
-  assert.equal(appCatalog().length, 9);
-  appCatalog().forEach((app, i) => { assert.ok(sameBytes(app.bytes, file("apps/" + names[i] + ".app")), names[i]); assert.equal(app.hash, profile().abi); assert.ok(app.size + app.tail <= SLOT_BYTES); });
-  assert.equal(appCatalog()[4].tail, 512); assert.ok(!profile().pages.includes("picture"));
+  assert.equal(appCatalog().length, fs.readdirSync(folder).length); assert.equal(standardApps().length, 9);
+  for (const app of appCatalog()) assert.ok(fs.readdirSync(folder).some(name => sameBytes(app.bytes, file("apps/" + name))), app.name);
+  appCatalog().forEach((app, i) => { if (names[i]) { assert.ok(sameBytes(app.bytes, file("apps/" + names[i] + ".app")), names[i]); assert.equal(app.name, standardApps()[i]); } assert.equal(app.hash, profile().abi); assert.ok(app.size + app.tail <= SLOT_BYTES); });
+  assert.equal(appCatalog()[4].tail, 512); assert.deepEqual(profile().pages, EVERY_PAGE);
+`.replaceAll("folder", JSON.stringify(path.join(own, "apps")))));
+test("no app or firmware is offered to both radios", () => run(`
+  const mine = bundledApps("uv21r"), theirs = bundledApps("ar5rm");
+  assert.equal(mine.length, 18); assert.equal(theirs.length, 36);
+  assert.ok(!mine.some(a => theirs.some(b => sameBytes(a.bytes, b.bytes))));
+  // The RF chip is on port B here. The AR-5RM's pins include this radio's storage chip select.
+  const has32 = (bytes, value) => { const v = new DataView(bytes.buffer, bytes.byteOffset); for (let i = 108; i + 4 <= bytes.length; i += 2) if (v.getUint32(i, true) === value) return true; return false; };
+  for (const name of ["TEXT", "SSTV", "MORSE"]) {
+    assert.ok(has32(mine.find(a => a.name === name).bytes, 0x48000418), name + " drives port B");
+    assert.ok(!has32(mine.find(a => a.name === name).bytes, 0x48000018), name + " leaves port A alone");
+    assert.ok(has32(theirs.find(a => a.name === name).bytes, 0x48000018), name);
+  }
+`));
+const slotRadio = `
+  radioChoice = "uv21r"; const saved = [];
+  saveFile = async (name, data) => { saved.push([name, data.slice()]); return true; };
+  const slots = Array.from({ length: SLOT_COUNT }, () => new Uint8Array(SLOT_BYTES).fill(255));
+  const put = (slot, name) => slots[slot].set(bundledPackage(name));
+  const link = { async send(cmd, at, data) {
+    if (cmd === CMD_READ) return { data: new Uint8Array(REC).fill(1) };
+    if (cmd === FLASH_READ) { const o = at * FLASH_BLOCK - SLOT_BASE; return { data: slots[Math.floor(o / SLOT_BYTES)].slice(o % SLOT_BYTES, o % SLOT_BYTES + FLASH_BLOCK) }; }
+    if (cmd === APP_ERASE) { assert.ok(saved.length, "a backup comes first"); link.slot = at; slots[at].fill(255); }
+    else { assert.equal(cmd, APP_WRITE); slots[link.slot].set(data, at); }
+    return { data: new Uint8Array() };
+  } };`;
+test("messages, scan lists, passes and pictures go behind this radio's own apps", () => run(slotRadio + `
+  put(1, "TEXT"); put(2, "RADIO WATCH"); put(3, "SATELLITE RX"); put(4, "SSTV");
+  // TEXT is reinstalled the first time, and must not become the AR-5RM's.
+  assert.ok(await writeDrafts(link, encodeDrafts("ON MY WAY"), () => {}));
+  assert.ok(sameBytes(slots[1].subarray(0, bundledPackage("TEXT").length), file("apps/text.app")));
+  assert.equal(decodeDrafts(slots[1].subarray(DRAFTS_OFFSET)).join(), "ON MY WAY");
+  assert.ok(await writeWatch(link, encodeWatch("Marine: 1, 3-5"), () => {}));
+  assert.ok(sameBytes(slots[2].subarray(0, bundledPackage("RADIO WATCH").length), file("apps/radio watch.app")));
+  assert.equal(decodeWatch(slots[2].subarray(DRAFTS_OFFSET))[0].channels.join(), "1,3,4,5");
+  const plan = new Uint8Array(SAT_PLAN_BYTES).fill(7);
+  assert.ok(await writeSatPlan(link, plan, () => {}));
+  assert.ok(sameBytes(slots[3].subarray(0, bundledPackage("SATELLITE RX").length), file("apps/satellite rx.app"))); assert.ok(sameBytes(slots[3].subarray(SAT_OFFSET), plan));
+  const picture = encodePicture(new Uint8ClampedArray(SSTV_LUMA * 4).fill(128), "test.png");
+  assert.ok(await writePicture(link, picture, () => {}));
+  assert.ok(sameBytes(slots[4].subarray(0, bundledPackage("SSTV").length), file("apps/sstv.app"))); assert.equal(decodePicture(slots[4].subarray(SSTV_OFFSET)).name, "TEST");
+  assert.equal(saved.length, 4);
+`));
+test("nothing is replaced to make room for scan lists or passes", () => run(slotRadio + `
+  for (const [slot, name] of [[1, "SPECTRUM"], [2, "BAND SWEEP"]]) slots[slot].set(bundledApps("ar5rm").find(a => a.name === name).bytes);
+  const before = slots.map(s => s.slice());
+  await assert.rejects(writeWatch(link, encodeWatch("Marine: 1"), () => {}), /RADIO WATCH isn't on this radio yet/);
+  await assert.rejects(writeSatPlan(link, new Uint8Array(SAT_PLAN_BYTES), () => {}), /SATELLITE RX isn't on this radio yet/);
+  assert.ok(slots.every((s, i) => sameBytes(s, before[i]))); assert.equal(saved.length, 0);
 `));
 test("the nine-app button plans nine slots and keeps an installed app in its slot", () => run(`
   radioChoice = "uv21r";
-  const names = uv21rBundle().map(a => a.name), state = Array(9).fill(null).map(() => ({ name: "", empty: true }));
+  const names = standardApps(), state = Array(9).fill(null).map(() => ({ name: "", empty: true }));
   state[4] = { name: "SETTINGS" };
   const plan = presetPlan(names, state);
   assert.equal(plan[4], "app:SETTINGS"); assert.deepEqual([...plan].sort(), names.map(n => "app:" + n).sort());
@@ -43,21 +94,10 @@ test("offers this project's firmware for this radio only", () => run(`
 `));
 test("the AR-5RM keeps its own apps", () => run(`
   radioChoice = "ar5rm"; assert.ok(appCatalog().some(a => a.name === "SPECTRUM"));
-  radioChoice = "uv21r"; assert.throws(() => addAppFile(bundledApps()[0].bytes, "x.app"), /made for the AR-5RM/);
+  radioChoice = "uv21r"; assert.throws(() => addAppFile(bundledApps("ar5rm")[0].bytes, "x.app"), /made for the AR-5RM/);
 `));
-test("offers the startup pictures in art/pictures, for this radio only", () => {
-  const gallery = page.match(/<div data-has="readyArt">\s*<p[^>]*id="readyTitle"[\s\S]*?<div id="readyPictures"[\s\S]*?<\/div>/)[0];
-  const offered = [...gallery.matchAll(/data-ready="([^"]+)"><img src="data:image\/png;base64,([^"]+)"/g)];
-  const files = fs.readdirSync(path.join(own, "art", "pictures")).sort();
-  assert.deepEqual(offered.map(m => m[1] + ".png").sort(), files);
-  for (const [, name, data] of offered) {
-    const png = Buffer.from(data, "base64");
-    assert.ok(png.equals(fs.readFileSync(path.join(own, "art", "pictures", name + ".png"))), name);
-    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [128, 160], name);
-  }
-  return run(`radioChoice = "uv21r"; assert.ok(has("readyArt")); assert.equal(artSize().width, 128); assert.equal(artSize().height, 160); radioChoice = "ar5rm"; assert.ok(!has("readyArt"));`);
-});
-const animations = [...page.matchAll(/data-ready="([^"]+)"><img src="data:image\/gif;base64,([^"]+)"/g)];
+const READY = JSON.parse(vm.runInNewContext("({" + page.match(/const READY_ART = \{ (.*) \};/)[1] + "})").uv21r);
+const animations = READY.animations.map(([name, , data]) => [null, name, data]);
 test("offers the animations in art/animations, which fit the radio's format pixel for pixel", () => {
   assert.deepEqual(animations.map(m => m[1] + ".gif").sort(), fs.readdirSync(path.join(own, "art", "animations")).sort());
   for (const [, name, data] of animations) assert.ok(Buffer.from(data, "base64").equals(fs.readFileSync(path.join(own, "art", "animations", name + ".gif"))), name);
@@ -83,7 +123,7 @@ test("offers the animations in art/animations, which fit the radio's format pixe
   `);
 });
 test("every ready-made picture and animation has a startup tone the radio can play", () => {
-  const art = [...page.matchAll(/data-ready="([^"]+)"/g)].map(m => m[1]).sort();
+  const art = [...READY.pictures, ...READY.animations].map(a => a[0]).sort();
   const listed = page.match(/<select id="tunePreset">([\s\S]*?)<\/select>/)[1];
   const offered = [...listed.matchAll(/<optgroup[^>]*>([\s\S]*?)<\/optgroup>/g)].flatMap(g => [...g[1].matchAll(/value="([^"]+)"/g)].map(m => m[1]));
   assert.equal(art.length, 66);
@@ -122,16 +162,19 @@ test("the UI choices are this radio's firmware files, and a damaged one is refus
   await run(`
     radioChoice = "uv21r";
     const choices = uiChoices();
-    assert.deepEqual(choices.map(ui => ui.id), ["current", "clean", "rounded", "original", "yetifeng", "kestrel"]);
+    assert.deepEqual(choices.map(ui => ui.id), ["current", "clean", "rounded", "original", "yetifeng", "kestrel",
+      "whisper", "beacon", "cockpit", "halo", "rescue", "starship", "dotboard", "mochi",
+      "nixie", "stencil", "topo", "duplex", "terminal", "poster", "metro", "blueprint",
+      "quartz", "carousel", "quest", "boarding", "outrun", "comic", "cassette", "dusk"]);
     for (const ui of choices) {
       assert.ok(sameBytes(fromBase64(ui.b64), file("firmware/UV-21R_UI_" + ui.id.toUpperCase() + ".BF")), ui.name);
       await chooseUi(ui.id);
       assert.equal(firmwareChoice.sha, ui.sha256); assert.equal(firmwareChoice.madeFor, "uv21r", ui.name + " is in the list of known firmware");
       assert.equal($("fwReady").checked, false);
     }
-    assert.equal(new Set(choices.map(ui => ui.sha256)).size, 6);
+    assert.equal(new Set(choices.map(ui => ui.sha256)).size, 30);
     for (const id of ["ar5rm", "uv5rm", "plus", "uv25"]) {
-      radioChoice = id; assert.ok(!has("uiChoices")); await assert.rejects(chooseUi("clean"), /UV-21R/);
+      radioChoice = id; if (id !== "ar5rm") { assert.ok(!has("uiChoices")); await assert.rejects(chooseUi("clean"), /no UIs/); }
       await assert.rejects(chooseFirmware(fromBase64(choices[1].b64), "x.BF"), /made for the UV-21R/);
     }
   `);
@@ -141,26 +184,32 @@ test("the UI choices are this radio's firmware files, and a damaged one is refus
     await assert.rejects(chooseUi("original"), /damaged/); assert.equal(firmwareChoice, null);
   `);
 });
-test("a UI is shown in any theme, and its colors go to theme place 1", () => run(`
+test("smooth edges are mixed as the firmware mixes them", () => run(`
+  radioChoice = "uv21r";
+  const record = themeRecord({ name: "X", colors: { ...THEME_LIBRARY[0].colors, text: [255, 255, 255], bg: [0, 0, 0] } });
+  const shots = { fixed: [], mixes: [["bg", "text", 4], ["bg", "text", 8]], pages: { home: btoa(String.fromCharCode(1, 0, 1, 10, 1, 11, 1, 4)) } };
+  // A quarter, half and all of 31, 63 and 31, rounded down.
+  assert.deepEqual([...uiPixels(shots, "home", record)].slice(0, 4), [0, 7 << 11 | 15 << 5 | 7, 15 << 11 | 31 << 5 | 15, 0xFFFF]);
+`));
+test("a UI is shown in any theme, and its four color schemes go to the radio's four places", () => run(`
   radioChoice = "uv21r";
   const word = (record, key) => { const i = THEME_KEYS.indexOf(key) * 2; return record[i] | record[i + 1] << 8; };
-  for (const ui of uiChoices()) for (const { name, colors } of THEME_LIBRARY) {
+  for (const ui of uiChoices()) for (const { name, colors } of [...THEME_LIBRARY, ...UI_SCHEMES]) {
     const record = themeRecord({ name, colors });
     for (const page of Object.keys(UI_PAGES)) {
       const pixels = uiPixels(ui.shots, page, record), shown = key => pixels.includes(word(record, key)), where = ui.name + " " + page + " in " + name;
       assert.equal(ui.shots.pages[page] && pixels.length, 128 * 160, where);
       // Yetifeng's menu rows are a mix of two of the theme's colors and its large digits all accent, and Original's selected row has no accent.
-      assert.ok(page === "menu" ? shown("text") || shown("accent") : shown("accent") && (page === "vfo" || shown("text")), where);
+      // Beacon's whole screen is the signal color while it hears someone, and black and white while it doesn't.
+      // The head of Boarding's pass is the signal color too.
+      if (ui.id === "beacon" && page !== "menu") { assert.ok(shown(page === "vfo" ? "text" : "ok") && shown("bg"), where); continue; }
+      assert.ok(page === "menu" ? shown("text") || shown("accent") : shown(ui.id === "boarding" && page !== "vfo" ? "ok" : "accent") && (page === "vfo" || shown("text")), where);
     }
   }
   renderAppearance = () => {}; $("bootSound").value = "";
   const own = uiChoices().find(ui => ui.id === "kestrel");
   useUiColors(own);
-  assert.equal(themeName(themePicks[0]), "KESTREL");
+  assert.deepEqual(themePicks.map(themeName), ["KESTREL", "KESTREL GOLD", "KESTREL PINE", "KESTREL DAY"]);
   assert.deepEqual(pendingAppearance(), ["Themes", "Theme in use"]);
   appearance = { themes: null }; assert.throws(() => useUiColors(own), /Flash the UI first/);
 `));
-test("only the AR-5RM's page offers the page in a release as an update of itself", () => {
-  const line = page.split("\n").find(l => l.includes('key: "cps"'));
-  assert.ok(line.includes('EDITION === "ar5rm"') && page.includes('const EDITION = "uv21r"'));
-});

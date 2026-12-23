@@ -9,7 +9,7 @@ if errorlevel 1 (
 )
 
 if not exist "node_modules\.bin\electron.cmd" (
-    echo Installing AR-5RM CPS dependencies...
+    echo Installing BaoForge dependencies...
     call npm.cmd ci
     if errorlevel 1 goto failed
 )
@@ -21,7 +21,7 @@ exit /b 0
 
 :failed
 echo.
-echo AR-5RM CPS could not start. See the message above.
+echo BaoForge could not start. See the message above.
 pause
 popd
 exit /b 1

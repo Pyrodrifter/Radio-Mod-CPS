@@ -1,10 +1,11 @@
 /* ---------- Apps & firmware: bootloader flashing, slot map and app picker ---------- */
 /* build.py puts this file into the CPS page, and the bundled packages and baseline firmware into it. */
-const BUNDLED_APPS = "__APP_CATALOG__";
-const BUNDLED_FIRMWARE = "__BASELINE_FIRMWARE__";
+/* What this CPS carries for each radio that has its own set, as JSON that is read when it is needed. */
+const BUNDLED_APPS = { /* __APP_CATALOG__ */ };
+const BUNDLED_FIRMWARE = { /* __BUNDLED_FIRMWARE__ */ };
 /* The same firmware with other UIs, and every UI's screenshots (build_uis.py in each radio's project). */
-const BUNDLED_UIS = "__UI_CHOICES__";
-const UV21R_APPS = "__UV21R_APPS__";
+const BUNDLED_UIS = { /* __UI_CHOICES__ */ };
+const UI_KEYS = { /* __UI_KEYS__ */ };
 const APP_HEADER_BYTES = 108, APP_SEGMENT_BYTES = 20, APP_MAX_SEGMENTS = 4;
 /* Data an app keeps at the end of its own slot. A same-app update keeps it. */
 const APP_DATA_TAIL = { "TEXT": 512, "RADIO WATCH": 512, "SATELLITE RX": 4096, "ARCADE": 4096, "PUZZLES": 4096, "ARCADE 2": 4096,
@@ -52,6 +53,7 @@ const APP_ABOUT = {
   "SEARCH": "Signal search on its own",
   "SCANQT": "Tone scan on its own",
 };
+const UV21R_STANDARD_APPS = ["SETTINGS", "TEXT", "CHAN MGR", "SEARCH/QT SCAN", "RADIO WATCH", "SATELLITE RX", "ARCADE", "PUZZLES", "FM"];
 const STANDARD_APPS = ["SETTINGS", "TEXT", "CHAN MGR", "SEARCH/QT SCAN", "SPECTRUM", "BAND SWEEP", "FOX HUNT", "RPT FINDER", "FM"];
 /* The app that is always installed. Its slot can be kept or updated, never emptied or given to another app. */
 const PERMANENT_APP = "SETTINGS";
@@ -93,12 +95,12 @@ function parsePackage(bytes) {
   return { name, hash: view.getUint32(4, true), segments, size: end };
 }
 
-/* The packages in this build. They are all made for the AR-5RM. */
-let bundledCache = null;
-function bundledApps() {
-  if (bundledCache) return bundledCache;
+/* The packages in this build for a radio. One made for another radio can drive the wrong pins, so they never mix. */
+const bundledCache = {};
+function bundledApps(id = radioId()) {
+  if (bundledCache[id]) return bundledCache[id];
   const list = [];
-  for (const b64 of BUNDLED_APPS.startsWith("__") ? [] : JSON.parse(BUNDLED_APPS)) {
+  for (const b64 of JSON.parse(BUNDLED_APPS[id] ?? "[]")) {
     const bytes = fromBase64(b64);
     const info = parsePackage(bytes);
     if (!info || info.size !== bytes.length || list.some(a => a.name === info.name)) continue;
@@ -106,21 +108,18 @@ function bundledApps() {
     if (bytes.length > SLOT_BYTES - tail) continue;
     list.push({ ...info, bytes, tail, about: APP_ABOUT[info.name] || "" });
   }
-  return (bundledCache = list);
+  return (bundledCache[id] = list);
 }
-/* What the slot menus offer on this radio: the bundled packages on an AR-5RM, and files opened for it. */
+/* The package the CPS installs by itself, for the pages that write an app's data. */
+function bundledPackage(name) {
+  const app = bundledApps().find(a => a.name === name);
+  if (!app) throw new Error(`This CPS has no ${name} for the ${profile().name}. Nothing was written.`);
+  return app.bytes;
+}
+/* What the slot menus offer on this radio: the packages for it, and files opened for it. */
 const catalogs = {};
-const appCatalog = () => catalogs[radioId()] ??= has("bundled") ? [...bundledApps()] : radioId() === "uv21r" ? uv21rApps() : [];
-/* The UV-21R's nine apps, in the order its installer uses. */
-let uv21rCache = null;
-function uv21rBundle() {
-  return uv21rCache ??= (UV21R_APPS.startsWith("__") ? [] : JSON.parse(UV21R_APPS)).map(b64 => {
-    const bytes = fromBase64(b64), info = parsePackage(bytes);
-    return { ...info, bytes, tail: APP_DATA_TAIL[info.name] || 0, about: APP_ABOUT[info.name] || "" };
-  });
-}
-const uv21rApps = () => [...uv21rBundle()];
-const standardApps = () => radioId() === "uv21r" ? uv21rBundle().map(app => app.name) : STANDARD_APPS;
+const appCatalog = () => catalogs[radioId()] ??= [...bundledApps()];
+const standardApps = () => radioId() === "uv21r" ? UV21R_STANDARD_APPS : STANDARD_APPS;
 const catalogApp = name => appCatalog().find(a => a.name === name);
 
 /* Adds a downloaded package to the ones the slot menus offer, in place of the bundled one of that name. */
@@ -138,11 +137,9 @@ function addToCatalog(bytes, source) {
 function addAppFile(bytes, filename) {
   const info = parsePackage(bytes);
   if (!info || info.size !== bytes.length) throw new Error(`${filename} isn't an app package.`);
-  if (!has("bundled") && bundledApps().some(app => sameBytes(app.bytes, bytes))) {
-    throw new Error(`${filename} is made for the AR-5RM. Use the ${info.name} from the ${profile().name}'s own project.`);
-  }
-  if (radioId() !== "uv21r" && uv21rApps().some(app => sameBytes(app.bytes, bytes))) {
-    throw new Error(`${filename} is made for the UV-21R. Use the ${info.name} made for the ${profile().name}.`);
+  const madeFor = Object.keys(BUNDLED_APPS).find(id => id !== radioId() && bundledApps(id).some(app => sameBytes(app.bytes, bytes)));
+  if (madeFor) {
+    throw new Error(`${filename} is made for the ${RADIOS[madeFor].name}. Use the ${info.name} ${has("bundled") ? "in the list" : `from the ${profile().name}'s own project`}.`);
   }
   const app = addToCatalog(bytes, filename);
   return { app, warning: app.hash === profile().abi ? "" : `${app.name} was built for different firmware, so this radio may not open it.` };
@@ -560,38 +557,45 @@ async function chooseFirmware(bytes, label) {
   refreshAppsControls();
 }
 
+const bundledFirmware = () => BUNDLED_FIRMWARE[radioId()] ? JSON.parse(BUNDLED_FIRMWARE[radioId()]) : null;
 function bundledBaseline() {
-  if (BUNDLED_FIRMWARE.startsWith("__")) return null;
-  const { name, sha256 } = JSON.parse(BUNDLED_FIRMWARE);
-  return { name, sha256 };
+  const bundled = bundledFirmware();
+  return bundled && { name: bundled.name, sha256: bundled.sha256 };
 }
 
 async function loadBundledFirmware() {
-  if (BUNDLED_FIRMWARE.startsWith("__")) {
+  const id = radioId(), bundled = bundledFirmware();
+  if (!bundled) {
     firmwareFacts({ Firmware: "None in this build. Choose a .BF file." });
     return;
   }
-  const bundled = JSON.parse(BUNDLED_FIRMWARE);
   const bytes = fromBase64(bundled.b64);
   if (await sha256Hex(bytes) !== bundled.sha256) throw new Error("The bundled firmware is damaged. Choose a .BF file.");
-  if (!has("bundled")) return;           // another radio was chosen meanwhile
+  if (radioId() !== id) return;           // another radio was chosen meanwhile
   await chooseFirmware(bytes, bundled.name);
 }
 
 /* ---------- choosing a UI ---------- */
 const UI_PAGES = { home: "Home screen", vfo: "Home screen on a frequency", dual: "Home screen with dual watch", menu: "Menu" };
-const uiChoices = () => BUNDLED_UIS.startsWith("__") ? [] : JSON.parse(BUNDLED_UIS);
+const uiCache = {};
+const uiChoices = () => uiCache[radioId()] ??= JSON.parse(BUNDLED_UIS[radioId()] ?? "[]");
 let uiColors = "";                // the key of the theme the UIs are shown in, or "" for each one's own
+const uiShown = {};               // which of its four color schemes a UI is shown in, if not its first choice
+const uiSet = ui => UI_THEMES[ui.id].map(name => themeRecord(themeLibrary().find(theme => theme.name === name)));
+const uiOwn = ui => UI_THEMES[ui.id].indexOf(ui.theme);
 
 /* A screenshot in a theme's colors. Its pixels are runs of [length, index]: a theme color, a mix of two
-   (the same ones as MIXES in build_uis.py), or a fixed color of the startup picture, which light themes hide. */
+   (the screenshot's own list, or the same ones as MIXES in build_uis.py), or a fixed color of the startup picture,
+   which light themes hide. */
+const UI_MIXES = [["text", "dim", 8], ["card", "card_hi", 8], ["dim", "accent", 8]];
 function uiPixels(shots, page, record) {
   const theme = THEME_KEYS.map((_, i) => record[i * 2] | record[i * 2 + 1] << 8);
-  const mix = (a, b) => {
+  // k sixteenths of the way from a to b, as the firmware's blend does it.
+  const mix = ([a, b, k]) => {
     const [x, y] = [a, b].map(key => theme[THEME_KEYS.indexOf(key)]);
-    return (x >> 11) + (y >> 11) >> 1 << 11 | (x >> 5 & 63) + (y >> 5 & 63) >> 1 << 5 | (x & 31) + (y & 31) >> 1;
+    return [[11, 31], [5, 63], [0, 31]].reduce((all, [at, bits]) => all | (x >> at & bits) * (16 - k) + (y >> at & bits) * k >> 4 << at, 0);
   };
-  const look = [...theme, mix("text", "dim"), mix("card", "card_hi"), mix("dim", "accent")];
+  const look = [...theme, ...(shots.mixes ?? UI_MIXES).map(mix)];
   look.push(...shots.fixed.map(color => theme[0] >> 15 ? theme[0] : color));
   const { width, height } = artSize(), runs = fromBase64(shots.pages[page]), pixels = new Uint16Array(width * height);
   for (let i = 0, at = 0; i < runs.length; at += runs[i], i += 2) pixels.fill(look[runs[i + 1]], at, at + runs[i]);
@@ -605,32 +609,33 @@ function drawUi(canvas, shots, page, record) {
   ctx.putImageData(image, 0, 0);
 }
 const uiTheme = ui => themeRecords().find(record => themeKey(record) === uiColors)
-  ?? themeRecord(THEME_LIBRARY.find(theme => theme.name === ui.theme));
+  ?? uiSet(ui)[uiShown[ui.id] ?? uiOwn(ui)];
 
 /* Only chooses the file. It is flashed with the button below, like any other firmware. */
 async function chooseUi(id) {
-  if (!has("uiChoices")) throw new Error(`These UIs are for the ${RADIOS[EDITION].name}, and the CPS is set to ${profile().name}.`);
+  if (!has("uiChoices")) throw new Error(`This CPS has no UIs for the ${profile().name}.`);
   const ui = uiChoices().find(choice => choice.id === id);
   const bytes = fromBase64(ui.b64);
   if (await sha256Hex(bytes) !== ui.sha256) throw new Error(`The ${ui.name} UI in this CPS is damaged, so it wasn't chosen.`);
   await chooseFirmware(bytes, `${ui.name} UI`);
   appsStatus(`${ui.name} UI chosen. Follow the flashing steps below. Your channels, settings and apps stay as they are.`, "ok");
 }
-/* Puts a UI's colors in the first of the radio's four theme places and makes it the one in use. */
+/* Puts a UI's four color schemes in the radio's four theme places and makes the one shown the theme in use.
+   Any other theme the UIs are shown in goes in the first place alone. */
 function useUiColors(ui) {
   if (appearance && !appearance.themes) throw new Error("The firmware on this radio can't load colors. Flash the UI first, then read Appearance and pick the colors.");
   const record = uiTheme(ui);
-  chooseTheme(0, themeKey(record));
-  $("radioTheme").value = "0";
+  if (uiColors) { chooseTheme(0, themeKey(record)); $("radioTheme").value = "0"; }
+  else chooseThemeSet(uiSet(ui), uiShown[ui.id] ?? uiOwn(ui));
   renderAppearance();
-  appsStatus(`${themeLabel(record)} is ready for theme place 1. Flash the UI first, then open Appearance and choose Write appearance.`, "ok");
+  appsStatus(`${uiColors ? `${themeLabel(record)} is ready for theme place 1` : `${ui.name}'s four color schemes are ready to replace the radio's four themes, with ${themeLabel(record)} in use`}. Flash the UI first, then open Appearance and choose Write and verify.`, "ok");
 }
 function renderUiChoices() {
   const list = $("uiList"), choices = has("uiChoices") ? uiChoices() : [];
   $("uiPanel").hidden = !choices.length;
   if (!choices.length || !list.replaceChildren || !document.createElement || !globalThis.Option) return;   // test harness stand-in
   const colors = $("uiColors"), focused = document.activeElement?.dataset?.ui;
-  colors.replaceChildren(new Option("Each UI's own colors", ""), ...[...themeChoices()].map(([key, label]) => new Option(label, key)));
+  colors.innerHTML = `<option value="">Each UI's own colors</option>${themeOptions()}`;
   colors.value = uiColors;
   if (colors.selectedIndex < 0) colors.value = uiColors = "";
   colors.disabled = busy;
@@ -652,11 +657,21 @@ function renderUiChoices() {
       drawUi(canvas, ui.shots, page, record);
       return canvas;
     });
+    const schemes = uiSet(ui).map((scheme, i) => {
+      const css = key => { const at = THEME_KEYS.indexOf(key) * 2, [r, g, b] = from565(scheme[at] | scheme[at + 1] << 8); return `rgb(${r} ${g} ${b})`; };
+      const b = button(ui, `scheme${i}`, "", () => { uiShown[ui.id] = i; $("uiColors").value = uiColors = ""; renderUiChoices(); }, false);
+      b.title = themeLabel(scheme) + (i === 3 ? ", for daylight" : "");
+      b.setAttribute("aria-label", `Show ${ui.name} in ${b.title}`);
+      b.setAttribute("aria-pressed", String(themeKey(scheme) === themeKey(record)));
+      b.style.background = `linear-gradient(90deg, ${css("bg")} 40%, ${css("card")} 40% 55%, ${css("text")} 55% 70%, ${css("accent")} 70% 88%, ${css("ok")} 88%)`;
+      return b;
+    });
     return make("li", { className: chosen ? "chosen" : "" },
       make("div", { className: "ui-shots" + (tall ? " tall" : "") }, ...shots),
+      make("div", {}, make("div", { className: "ui-schemes", role: "group" }, ...schemes), make("p", { className: "muted", textContent: `Shown in ${themeLabel(record)}` })),
       make("div", {}, make("h3", {}, ui.name, make("small", { textContent: ui.by })), make("p", { className: "muted", textContent: ui.about })),
       make("div", { className: "actions" }, button(ui, "use", chosen ? "Chosen" : "Use this UI", () => chooseUi(ui.id), chosen),
-        button(ui, "colors", `Use ${themeLabel(record)} colors`, () => useUiColors(ui), false)));
+        button(ui, "colors", uiColors ? `Use ${themeLabel(record)}` : "Use its four colors", () => useUiColors(ui), false)));
   }));
   if (focused) [...list.querySelectorAll("button")].find(b => b.dataset.ui === focused)?.focus();
 }
@@ -709,9 +724,9 @@ function renderFirmwareList() {
       make("div", { className: "actions" }, ...(fits ? [button(chosen ? "Chosen" : "Use", item.name, item.use ?? (() => useFirmware(item)), chosen)] : []),
         ...(item.repo ? [button("Save file", item.name, () => saveFirmware(item))] : [])));
   };
-  const { mine, others } = firmwareChoices(), included = has("bundled") && !BUNDLED_FIRMWARE.startsWith("__")
-    ? [{ id: "ar5rm", name: "AR-5RM baseline", by: "this project", about: "The newest, included in this CPS. Comes without apps.", sha: JSON.parse(BUNDLED_FIRMWARE).sha256, use: showBundledFirmware }] : [];
-  const rows = [...included, ...mine].map(item => row(item, true));
+  const { mine, others } = firmwareChoices(), own = bundledFirmware();
+  const included = own ? [{ id: radioId(), name: own.title, by: "this project", about: "The newest, included in this CPS. Comes without apps.", sha: own.sha256, use: showBundledFirmware }] : [];
+  const rows = [...included, ...mine.filter(item => item.sha !== own?.sha256)].map(item => row(item, true));
   list.replaceChildren(...rows);
   $("fwListNote").textContent = !rows.length ? `There is no published firmware for the ${profile().name} yet. You can open a .BF file.`
     : `Firmware for the ${profile().board ?? profile().name}.${radioCertain() ? "" : " If that isn't your radio, choose yours at the top first."} Downloads come from each project on GitHub and are checked before use.`;
@@ -819,7 +834,7 @@ function placeStaged() {
 }
 
 function needBundled() {
-  if (!has("bundled")) throw new Error(`These downloads are for the AR-5RM, and the CPS is set to ${profile().name}. Nothing was kept.`);
+  if (!has("bundled")) throw new Error(`These downloads are for another radio, and the CPS is set to ${profile().name}. Nothing was kept.`);
 }
 /* Both only choose. Nothing reaches the radio until its button on this page is pressed. */
 function stageApps(apps, source) {

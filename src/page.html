@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2345d6bf'/%3E%3Cpath d='M11 5v6m0 0h10v15H11z' fill='none' stroke='%2304211d' stroke-width='2.4'/%3E%3Cpath d='M14 15h4' stroke='%2304211d' stroke-width='2.4'/%3E%3C/svg%3E">
-<title>Radio Mod CPS__EDITION_TITLE__</title>
+<title>BaoForge</title>
 <style>
 /* A radio's front panel. The gunmetal faceplate runs along the top and down the side; the work sits in the
    darker recess. The status display glows blue-green like an old transceiver's. The accent marks what you can
@@ -252,7 +252,17 @@ main { grid-area: main; overflow-y: auto; scrollbar-gutter: stable; border-top-l
 .strip p { flex: 1 1 260px; margin: 0; }
 .strip > .icon { color: var(--accent-hi); }
 .strip button { min-height: 30px; }
-.page > #noSerial, main > #noSerial { width: min(100% - 32px, 1176px); margin: 16px 16px 0; border-color: var(--accent-deep); }
+.self-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
+.self-top h2 { flex: 1 1 160px; }
+.self-top label { display: flex; align-items: center; gap: 9px; color: var(--ink-2); font-size: 13px; font-weight: 500; cursor: pointer; }
+.self-top input { flex: none; width: 15px; height: 15px; margin: 0; }
+.self p { margin: 10px 0 0; }
+.self-status:empty { display: none; }
+.self-status { font-size: 13px; }
+.self-status.ok { color: var(--ok); }
+.self-status.err { color: var(--err); }
+.self-radio { margin: 24px 0 12px; font: 600 16px/1.3 var(--font-display); }
+.page > #noSerial, main > #noSerial, main > #firstRadio, main > #selfStrip { width: min(100% - 2 * clamp(16px, 2.6vw, 32px), 1176px); margin: 16px clamp(16px, 2.6vw, 32px) 0; border-color: var(--accent-deep); }
 
 /* ---------- radio display and its buttons ---------- */
 .dock { grid-area: dock; display: flex; align-items: center; gap: 8px 14px; min-width: 0; min-height: 72px; padding: 10px 16px 10px 0; }
@@ -545,6 +555,10 @@ tbody td.note { color: var(--muted); }
 .ui-shots canvas:first-child { grid-column: 1 / -1; }
 .ui-shots.tall { grid-template-columns: repeat(2, minmax(0, 128px)); justify-content: center; }
 .ui-shots.tall canvas:first-child { grid-column: auto; }
+.ui-schemes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ui-schemes button { min-height: 0; height: 26px; padding: 0; border: 1px solid var(--line-2); border-radius: var(--r-sm); }
+.ui-schemes [aria-pressed=true], .ui-schemes [aria-pressed=true]:hover:not(:disabled) { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
+.ui-schemes + p { min-height: 1.4em; }
 .ui-colors { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
 .fw-more { margin: 6px 0 20px; border-top: 1px solid var(--line); padding-top: 12px; }
 .fw-more summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
@@ -763,7 +777,7 @@ dialog .grid { margin-top: 14px; }
     <button id="navToggle" class="quiet square" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="icon" aria-hidden="true"><use href="#icon-menu"/></svg></button>
     <div class="brand">
       <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-radio"/></svg></span>
-      <span class="brand-name">Radio Mod CPS</span>
+      <span class="brand-name">BaoForge</span>
     </div>
     <div id="shellTools" class="toolbar"></div>
   </header>
@@ -851,6 +865,18 @@ dialog .grid { margin-top: 14px; }
   <div id="navShade" class="nav-shade"></div>
 
   <main id="main">
+    <div id="firstRadio" class="strip" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#icon-radio"/></svg>
+      <p>Which radio do you have? The CPS then shows its screens, apps and startup art. For another one, use the list at the top.</p>
+      <button type="button" data-radio="ar5rm">AR-5RM</button>
+      <button type="button" data-radio="uv21r">UV-21R</button>
+    </div>
+    <div id="selfStrip" class="strip" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>
+      <p id="selfNews" role="status"></p>
+      <button type="button" id="selfUpdate" class="primary">Update</button>
+      <button type="button" id="selfLater">Not now</button>
+    </div>
     <div id="noSerial" class="strip hidden"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg><p>This browser can't connect to a radio. Open the page in Chrome or Edge. You can still edit files here.</p></div>
 
     <section class="page" id="page-channels" aria-labelledby="channelsTitle">
@@ -1073,8 +1099,8 @@ dialog .grid { margin-top: 14px; }
             <p id="startupLabel" class="muted">No picture chosen</p>
             <div class="toolbar"><label class="filebtn">Choose picture<input id="startupFile" type="file" accept="image/*,.rgb565"></label></div>
             <div data-has="readyArt">
-              <p class="muted ready-title" id="readyTitle">Or use one made for the __EDITION_NAME__</p>
-              <div id="readyPictures" class="ready-pictures" role="group" aria-labelledby="readyTitle"><!-- __READY_PICTURES__ --></div>
+              <p class="muted ready-title" id="readyTitle"></p>
+              <div id="readyPictures" class="ready-pictures" role="group" aria-labelledby="readyTitle"></div>
               <label class="check ready-tone"><input type="checkbox" data-ready-tone> With its startup tone</label>
             </div>
           </section>
@@ -1109,6 +1135,9 @@ dialog .grid { margin-top: 14px; }
         <section id="themesSection" class="artwork" aria-labelledby="themesTitle" data-has="fourThemes">
           <h3 id="themesTitle">Themes on the radio</h3>
           <p id="themesNote" class="muted"></p>
+          <label id="themeSetField" class="stacked-field theme-active">Fill all four with a UI's color set
+            <select id="themeSet"></select>
+          </label>
           <div class="theme-slots">
             <div class="theme-slot"><label>Theme 1 <canvas id="themePreview0" width="160" height="128" aria-hidden="true"></canvas><select id="themeSlot0"></select></label><button id="themeEdit0" type="button" aria-label="Edit Theme 1" disabled>Edit</button></div>
             <div class="theme-slot"><label>Theme 2 <canvas id="themePreview1" width="160" height="128" aria-hidden="true"></canvas><select id="themeSlot1"></select></label><button id="themeEdit1" type="button" aria-label="Edit Theme 2" disabled>Edit</button></div>
@@ -1148,8 +1177,8 @@ dialog .grid { margin-top: 14px; }
       </div>
       <div id="animationPane" hidden>
         <section class="artwork" data-has="readyArt" aria-labelledby="readyAnimationsTitle">
-          <h3 id="readyAnimationsTitle">Made for the __EDITION_NAME__</h3>
-          <div id="readyAnimations" class="ready-pictures ready-animations" role="group" aria-labelledby="readyAnimationsTitle"><!-- __READY_ANIMATIONS__ --></div>
+          <h3 id="readyAnimationsTitle"></h3>
+          <div id="readyAnimations" class="ready-pictures ready-animations" role="group" aria-labelledby="readyAnimationsTitle"></div>
           <label class="check ready-tone"><input type="checkbox" data-ready-tone> With its startup tone</label>
           <p id="readyToneNote" class="muted" role="status"></p>
         </section>
@@ -1280,7 +1309,8 @@ dialog .grid { margin-top: 14px; }
           <h2>Good to know</h2>
           <ul class="howto" style="margin-top:12px">
             <li>Up to six lists of 32 channels. Use the channel numbers from the Channels page.</li>
-            <li>If RADIO WATCH isn't installed, the first write backs up SPECTRUM and replaces it. After that only the lists change.</li>
+            <li data-has="swapsApps">If RADIO WATCH isn't installed, the first write backs up SPECTRUM and replaces it. After that only the lists change.</li>
+            <li data-lacks="swapsApps">Install RADIO WATCH on the Apps &amp; firmware page first. Writing here then changes only its lists.</li>
             <li>On the radio, open RADIO WATCH, choose a list and press MENU. # shows recent activity, and MENU on a hit listens to it.</li>
           </ul>
         </aside>
@@ -1341,7 +1371,8 @@ dialog .grid { margin-top: 14px; }
           <p id="satEmpty" class="muted">Fill in the details and choose Calculate passes.</p>
           <pre id="satPreview"></pre>
           <ul class="howto" style="margin-top:14px">
-            <li>If SATELLITE RX isn't installed, the first write backs up BAND SWEEP and replaces it.</li>
+            <li data-has="swapsApps">If SATELLITE RX isn't installed, the first write backs up BAND SWEEP and replaces it.</li>
+            <li data-lacks="swapsApps">Install SATELLITE RX on the Apps &amp; firmware page first. Writing here then changes only its passes.</li>
             <li>Set the radio's UTC clock with * before tracking.</li>
           </ul>
         </aside>
@@ -1361,7 +1392,7 @@ dialog .grid { margin-top: 14px; }
           <li><h3>Back it up</h3><p>Plug in the cable and turn the radio on normally. This saves the factory channels, settings and calibration to a file, and changes nothing on the radio.</p><button id="factoryBackup">Back up factory radio</button></li>
           <li data-has="uiChoices"><h3>Choose a look</h3><p>Select <b>Use this UI</b> under the one you like. You can change it later.</p><button id="setupLook">Go to the UIs</button></li>
           <li><h3>Flash it</h3><p>Follow the steps under Firmware. The factory firmware can't be saved, so there is no way back to it.</p><button id="setupFlash">Go to Firmware</button></li>
-          <li><h3>Add the apps</h3><p>When the radio shows its normal screen, select <b>Read slots</b>, choose the apps<span data-has="bundled nineApps"> or <b>Standard nine</b></span>, then <b>Write apps</b>.</p><button id="setupApps">Go to App slots</button></li>
+          <li><h3>Add the apps</h3><p>When the radio shows its normal screen, select <b>Read slots</b>, choose the apps<span data-has="bundled"> or <b>Standard nine</b></span>, then <b>Write apps</b>.</p><button id="setupApps">Go to App slots</button></li>
         </ol>
       </details>
       <section class="panel pad" aria-labelledby="slotsTitle">
@@ -1369,7 +1400,7 @@ dialog .grid { margin-top: 14px; }
           <h2 id="slotsTitle">App slots</h2>
           <div class="toolbar">
             <button id="slotsAdd">Open app files</button>
-            <button id="slotsStandard" data-has="bundled nineApps">Standard nine</button>
+            <button id="slotsStandard" data-has="bundled">Standard nine</button>
             <button id="slotsNone">Only SETTINGS</button>
             <button id="slotsReset">Keep all</button>
             <button id="slotsRestore">Restore backup</button>
@@ -1386,7 +1417,7 @@ dialog .grid { margin-top: 14px; }
           <h2 id="uiTitle">Choose your UI</h2>
           <label class="ui-colors">Show in <select id="uiColors"></select></label>
         </div>
-        <p class="muted">Each is this CPS's firmware with a different set of screens. Apps keep their own look, in the same colors. Changing the UI means flashing. __UI_KEYS__: hold <b>7</b> for dual watch and hold <b>9</b> for brightness.</p>
+        <p class="muted">Each is this CPS's firmware with a different set of screens. Apps keep their own look, in the same colors. Changing the UI means flashing. Each has four color schemes, one for each theme place on the radio. Press a color to see it. <span id="uiKeys"></span>: hold <b>7</b> for dual watch and hold <b>9</b> for brightness.</p>
         <ul id="uiList" class="ui-list"></ul>
       </section>
       <section class="panel pad" aria-labelledby="fwTitle">
@@ -1425,9 +1456,19 @@ dialog .grid { margin-top: 14px; }
     <section class="page" id="page-updates" aria-labelledby="updatesTitle" hidden>
       <header class="page-head"><div>
         <h1 id="updatesTitle" tabindex="-1">Updates</h1>
-        <p>Checks GitHub for new firmware, apps and themes when you ask. Nothing goes on the radio until you confirm it.</p>
+        <p>New versions of this program, and of the firmware, apps and themes for your radio. Nothing goes on the radio until you confirm it.</p>
       </div></header>
-      <p class="strip" data-lacks="bundled"><span>The firmware and apps checked here are for the AR-5RM. For your radio, open its own project below.</span></p>
+      <section class="panel pad self" aria-labelledby="selfVersion">
+        <div class="self-top">
+          <h2 id="selfVersion">BaoForge</h2>
+          <label><input type="checkbox" id="selfAuto"> <span id="selfAutoLabel">Update automatically</span></label>
+          <button type="button" id="selfCheck">Check for a new version</button>
+        </div>
+        <p id="selfHint" class="muted"></p>
+        <p id="selfStatus" class="self-status" role="status"></p>
+      </section>
+      <h2 class="self-radio">For your radio</h2>
+      <p class="strip" data-lacks="bundled"><span>The firmware and apps checked here are for the AR-5RM and can't go on your radio. For your radio, open its own project below.</span></p>
       <div id="updatesPanel"></div>
       <section class="panel pad" aria-labelledby="otherTitle" style="margin-top:16px">
         <h2 id="otherTitle">Firmware this CPS works with</h2>
@@ -2004,9 +2045,9 @@ let messagesRead = false;
 function refreshWrites() {
   const off = busy || !("serial" in navigator), filled = (...ids) => ids.every(id => String($(id).value ?? "").trim());
   $("uploadBtn").disabled = off || !chans.length && !radioTable && !sourceName;
-  $("draftsWrite").disabled = off || !quickMessages() && BUNDLED_TEXT.startsWith("__") || !messagesRead && !filled("textDrafts");
-  $("watchWrite").disabled = off || BUNDLED_WATCH.startsWith("__") || !filled("watchLists");
-  $("satWrite").disabled = off || BUNDLED_SAT_RX.startsWith("__") || !filled("satLat", "satLon", "satTle");
+  $("draftsWrite").disabled = off || !quickMessages() && !hasApps() || !messagesRead && !filled("textDrafts");
+  $("watchWrite").disabled = off || !hasApps() || !filled("watchLists");
+  $("satWrite").disabled = off || !hasApps() || !filled("satLat", "satLon", "satTle");
 }
 
 function refreshControls() {
@@ -2478,7 +2519,8 @@ const TUNE_PRESETS = {
 };
 // The tones made for the ready-made startup pictures and animations, as "note.length" pairs.
 const ART_TUNES = { /* __ART_TUNES__ */ };
-const artTune = name => ART_TUNES[name].replaceAll(".", ", ").replaceAll(/ (?=\d+,)/g, "\n");
+const OWN_ART_TUNES = { uv21r: { /* __UV21R_ART_TUNES__ */ } };     // the ones that spell or follow that radio's name
+const artTune = name => (OWN_ART_TUNES[radioId()]?.[name] ?? ART_TUNES[name]).replaceAll(".", ", ").replaceAll(/ (?=\d+,)/g, "\n");
 // The library the radio's four themes are picked from: Pyrodrifter's RadioFoundry themes. The radio's
 // format is in firmware-source/src/ui/theme.rs: four records (ten RGB565 colors, then a name), then a mark.
 const THEME_KEYS = ["bg", "card", "card_hi", "line", "text", "dim", "accent", "ok", "warn", "alert"];
@@ -2514,7 +2556,176 @@ const THEME_LIBRARY = [
     text: [206, 110, 0], dim: [150, 80, 0], accent: [255, 162, 0], ok: [52, 252, 48], warn: [255, 200, 0], alert: [255, 32, 32] } },
   { name: "KESTREL", colors: { bg: [0, 0, 0], card: [0, 8, 32], card_hi: [16, 28, 52], line: [52, 56, 60],
     text: [255, 255, 255], dim: [112, 116, 120], accent: [33, 146, 255], ok: [0, 222, 48], warn: [255, 203, 0], alert: [255, 60, 48] } },
+  // Made for the UIs of the same names.
+  { name: "COCKPIT", colors: { bg: [2, 8, 12], card: [6, 26, 32], card_hi: [16, 48, 56], line: [40, 90, 98],
+    text: [222, 244, 246], dim: [104, 150, 158], accent: [255, 176, 40], ok: [54, 204, 206], warn: [255, 206, 90], alert: [255, 84, 64] } },
+  { name: "HALO", colors: { bg: [6, 6, 14], card: [18, 18, 34], card_hi: [34, 36, 60], line: [66, 70, 108],
+    text: [244, 244, 252], dim: [112, 122, 232], accent: [255, 84, 170], ok: [80, 230, 150], warn: [255, 196, 84], alert: [255, 72, 84] } },
+  { name: "RESCUE", colors: { bg: [0, 0, 0], card: [28, 28, 28], card_hi: [56, 56, 56], line: [90, 90, 90],
+    text: [255, 255, 255], dim: [164, 164, 164], accent: [255, 208, 0], ok: [0, 208, 88], warn: [255, 150, 0], alert: [255, 70, 50] } },
+  { name: "STARSHIP", colors: { bg: [0, 0, 0], card: [24, 18, 34], card_hi: [52, 44, 72], line: [110, 98, 160],
+    text: [255, 236, 210], dim: [170, 160, 255], accent: [255, 158, 60], ok: [120, 220, 170], warn: [240, 136, 184], alert: [255, 84, 70] } },
+  { name: "DOTBOARD", colors: { bg: [12, 12, 14], card: [24, 24, 28], card_hi: [44, 34, 14], line: [70, 72, 80],
+    text: [250, 244, 226], dim: [150, 150, 156], accent: [255, 176, 24], ok: [110, 214, 110], warn: [255, 200, 90], alert: [255, 74, 54] } },
+  { name: "MOCHI", colors: { bg: [255, 226, 232], card: [255, 255, 255], card_hi: [250, 208, 218], line: [222, 170, 188],
+    text: [84, 62, 88], dim: [150, 104, 134], accent: [222, 64, 110], ok: [24, 138, 104], warn: [184, 98, 0], alert: [206, 32, 52] } },
+  { name: "NIXIE", colors: { bg: [16, 12, 12], card: [34, 24, 22], card_hi: [64, 40, 30], line: [100, 76, 66],
+    text: [255, 222, 160], dim: [176, 128, 98], accent: [255, 110, 24], ok: [120, 210, 110], warn: [255, 196, 70], alert: [255, 70, 60] } },
+  { name: "STENCIL", colors: { bg: [66, 72, 44], card: [46, 50, 28], card_hi: [88, 94, 60], line: [116, 122, 84],
+    text: [234, 230, 208], dim: [180, 182, 148], accent: [250, 196, 48], ok: [160, 226, 110], warn: [255, 164, 76], alert: [255, 132, 108] } },
+  { name: "TOPO", colors: { bg: [238, 236, 216], card: [178, 214, 226], card_hi: [212, 200, 164], line: [168, 142, 96],
+    text: [40, 48, 40], dim: [94, 98, 84], accent: [190, 44, 30], ok: [16, 112, 56], warn: [146, 80, 0], alert: [160, 16, 72] } },
+  { name: "DUPLEX", colors: { bg: [14, 14, 20], card: [28, 30, 44], card_hi: [48, 52, 74], line: [80, 86, 116],
+    text: [255, 255, 255], dim: [150, 158, 188], accent: [255, 122, 60], ok: [80, 220, 130], warn: [255, 204, 80], alert: [255, 76, 76] } },
+  { name: "TERMINAL", colors: { bg: [0, 10, 3], card: [4, 26, 10], card_hi: [10, 48, 20], line: [22, 92, 42],
+    text: [200, 255, 208], dim: [44, 156, 78], accent: [64, 226, 104], ok: [150, 250, 70], warn: [236, 220, 80], alert: [255, 96, 72] } },
+  { name: "POSTER", colors: { bg: [238, 234, 224], card: [255, 252, 244], card_hi: [222, 214, 198], line: [170, 164, 152],
+    text: [18, 18, 18], dim: [104, 102, 96], accent: [220, 36, 28], ok: [0, 124, 68], warn: [160, 86, 0], alert: [170, 0, 90] } },
+  { name: "METRO", colors: { bg: [244, 244, 240], card: [255, 255, 255], card_hi: [214, 220, 228], line: [120, 126, 136],
+    text: [20, 22, 28], dim: [100, 104, 114], accent: [0, 92, 180], ok: [0, 130, 70], warn: [176, 92, 0], alert: [208, 36, 30] } },
+  { name: "BLUEPRINT", colors: { bg: [16, 62, 132], card: [26, 78, 152], card_hi: [40, 98, 176], line: [130, 180, 232],
+    text: [244, 250, 255], dim: [166, 206, 244], accent: [255, 226, 120], ok: [140, 240, 170], warn: [255, 200, 100], alert: [255, 156, 146] } },
+  { name: "QUARTZ", colors: { bg: [176, 190, 164], card: [164, 178, 152], card_hi: [198, 210, 186], line: [128, 142, 118],
+    text: [24, 30, 28], dim: [74, 86, 76], accent: [24, 64, 140], ok: [0, 84, 40], warn: [128, 60, 0], alert: [156, 20, 20] } },
+  { name: "CAROUSEL", colors: { bg: [12, 14, 16], card: [26, 30, 34], card_hi: [44, 50, 56], line: [62, 70, 78],
+    text: [255, 255, 255], dim: [132, 140, 148], accent: [190, 242, 60], ok: [70, 220, 150], warn: [255, 184, 60], alert: [255, 96, 80] } },
+  { name: "QUEST", colors: { bg: [150, 184, 20], card: [204, 222, 92], card_hi: [182, 206, 60], line: [48, 98, 48],
+    text: [15, 56, 15], dim: [44, 86, 40], accent: [36, 78, 36], ok: [0, 86, 30], warn: [108, 64, 0], alert: [140, 24, 8] } },
+  { name: "BOARDING", colors: { bg: [18, 40, 84], card: [30, 60, 116], card_hi: [44, 78, 140], line: [80, 116, 176],
+    text: [250, 250, 246], dim: [150, 172, 208], accent: [104, 176, 255], ok: [96, 214, 140], warn: [255, 186, 80], alert: [255, 130, 96] } },
+  { name: "OUTRUN", colors: { bg: [18, 6, 44], card: [34, 12, 66], card_hi: [60, 20, 96], line: [168, 28, 130],
+    text: [214, 250, 255], dim: [160, 130, 210], accent: [255, 96, 196], ok: [0, 220, 255], warn: [255, 214, 90], alert: [255, 96, 84] } },
+  { name: "COMIC", colors: { bg: [116, 194, 250], card: [255, 220, 48], card_hi: [255, 255, 255], line: [74, 164, 238],
+    text: [16, 16, 20], dim: [62, 72, 96], accent: [192, 12, 32], ok: [0, 96, 50], warn: [140, 56, 0], alert: [176, 0, 60] } },
+  { name: "CASSETTE", colors: { bg: [20, 20, 28], card: [56, 60, 78], card_hi: [84, 90, 114], line: [110, 116, 142],
+    text: [246, 244, 236], dim: [164, 168, 190], accent: [255, 112, 88], ok: [60, 200, 194], warn: [255, 184, 70], alert: [255, 96, 96] } },
+  { name: "DUSK", colors: { bg: [18, 24, 62], card: [48, 38, 88], card_hi: [96, 60, 112], line: [208, 120, 124],
+    text: [255, 250, 240], dim: [186, 178, 216], accent: [255, 170, 130], ok: [120, 224, 170], warn: [255, 214, 120], alert: [255, 128, 120] } },
 ];
+// The rest of the UIs' own color sets: ten colors each, in THEME_KEYS' order.
+const UI_SCHEMES = Object.entries({
+  "GLACIER MINT": "0a1110 131f1c 22362f 3c5a50 eefaf5 7b978d 4be0b0 78dc5a ffc24b ff5a50",
+  "GLACIER ROSE": "120d10 201920 392a35 5c4654 faf0f5 9c8593 ff7eb0 5fdc96 ffc24b ff5a46",
+  "GLACIER SNOW": "f4f8fc e0eaf4 c6d6e6 90a8c0 101c2a 54687c 0060b4 008040 a05800 c01828",
+  "PEBBLE TEAL": "000404 04100f 0c2826 2c5450 ffffff 8ab0aa 00d2be 78e03c ffc800 ff4640",
+  "PEBBLE PLUM": "040006 0f0814 281632 543c66 ffffff a898b4 c878ff 3ce088 ffc800 ff4650",
+  "PEBBLE SAND": "f6eee0 fffaf0 e6d8c0 bca688 2c2016 786654 b43c1c 247a34 965400 b0102c",
+  "ORIG BLUE": "000000 001034 003488 303440 ffffff 6c7480 3c86ff 00dc30 f8c800 f83c3c",
+  "ORIG GREEN": "000000 002410 005828 303830 ffffff 6c786c 20c050 a0f040 f8c800 f84038",
+  "ORIG DAY": "ffffff f8dcdc f0b8b8 b0b0b0 000000 686868 b01010 00782c 985800 c00030",
+  "YETI GREEN": "000000 001806 002c0c 004c18 3cc85a 28903e 6eff78 d2f03c ffc800 ff3c30",
+  "YETI ICE": "000000 001420 002438 00405c 5abee0 3c86a4 a0f0ff 34fc78 ffc800 ff4840",
+  "YETI DAY": "fff8e6 f6e6c0 e8d09c c09c60 5a3000 946028 a84400 1a7220 8c5400 b81414",
+  "KESTREL GOLD": "000000 1c1400 342810 3c3a34 ffffff 787470 ffb41e 00de30 ffdc64 ff4638",
+  "KESTREL PINE": "000000 001c12 0c342a 343c38 ffffff 70786f 32d28c a8e632 ffcb00 ff4638",
+  "KESTREL DAY": "ffffff dce8fa bcd0ee a0a8b0 000000 5c646c 0050c0 007a24 985800 c01414",
+  "WHISPER ROSE": "160b0f 26161b 402630 60424c fff0f2 a88c94 ff7da0 f0aabe f0b430 ff5a46",
+  "WHISPER SAGE": "0c100e 181e1a 2a342e 46544c f0f5ee 88988e a0d2a5 d2dc82 f0b430 f0645a",
+  "WHISPER DAY": "faf8f4 ece8e0 d8d2c8 aca498 1a1816 6c665e 8c4632 28783c 965800 b41e1e",
+  "BEACON BLUE": "000046 000046 28288c ffffff ffffff ffffff ffff00 00ffff ffc800 ffa0a0",
+  "BEACON AMBER": "000000 000000 503200 ffbe28 ffbe28 ffbe28 ffffff ffdc50 ffdc78 ff4632",
+  "BEACON DAY": "ffffff ffffff d2d2d2 000000 000000 000000 0000b4 005a14 783c00 aa0000",
+  "COCKPIT NVG": "000a02 03200a 0a3c16 1e6e32 c8ffc8 5aa069 b4ff46 3cdc6e e6f06e ff6e50",
+  "COCKPIT RED": "080000 220404 440a08 7c1c14 ffb4a0 b45046 ff5a32 e63c28 ffa050 ff7864",
+  "COCKPIT DAY": "eaf0f0 d2e0e0 b4c8ca 78969a 0a1e22 486468 9c4400 006e78 8c5000 b41414",
+  "HALO LAGOON": "02080e 0c1c2a 183448 346078 ecfaff 4aa0c8 28f0d2 a0f05a ffc454 ff5a5a",
+  "HALO EMBER": "0c0604 22120c 402418 704430 fff5e6 d25a46 ffaa28 b4dc50 ffdc78 ff5046",
+  "HALO DAY": "f8f6fe e8e4f6 d0caec a49cd0 1c1632 6450be c81e78 0a7846 965400 be1428",
+  "RESCUE SEA": "000c1e 0a2038 1c3a58 3c5e82 ffffff 9ab0c8 ff8c1e 28d282 ffc83c ff4650",
+  "RESCUE LIME": "040804 162016 2c3e2c 506850 ffffff a0b4a0 beff14 28dcaa ffb400 ff5a3c",
+  "RESCUE DAY": "ffffff ececec d0d0d0 909090 000000 505050 be3200 007832 8c5000 b4001e",
+  "STAR ICE": "000008 0c1430 1c2c58 4870b4 e6f5ff 82a0ff 64d2ff 78f0c8 b4bef0 ff6e64",
+  "STAR RUBY": "000000 260c10 501c22 a04850 ffe6dc f08c78 ff503c f0c85a c86478 ff7850",
+  "STAR DAY": "faf6ee ebe2f0 d6cae2 a898c0 281e3c 6450a0 b44800 0a7846 b42878 be1e14",
+  "DOT GREEN": "080c08 121c12 143414 405844 e6fae6 80a084 50f050 c8f050 ffc85a ff5a46",
+  "DOT ICE": "0a0c10 161a22 1c2c40 4a5666 ffffff 8c98a8 8cdcff 6ee6a0 ffc85a ff5a50",
+  "DOT DAY": "f0f0ec e0e0da e6d2c8 a0a09a 141414 646460 be2800 14783c 965000 be0a32",
+  "MOCHI NIGHT": "281e3c 3a2c54 52406e 785f9b fff0fa beaad7 ff91be 78e6be ffcd78 ff7d82",
+  "MOCHI MATCHA": "dceac8 fbfff2 c8dcaa a0bc82 344028 667854 4b821e 0f7864 965a00 be2d32",
+  "MOCHI SKY": "d0e8fa ffffff b9d7f0 8cb4d7 283c5a 5a7396 1e6ec8 147d50 a05a00 c81e46",
+  "NIXIE VFD": "041010 0a2222 123c3a 285e5c d2fffa 5a9b96 3cf0d2 aaf05a ffd25a ff6450",
+  "NIXIE VIOLET": "0e0a16 1f1730 382854 5e4884 f5e1ff a082c3 c86eff 6ee6b4 ffc864 ff5f6e",
+  "NIXIE DAY": "f5ebdc e8d8c0 d7be9b b08c64 3c1e0a 8c5f3c be3c00 28722d 8c5000 b4141e",
+  "STENCIL COAL": "24262a 16181a 3c3f44 60646c ebebe6 a5a8ac ff8223 82dc82 ffc850 ff7864",
+  "STENCIL NAVY": "24344e 16233a 3a4e6e 5f789b ebf0f5 aabed2 ffffff 82e6b4 ffc864 ff918c",
+  "STENCIL SAND": "dac69a ecdcb4 c8b07d a08655 32260f 6e582d 8c2d0a 28641e 824600 a01414",
+  "TOPO NIGHT": "121a1e 1c3c50 2a3430 4c5e58 e1ebe1 8ca096 ffa03c 78dc82 ffd26e ff7378",
+  "TOPO SEA": "d2e8ee f3ecd0 a9cfdb 6ea5b9 122d41 466478 c33714 0a6e50 8c4b00 aa1450",
+  "TOPO DESERT": "f3d9b4 b4dcd2 e8c08a be8250 3c1e0f 7d5532 a02d0f 1e6432 824100 96143c",
+  "DUPLEX MINT": "06100f 10231f 1f3d37 3f695f f5fffc 8caaa2 3ce6be aae650 ffcc50 ff5f5a",
+  "DUPLEX GRAPE": "120a1c 241638 40285e 6c4c94 ffffff af9bc8 ffbe3c 64e6aa ffd778 ff5f73",
+  "DUPLEX DAY": "eef0f5 ffffff d4d9e4 9ba4b4 0f141e 5a6478 c84614 087837 965000 be1423",
+  "TERM AMBER": "0c0600 241400 422600 804c0a ffe1aa b4781e ffaa1e e6dc5a ffd278 ff6446",
+  "TERM BLUE": "00061c 041444 0c2470 3050a8 dcebff 6e91dc 8cbeff 78f0dc ffdc78 ff786e",
+  "TERM PAPER": "f0ebd7 e1dac0 cdc3a5 a09678 1e1e14 6e6950 145a28 0a50a0 8c5000 aa1919",
+  "POSTER NIGHT": "121214 1e1e22 34343a 5a5a62 f0ebe1 96938c ff4632 50d282 ffbe50 ff64a0",
+  "POSTER BLUE": "14286e 1c3482 2c48a0 5a78c8 fff5dc aab9e1 ffcd28 78e6aa ffb464 ffa096",
+  "POSTER RED": "b41e1e 961414 780c0c dc7864 fff5e6 ffc3aa ffe17d c8f5a0 ffd278 ffd7e1",
+  "METRO NIGHT": "14161c 20242c 343a46 6e7888 f5f5f5 9ba3b2 4baaff 3cd28c ffb43c ff645a",
+  "METRO RED": "f8f3ec ffffff e4d8cc 968c82 1e1814 746860 c81e1e 1e5aaa 9b5500 8c0a78",
+  "METRO GREEN": "0f2d23 184032 2c5a48 78a08c fafaf0 aac8b4 ffd23c 78e678 ffa550 ff8c78",
+  "PRINT BLACK": "0a0c0e 15191d 22292f 8c98a0 ffffff b0bcc4 50dcff 8cf0aa ffc864 ff827d",
+  "PRINT GREEN": "0f4632 185843 28705a 82c8a5 f0fff5 aadcc3 ffeb82 b4fa78 ffc864 ffaa9b",
+  "PRINT WHITE": "fafcff e4edf8 cdddf0 5a82b9 0a2350 4b6996 b42814 0a6e41 8c5000 aa0a46",
+  "QUARTZ NIGHT": "0a1412 12201c 1c302a 38544a 96ffdc 58a08c dcffb4 64f0a0 ffd264 ff7864",
+  "QUARTZ BLUE": "5abef0 78cdf5 46aae1 2d82b9 05193c 194b78 501478 00462d 5a2800 780014",
+  "QUARTZ AMBER": "f0a532 f5b955 dc9123 aa690f 281400 643c0a 5a0a46 0a4619 5a2300 780000",
+  "CAROUSEL SKY": "0a0f19 172235 2a3a55 415575 ffffff 7d91af 64c8ff 5ae6b4 ffbe3c ff695f",
+  "CAROUSEL FIG": "140c16 2a1c2d 48324c 6a5070 ffffff a08ca5 ff96c8 b4e65a ffc350 ff695a",
+  "CAROUSEL DAY": "f5f5f0 e6e8e1 cdd2c8 a0a89b 0f140f 5f695f 326e00 006e50 965000 b91e14",
+  "QUEST NIGHT": "0c1810 1a3020 2a4a30 6eaa5a d7ffb4 8cc378 a5e650 d2f55a ffc85a ff7d5f",
+  "QUEST GREY": "9a9f94 cdd2c3 b4b9aa 464b46 191c19 474b46 323732 1e4628 5a3200 780f0f",
+  "QUEST RED": "1e0000 3c0404 5a0a0a aa1e1e ff6450 dc3c32 ff826e ff503c ffa078 ffb4a0",
+  "BOARDING RED": "4b0c1a 641628 822338 b45064 fff8f0 dca0aa ffbe64 a0e696 ffd278 ffa08c",
+  "BOARDING SEA": "04383c 0c4e52 1a686c 4b9b9b f5fffc 96c8c8 ffd76e 78f0be ffb964 ff9b87",
+  "BOARDING DAY": "dce8f5 ffffff bed2eb 829bbe 0f2346 506991 0050aa 00693c 8c4b00 b41e14",
+  "OUTRUN MIAMI": "04182c 0a2a46 144466 0082a0 fff0fa 6eaac8 ff78c8 3cf5dc ffaa6e ff6464",
+  "OUTRUN ACID": "06100a 0e2214 1a3c22 1e8c3c f0ffdc 6eb482 aaff28 ff50c8 fff05a ff6446",
+  "OUTRUN DAWN": "ffe8dc ffd2c8 fabeb4 f08278 3c143c 96507d b4146e 5a32a0 a04600 b9141e",
+  "COMIC NIGHT": "1e2350 5a28a0 14141e 323c82 ffffff aab4dc ffdc32 6ef096 ffb45a ff96a0",
+  "COMIC POP": "ff96be fff064 ffffff ff78aa 1e0a1e 6e3250 0050c8 006428 7d3c00 a00a1e",
+  "COMIC HERO": "dc2823 1937a0 14235f b91419 ffffff ffd2c8 ffe13c 8cff96 ffd282 ffc8dc",
+  "TAPE CHROME": "14181a 3c4448 5f696e 8c989e f5faf8 a0afb4 ffcd3c 5ac8ff ff8c46 ff7873",
+  "TAPE NEON": "100618 321450 502878 8246b4 fff5ff af91d7 3cf0f0 ff5ac8 faf05a ff786e",
+  "TAPE DAY": "f0e6d2 dccdaf c3b08c 9b8764 2d1e14 6e5a41 b4280a 006464 8c4b00 aa0f28",
+  "DUSK AURORA": "06142d 0f2c46 14505a 32a08c f5fffa 96bed2 8cffbe c8f078 ffe18c ff8c87",
+  "DUSK EMBER": "280a14 461423 6e231e e66e28 fff5e1 dca596 ffcd5a d2e678 ffe196 ff9687",
+  "DUSK DAWN": "d2dcf5 e6c8dc f0b9be ffbe8c 281e46 5f5582 96286e 146450 8c4600 aa1428",
+}).map(([name, colors]) => ({ name, colors: Object.fromEntries(colors.split(" ").map((hex, i) =>
+  [THEME_KEYS[i], [0, 2, 4].map(at => parseInt(hex.slice(at, at + 2), 16))])) }));
+// Each UI's set, one theme for each of the radio's four places. The last is the light one, which the Day or night theme key uses.
+const UI_THEMES = {
+  current: ["NIGHT OPS", "RECON", "NAVAL", "LIGHT"],
+  clean: ["CLEAN BLUE", "GLACIER MINT", "GLACIER ROSE", "GLACIER SNOW"],
+  rounded: ["CLASSIC RED", "PEBBLE TEAL", "PEBBLE PLUM", "PEBBLE SAND"],
+  original: ["ORIGINAL RED", "ORIG BLUE", "ORIG GREEN", "ORIG DAY"],
+  yetifeng: ["YETIFENG", "YETI GREEN", "YETI ICE", "YETI DAY"],
+  kestrel: ["KESTREL", "KESTREL GOLD", "KESTREL PINE", "KESTREL DAY"],
+  whisper: ["DARK", "WHISPER ROSE", "WHISPER SAGE", "WHISPER DAY"],
+  beacon: ["HI CONTRAST", "BEACON BLUE", "BEACON AMBER", "BEACON DAY"],
+  cockpit: ["COCKPIT", "COCKPIT NVG", "COCKPIT RED", "COCKPIT DAY"],
+  halo: ["HALO", "HALO LAGOON", "HALO EMBER", "HALO DAY"],
+  rescue: ["RESCUE", "RESCUE SEA", "RESCUE LIME", "RESCUE DAY"],
+  starship: ["STARSHIP", "STAR ICE", "STAR RUBY", "STAR DAY"],
+  dotboard: ["DOTBOARD", "DOT GREEN", "DOT ICE", "DOT DAY"],
+  mochi: ["MOCHI NIGHT", "MOCHI MATCHA", "MOCHI SKY", "MOCHI"],
+  nixie: ["NIXIE", "NIXIE VFD", "NIXIE VIOLET", "NIXIE DAY"],
+  stencil: ["STENCIL", "STENCIL COAL", "STENCIL NAVY", "STENCIL SAND"],
+  topo: ["TOPO NIGHT", "TOPO SEA", "TOPO DESERT", "TOPO"],
+  duplex: ["DUPLEX", "DUPLEX MINT", "DUPLEX GRAPE", "DUPLEX DAY"],
+  terminal: ["TERMINAL", "TERM AMBER", "TERM BLUE", "TERM PAPER"],
+  poster: ["POSTER NIGHT", "POSTER BLUE", "POSTER RED", "POSTER"],
+  metro: ["METRO NIGHT", "METRO RED", "METRO GREEN", "METRO"],
+  blueprint: ["BLUEPRINT", "PRINT BLACK", "PRINT GREEN", "PRINT WHITE"],
+  quartz: ["QUARTZ NIGHT", "QUARTZ BLUE", "QUARTZ AMBER", "QUARTZ"],
+  carousel: ["CAROUSEL", "CAROUSEL SKY", "CAROUSEL FIG", "CAROUSEL DAY"],
+  quest: ["QUEST NIGHT", "QUEST GREY", "QUEST RED", "QUEST"],
+  boarding: ["BOARDING", "BOARDING RED", "BOARDING SEA", "BOARDING DAY"],
+  outrun: ["OUTRUN", "OUTRUN MIAMI", "OUTRUN ACID", "OUTRUN DAWN"],
+  comic: ["COMIC NIGHT", "COMIC POP", "COMIC HERO", "COMIC"],
+  cassette: ["CASSETTE", "TAPE CHROME", "TAPE NEON", "TAPE DAY"],
+  dusk: ["DUSK", "DUSK AURORA", "DUSK EMBER", "DUSK DAWN"],
+};
 const THEME_SET_ADDR = 0xF000, THEME_SLOTS = 4, THEME_RECORD = 32, THEME_NAME_AT = 20;
 const THEME_MARK = Uint8Array.of(84, 72, 77, 49); // THM1
 const THEME_SET_BYTES = THEME_SLOTS * THEME_RECORD + THEME_MARK.length;
@@ -2573,6 +2784,24 @@ const havePicks = () => themePicks.some(Boolean);
 /* Every theme the pickers offer: the library, this session's own, and what the radio holds. */
 const themeRecords = () => [...themeLibrary().map(themeRecord), ...(appearance?.themes ?? []), ...(pendingThemes ?? []), ...themePicks.filter(Boolean)];
 const themeChoices = () => new Map(themeRecords().map(record => [themeKey(record), themeLabel(record)]));
+/* The same as a list for a picker: the themes for any UI first, then each UI's set under its name. */
+function themeOptions() {
+  const left = themeChoices(), named = new Map(themeLibrary().map(theme => [theme.name, themeKey(themeRecord(theme))]));
+  const option = ([key, label]) => `<option value="${key}">${label}</option>`;
+  const sets = (has("uiChoices") ? uiChoices() : []).slice(1).map(ui => {     // the first UI's set is for any UI
+    const own = UI_THEMES[ui.id].map(name => named.get(name)).filter(key => left.has(key) && !["DARK", "LIGHT", "HI CONTRAST"].some(name => named.get(name) === key));
+    const options = own.map(key => option([key, left.get(key)])).join("");
+    own.forEach(key => left.delete(key));
+    return `<optgroup label="${ui.name}">${options}</optgroup>`;
+  });
+  return [...left].map(option).join("") + sets.join("");
+}
+/* Puts four themes in the radio's four places and makes one of them the theme in use. */
+function chooseThemeSet(records, active) {
+  if (appearance) pendingThemes = sameThemes(records, appearance.themes) ? null : records;
+  else themePicks = records;
+  $("radioTheme").value = String(active);
+}
 
 // Puts a theme in one of the four places. One that is loaded already trades places instead of doubling up.
 function placeTheme(themes, slot, chosen) {
@@ -2642,15 +2871,20 @@ function renderThemes() {
   [...($("radioTheme").options ?? [])].forEach(option => {
     if (option.value !== "" && names[option.value]) option.textContent = names[option.value];
   });
-  const choices = themeChoices();
+  const options = themeOptions();
   for (let slot = 0; slot < THEME_SLOTS; slot++) {
     const select = $("themeSlot" + slot);
     select.disabled = busy || !now;
-    select.innerHTML = now ? (appearance ? "" : '<option value="">Keep the radio\'s</option>') + [...choices].map(([key, label]) => `<option value="${key}">${label}</option>`).join("") : "";
+    select.innerHTML = now ? (appearance ? "" : '<option value="">Keep the radio\'s</option>') + options : "";
     select.value = now?.[slot] ? themeKey(now[slot]) : "";
     $("themeEdit" + slot).disabled = busy || !now?.[slot];
     drawThemePreview($("themePreview" + slot), now?.[slot]);
   }
+  const sets = $("themeSet");
+  $("themeSetField").hidden = !has("uiChoices");
+  sets.innerHTML = '<option value="">Choose a UI</option>' + (has("uiChoices") ? uiChoices() : []).map(ui => `<option value="${ui.id}">${ui.name}</option>`).join("");
+  sets.value = "";
+  sets.disabled = busy || !now;
   return names[active];
 }
 let appearance = null;
@@ -3349,7 +3583,7 @@ const THEME_FORMAT = "ar5rm-theme-v1";
 let sessionThemes = [];           // imported, made here or downloaded; gone when the page closes
 let themeUnsaved = false;         // the editor holds colors that are in no file and no slot
 let themeDraft = { name: "MY THEME", colors: { ...THEME_LIBRARY[4].colors } };
-const themeLibrary = () => [...THEME_LIBRARY, ...YETI_AS_AR5RM, ...sessionThemes];
+const themeLibrary = () => [...THEME_LIBRARY, ...UI_SCHEMES, ...YETI_AS_AR5RM, ...sessionThemes];
 const hexColor = rgb => "#" + rgb.map(v => v.toString(16).padStart(2, "0")).join("");
 
 /* A theme from a file, a download or the editor, or an error that says what is wrong with it. */
@@ -3440,8 +3674,8 @@ function renderThemeEditor() {
   }
   $("themeWarnings").textContent = problems.map(problem => problem.message).join(" ");
   if (document.activeElement !== $("themeNameField")) $("themeNameField").value = themeDraft.name;
-  const base = $("themeBase"), choices = themeChoices();
-  base.replaceChildren(new Option("Choose a theme", ""), ...[...choices].map(([key, label]) => new Option(label, key)));
+  const base = $("themeBase");
+  base.innerHTML = `<option value="">Choose a theme</option>${themeOptions()}`;
   base.value = "";
   $("themeUse").disabled = busy || Boolean(appearance) && !appearance.themes;
   $("themeUse").title = appearance && !appearance.themes ? "This radio's firmware can't load themes" : "";
@@ -3454,7 +3688,7 @@ function editTheme(slot) {
   if (!record) return;
   const mine = sessionThemes.find(theme => themeKey(themeRecord(theme)) === themeKey(record));
   const known = mine ?? themeLibrary().find(theme => themeKey(themeRecord(theme)) === themeKey(record)) ?? themeFromRecord(record);
-  const taken = new Set([...THEME_LIBRARY, ...YETI_AS_AR5RM].map(theme => theme.name));
+  const taken = new Set([...THEME_LIBRARY, ...UI_SCHEMES, ...YETI_AS_AR5RM].map(theme => theme.name));
   let name = known.name || "MY THEME";
   for (let n = 2; taken.has(name); n++) name = `${known.name.slice(0, 11 - String(n).length).trim()} ${n}`;
   themeDraft = { name, colors: { ...known.colors } };
@@ -3693,7 +3927,6 @@ function writeAppearance() {
 }
 
 /* ---------- reusable TEXT drafts ---------- */
-const BUNDLED_TEXT = "__TEXT_APP__";
 const SLOT_BASE = 0x14C000, SLOT_BYTES = 0x8000, SLOT_COUNT = 9;
 const FLASH_READ = 0x44, APP_ERASE = 0x41, APP_WRITE = 0x61;
 const FLASH_BLOCK = 64, APP_BLOCK = 512;
@@ -3782,7 +4015,7 @@ async function writeDrafts(link, drafts, status) {
   const previous = current.subarray(DRAFTS_OFFSET);
   const next = current.slice();
   if (decodeDrafts(previous) === null) {
-    const bundled = Uint8Array.from(atob(BUNDLED_TEXT), char => char.charCodeAt(0));
+    const bundled = bundledPackage("TEXT");
     const end = appImageEnd(bundled, "TEXT");
     if (end !== bundled.length || !sameBytes(bundled.subarray(4, 8), header.subarray(4, 8))) {
       throw new Error("This TEXT app uses a different firmware version. The CPS can’t update it.");
@@ -3842,7 +4075,6 @@ function runDraftAction(write) {
 }
 
 /* ---------- Radio Watch scan lists ---------- */
-const BUNDLED_WATCH = "__WATCH_APP__";
 const WATCH_APP = "RADIO WATCH", WATCH_REPLACES = "SPECTRUM";
 const WATCH_MAGIC = Uint8Array.of(82, 87, 48, 49); // RW01
 const WATCH_MAX_LISTS = 6, WATCH_MAX_MEMBERS = 32, WATCH_NAME = 12;
@@ -3910,7 +4142,7 @@ function decodeWatch(bytes) {
 }
 
 async function writeWatch(link, config, status) {
-  const app = await findAppSlot(link, WATCH_APP, WATCH_REPLACES);
+  const app = await findAppSlot(link, WATCH_APP, has("swapsApps") ? WATCH_REPLACES : undefined);
   const { address, header, name } = app;
   const current = await readFlash(link, address, SLOT_BYTES);
   if (!sameBytes(header, current.subarray(0, FLASH_BLOCK))) throw new Error("The app slot changed during the read.");
@@ -3925,7 +4157,7 @@ async function writeWatch(link, config, status) {
 
   let next = current.slice();
   if (name === WATCH_REPLACES) {
-    const bundled = Uint8Array.from(atob(BUNDLED_WATCH), char => char.charCodeAt(0));
+    const bundled = bundledPackage(WATCH_APP);
     if (appImageEnd(bundled, WATCH_APP) !== bundled.length
         || !sameBytes(bundled.subarray(4, 8), header.subarray(4, 8))) {
       throw new Error("This radio uses a different app interface. The CPS can’t install Radio Watch.");
@@ -3951,7 +4183,7 @@ function runWatchAction(write) {
       status(changed ? "RADIO WATCH and its lists written and verified. The radio is restarting." : "These lists already match the radio.", "ok");
       return;
     }
-    const app = await findAppSlot(link, WATCH_APP, WATCH_REPLACES);
+    const app = await findAppSlot(link, WATCH_APP, has("swapsApps") ? WATCH_REPLACES : undefined);
     const lists = app.name === WATCH_APP ? decodeWatch(await readFlash(link, app.address + DRAFTS_OFFSET, APP_BLOCK)) : null;
     $("watchLists").value = (lists || []).map(list => list.name + ": " + list.channels.join(", ")).join("\n");
     countWatch();
@@ -4114,7 +4346,6 @@ function runPictureAction(write) {
 }
 
 /* ---------- Satellite RX pass planning ---------- */
-const BUNDLED_SAT_RX = "__SAT_RX_APP__";
 const SAT_RX = "SATELLITE RX", SAT_REPLACES = "BAND SWEEP";
 const SAT_PLAN_BYTES = 4096, SAT_OFFSET = SLOT_BYTES - SAT_PLAN_BYTES;
 const SAT_PLAN_HEADER = 32, SAT_PASS_BYTES = 260, SAT_POINTS = 41, SAT_MAX_PASSES = 12;
@@ -4236,13 +4467,13 @@ function satOptions() {
 }
 
 async function writeSatPlan(link, plan, status) {
-  const app = await findAppSlot(link, SAT_RX, SAT_REPLACES);
+  const app = await findAppSlot(link, SAT_RX, has("swapsApps") ? SAT_REPLACES : undefined);
   const { address, header, name } = app;
   const current = await readFlash(link, address, SLOT_BYTES);
   if (!sameBytes(header, current.subarray(0, FLASH_BLOCK))) throw new Error("The app slot changed during the read.");
   let next = current.slice();
   if (name === SAT_REPLACES) {
-    const bundled = Uint8Array.from(atob(BUNDLED_SAT_RX), ch => ch.charCodeAt(0));
+    const bundled = bundledPackage(SAT_RX);
     if (appImageEnd(bundled, SAT_RX) !== bundled.length || bundled.length > SAT_OFFSET
         || !sameBytes(bundled.subarray(4, 8), header.subarray(4, 8))) {
       throw new Error("This radio uses a different app interface. The CPS can’t install Satellite RX.");
@@ -4372,6 +4603,7 @@ async function bulkDelete() {
 /* __CPS_APPS__ */
 /* __CPS_FACTORY__ */
 /* __CPS_UPDATES__ */
+/* __CPS_SELF__ */
 /* __CPS_ANIM__ */
 
 /* ---------- pages ---------- */
@@ -4426,6 +4658,30 @@ function countLines(input, output, encode, one, many, most) {
   $(output).className = bad ? "live err" : "live";
 }
 
+/* ---------- ready-made startup art ---------- */
+/* Each radio's own pictures and animations, as [name, title, base64]. Only the chosen radio's are put on the page. */
+const READY_ART = { /* __READY_ART__ */ };
+let readyShown = "";
+const readyArt = id => JSON.parse(READY_ART[id] ?? '{"pictures":[],"animations":[]}');
+function renderReadyArt() {
+  const id = radioId();
+  if (readyShown === id) return;
+  readyShown = id;
+  const art = readyArt(id), { width, height } = artSize();
+  for (const [group, kind, box] of [["pictures", "png", "readyPictures"], ["animations", "gif", "readyAnimations"]]) {
+    $(box).replaceChildren(...art[group].map(([name, title, data]) => {
+      const button = document.createElement("button"), image = new Image(width / 2, height / 2), label = document.createElement("span");
+      button.type = "button";
+      button.dataset.ready = name;
+      image.alt = "";
+      image.src = `data:image/${kind};base64,${data}`;
+      label.textContent = title;
+      button.append(image, label);
+      return button;
+    }));
+  }
+}
+
 /* ---------- modules from their own files ---------- */
 /* build_cps.py puts cps_updates.js and cps_anim.js in this script. A build without one says so on its page. */
 function mountModule(mount, element, host, name) {
@@ -4441,8 +4697,9 @@ function moduleHost() {
     withLink, saveFile, describeError, stamp, setBusy, addThemes,
     isBusy: () => busy,
     notice: setNotice,
-    baseline: hasApps() ? bundledBaseline() : null,
-    apps: hasApps() ? bundledApps().map(({ name, bytes }) => ({ name, bytes })) : [],
+    radio: radioId,
+    baseline: () => hasApps() ? bundledBaseline() : null,
+    apps: () => hasApps() ? bundledApps().map(({ name, bytes }) => ({ name, bytes })) : [],
     stageFirmware: hasApps() ? stageFirmware : notInBuild,
     stageApps: hasApps() ? stageApps : notInBuild,
   };
@@ -4457,6 +4714,13 @@ $("radioPick").addEventListener("change", async e => {
   savedRadio(id);
   render();
   countDrafts();
+});
+for (const button of document.querySelectorAll("#firstRadio [data-radio]")) button.addEventListener("click", () => {
+  chooseRadio(button.dataset.radio);
+  savedRadio(button.dataset.radio);
+  render();
+  countDrafts();
+  $("radioPick").focus();
 });
 $("bandsBtn").addEventListener("click", openBands);
 $("bandAdd").addEventListener("click", () => { bandDraft.push({ name: "", short: "" }); renderBandDraft(); $("bandRows").lastElementChild.querySelector("input").focus(); });
@@ -4597,6 +4861,11 @@ for (let slot = 0; slot < THEME_SLOTS; slot++) $("themeEdit" + slot).addEventLis
   document.querySelector(".theme-editor").scrollIntoView({ block: "center" });
   $("swatch-bg").querySelector("input").focus({ preventScroll: true });
 });
+$("themeSet").addEventListener("change", e => {
+  const ui = uiChoices().find(ui => ui.id === e.target.value);
+  if (ui) chooseThemeSet(uiSet(ui), uiOwn(ui));
+  renderAppearance();
+});
 $("radioTheme").addEventListener("change", () => { pendingDarkTheme = null; renderAppearance(); });
 $("backgroundClear").addEventListener("click", () => {
   delete pendingArt.background;
@@ -4628,8 +4897,9 @@ function readyTone(name) {
 }
 /* The ready-made pictures and animations go through the same code as files the user opens. */
 const readyFile = (button, type) => new File([fromBase64(button.querySelector("img").src.split(",")[1])], button.textContent.trim() + "." + type, { type: "image/" + type });
-for (const button of $("readyPictures").querySelectorAll?.("button") ?? []) button.addEventListener("click", async () => {
-  if (busy) return;
+$("readyPictures").addEventListener("click", async e => {
+  const button = e.target.closest("button");
+  if (busy || !button) return;
   try {
     const name = button.textContent.trim();
     pendingArt.startup = { name, bytes: await loadArtwork(readyFile(button, "png"), "fit") };
@@ -4806,8 +5076,9 @@ function mountInto(id, mount, name) {
 modules.updates = mountInto("updatesPanel", typeof mountUpdates === "function" ? mountUpdates : undefined, "Updates are");
 modules.animation = mountInto("animationPanel", typeof mountAnimation === "function" ? mountAnimation : undefined, "The startup animation is");
 // A module's own edits change what is marked unsaved.
-for (const button of $("readyAnimations").querySelectorAll?.("button") ?? []) button.addEventListener("click", () => {
-  if (busy) return;
+$("readyAnimations").addEventListener("click", e => {
+  const button = e.target.closest("button");
+  if (busy || !button) return;
   $("readyToneNote").textContent = readyTone(button.dataset.ready);
   modules.animation?.open?.([readyFile(button, "gif")]);
 });
@@ -4828,6 +5099,19 @@ else {
 }
 refreshControls();
 showPage("channels");
+
+/* New versions of BaoForge. Nothing is contacted unless this was switched on. */
+$("selfAuto").addEventListener("change", () => {
+  if (!selfAuto($("selfAuto").checked)) selfSay("This browser doesn't let BaoForge remember settings, so check by hand.", "err");
+  else if ($("selfAuto").checked) checkSelf(false);
+  renderSelf();
+});
+$("selfCheck").addEventListener("click", () => checkSelf(true));
+$("selfUpdate").addEventListener("click", () => updateSelf());
+$("selfLater").addEventListener("click", () => { selfFound = null; renderSelf(); });
+renderSelf();
+globalThis.desktopCps?.started?.();        // a downloaded page that never gets here is dropped by the Windows app
+if (selfAuto()) checkSelf(false);
 </script>
 </body>
 </html>

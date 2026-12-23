@@ -1,18 +1,20 @@
-const { app, BrowserWindow, dialog, ipcMain, Menu, protocol, shell } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, shell } = require("electron");
+const { existsSync } = require("node:fs");
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const { pageStore, versionOf } = require("./update.cjs");
 
 const pageUrl = "cps://desktop/";
 const externalLinks = new Set([
   "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE",
   "https://www.ariss.org/current-status-of-iss-stations.html",
 ]);
-const repoPage = "https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/";
+const repoPage = "https://github.com/";       // the projects and releases the page links to
 // What the page exports for the user gets a save dialog; everything else is a backup.
 const userFiles = [
   { name: /\.csv$/i, title: "Save channels", filter: { name: "CHIRP CSV", extensions: ["csv"] } },
-  { name: /^theme-.*\.json$/i, title: "Export theme", filter: { name: "AR-5RM theme", extensions: ["json"] } },
-  { name: /^startup-animation-(?!backup-).*\.json$/i, title: "Save startup animation", filter: { name: "AR-5RM startup animation", extensions: ["json"] } },
+  { name: /^theme-.*\.json$/i, title: "Export theme", filter: { name: "Theme", extensions: ["json"] } },
+  { name: /^startup-animation-(?!backup-).*\.json$/i, title: "Save startup animation", filter: { name: "Startup animation", extensions: ["json"] } },
   { name: /\.bf$/i, title: "Save firmware", filter: { name: "Radio firmware", extensions: ["BF"] } },
   { name: /\.html$/i, title: "Save the CPS page", filter: { name: "Web page", extensions: ["html"] } },
 ];
@@ -37,23 +39,36 @@ function appOrigin(url) {
   return url === pageUrl || url === pageUrl.slice(0, -1);
 }
 
+// Before version 0.3.0 the app was called AR-5RM CPS. Where that has been used, its settings and backups stay in use.
+const oldName = "AR-5RM CPS";
+const oldSettings = path.join(app.getPath("appData"), oldName);
+if (existsSync(oldSettings) && !app.commandLine.hasSwitch("user-data-dir")) app.setPath("userData", oldSettings);
+
 function backupsFolder() {
-  return path.join(app.getPath("documents"), "AR-5RM CPS", "Backups");
+  const old = path.join(app.getPath("documents"), oldName, "Backups");
+  return existsSync(old) ? old : path.join(app.getPath("documents"), "BaoForge", "Backups");
 }
 
-async function serveCps() {
+let store, assets, running;
+async function loadPage() {
   const resourceDir = app.isPackaged ? process.resourcesPath : path.resolve(__dirname, "..");
-  const html = await fs.readFile(path.join(resourceDir, "AR-5RM_CPS.html"), "utf8");
+  const html = await store.choose(await fs.readFile(path.join(resourceDir, "BaoForge.html"), "utf8"));
+  running = versionOf(html);
   const desktop = await fs.readFile(path.join(__dirname, "desktop.js"), "utf8");
   const script = /<script>([\s\S]*?)<\/script>/;
   const match = script.exec(html);
   if (!match) throw new Error("The bundled CPS page is missing its script.");
   const page = html.replace(script, '<script src="cps.js"></script><script src="desktop.js"></script>');
-  const assets = new Map([
+  assets = new Map([
     [pageUrl, [page, "text/html"]],
     [pageUrl + "cps.js", [match[1], "text/javascript"]],
     [pageUrl + "desktop.js", [desktop, "text/javascript"]],
   ]);
+}
+
+async function serveCps() {
+  store = pageStore({ folder: path.join(app.getPath("userData"), "page"), fetch: (url, options) => net.fetch(url, options), appVersion: app.getVersion() });
+  await loadPage();
   protocol.handle("cps", request => {
     const asset = assets.get(request.url);
     if (request.method !== "GET" || !asset) return new Response(null, { status: 404 });
@@ -62,6 +77,7 @@ async function serveCps() {
         "Content-Type": asset[1] + "; charset=utf-8",
         "Content-Security-Policy": csp,
         "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store",
       },
     });
   });
@@ -164,6 +180,18 @@ function installBridge(win) {
     if (!allowed(event)) throw new Error("The CPS window is required to open backups.");
     return openBackups();
   });
+  ipcMain.handle("cps:install-update", async event => {
+    if (!allowed(event)) throw new Error("The CPS window is required to update.");
+    try { return { version: await store.install(running) }; } catch (error) { return { error: error.message }; }
+  });
+  ipcMain.handle("cps:use-page", async event => {
+    if (!allowed(event)) throw new Error("The CPS window is required to update.");
+    await loadPage();
+    contents.reloadIgnoringCache();
+  });
+  ipcMain.on("cps:started", event => {
+    if (allowed(event)) store.started().catch(() => {});
+  });
   ipcMain.handle("cps:save-file", async (event, name, data) => {
     if (!allowed(event)) throw new Error("The CPS window is required to save files.");
     if (typeof name !== "string" || !/^[a-z0-9][\w-]*(\.[\w-]+)*\.(csv|bin|json|app|html|bf)$/i.test(name)) {
@@ -219,7 +247,7 @@ async function start() {
     minWidth: 760,
     minHeight: 560,
     backgroundColor: "#2a323b",
-    title: "Radio Mod CPS",
+    title: "BaoForge",
     titleBarStyle: "hidden",
     titleBarOverlay: { color: "#2a323b", symbolColor: "#c4ced6", height: 72 },
     webPreferences: {
@@ -248,7 +276,7 @@ async function start() {
 
 if (app.requestSingleInstanceLock()) {
   app.whenReady().then(start).catch(error => {
-    dialog.showErrorBox("Could not start Radio Mod CPS", error.message);
+    dialog.showErrorBox("Could not start BaoForge", error.message);
     app.exit(1);
   });
   app.on("window-all-closed", () => app.quit());

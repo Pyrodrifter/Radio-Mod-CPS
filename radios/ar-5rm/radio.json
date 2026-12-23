@@ -1,13 +1,7 @@
 {
   "id": "ar5rm",
   "name": "AR-5RM",
-  "title": "Radio Mod CPS",
-  "page": "AR-5RM_CPS.html",
   "ui_firmware": "AR-5RM_UI_{}.BF",
-  "art_size": [
-    80,
-    64
-  ],
   "ui_keys": "All of them have two more keys",
   "apps": [
     "settings",
@@ -27,21 +21,21 @@
   "uis": [
     {
       "id": "current",
-      "name": "Current",
+      "name": "Reticle",
       "by": "this project, December 2026",
       "theme": "NIGHT OPS",
       "about": "Brackets around the side in use, symbols for power, bandwidth and tones, and a numbered signal meter."
     },
     {
       "id": "clean",
-      "name": "Clean",
+      "name": "Glacier",
       "by": "this project, November 2026",
       "theme": "CLEAN BLUE",
       "about": "Plain panels with large, thin digits. Power, tone and shift are written out."
     },
     {
       "id": "rounded",
-      "name": "Rounded",
+      "name": "Pebble",
       "by": "this project, November 2026",
       "theme": "CLASSIC RED",
       "about": "Bold rounded letters, filled labels and a solid bar for the selected row."
@@ -66,6 +60,174 @@
       "by": "polystirenman, UV-5RM-Kestrel",
       "theme": "KESTREL",
       "about": "A card for each side. With dual watch off, the second card shows six settings instead."
+    },
+    {
+      "id": "whisper",
+      "name": "Whisper",
+      "by": "this project, December 2026",
+      "theme": "DARK",
+      "about": "Almost nothing on the screen: the channel in thin letters, its frequency and a hairline signal meter."
+    },
+    {
+      "id": "beacon",
+      "name": "Beacon",
+      "by": "this project, December 2026",
+      "theme": "HI CONTRAST",
+      "about": "For weak eyes and bright sun: the channel as large as it fits. The whole screen turns green when you hear someone and red when you talk."
+    },
+    {
+      "id": "cockpit",
+      "name": "Cockpit",
+      "by": "this project, December 2026",
+      "theme": "COCKPIT",
+      "about": "Everything at once: transmit frequency, shift, both tones, power and mode, with a graph of the last two and a half minutes of signal."
+    },
+    {
+      "id": "halo",
+      "name": "Halo",
+      "by": "this project, December 2026",
+      "theme": "HALO",
+      "about": "A ring around the channel number fills up with the signal, from blue to pink."
+    },
+    {
+      "id": "rescue",
+      "name": "Rescue",
+      "by": "this project, December 2026",
+      "theme": "RESCUE",
+      "about": "For work in the field: how long since you last heard someone, the signal in one word, and the battery."
+    },
+    {
+      "id": "starship",
+      "name": "Starship",
+      "by": "this project, December 2026",
+      "theme": "STARSHIP",
+      "about": "A console from a starship's bridge, with a colored bar for each of the last seconds."
+    },
+    {
+      "id": "dotboard",
+      "name": "Dotboard",
+      "by": "this project, December 2026",
+      "theme": "DOTBOARD",
+      "about": "The amber dot display of a train platform. The other side is the next stop."
+    },
+    {
+      "id": "mochi",
+      "name": "Mochi",
+      "by": "this project, December 2026",
+      "theme": "MOCHI",
+      "about": "A cat that sleeps while it's quiet, wakes up when it hears someone and talks along with you. Hearts for signal."
+    },
+    {
+      "id": "nixie",
+      "name": "Nixie",
+      "by": "this project, December 2026",
+      "theme": "NIXIE",
+      "about": "The frequency in six glowing glass tubes, with the channel's name below. The tubes turn red while you talk."
+    },
+    {
+      "id": "stencil",
+      "name": "Stencil",
+      "by": "this project, December 2026",
+      "theme": "STENCIL",
+      "about": "A field crate: the channel and its frequency in sprayed stencil letters, and hazard stripes for signal."
+    },
+    {
+      "id": "topo",
+      "name": "Topo",
+      "by": "this project, December 2026",
+      "theme": "TOPO",
+      "about": "A hiking map with contour lines and a lake. The trail to the flag fills up with the signal."
+    },
+    {
+      "id": "duplex",
+      "name": "Duplex",
+      "by": "this project, December 2026",
+      "theme": "DUPLEX",
+      "about": "Both sides at the same size, on a card each. The one in use is filled: green when you hear someone, red when you talk."
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "by": "this project, December 2026",
+      "theme": "TERMINAL",
+      "about": "An old computer that types what the radio does: both frequencies, the signal, and how long it has been quiet."
+    },
+    {
+      "id": "poster",
+      "name": "Poster",
+      "by": "this project, December 2026",
+      "theme": "POSTER",
+      "about": "One huge channel number in front of a circle that grows with the signal."
+    },
+    {
+      "id": "metro",
+      "name": "Metro",
+      "by": "this project, December 2026",
+      "theme": "METRO",
+      "about": "The map of a train line. Your channel is the big stop, and the line lights up with the signal."
+    },
+    {
+      "id": "blueprint",
+      "name": "Blueprint",
+      "by": "this project, December 2026",
+      "theme": "BLUEPRINT",
+      "about": "A technical drawing of your channel on squared paper, with the signal drawn as a wave."
+    },
+    {
+      "id": "quartz",
+      "name": "Quartz",
+      "by": "this project, December 2026",
+      "theme": "QUARTZ",
+      "about": "A digital watch, with the segments that are off just showing."
+    },
+    {
+      "id": "carousel",
+      "name": "Carousel",
+      "by": "this project, December 2026",
+      "theme": "CAROUSEL",
+      "about": "A wheel of channels: the two before and after yours are always in view."
+    },
+    {
+      "id": "quest",
+      "name": "Quest",
+      "by": "this project, December 2026",
+      "theme": "QUEST",
+      "about": "A pocket role-playing game. The battery is your health, and callers have something to say."
+    },
+    {
+      "id": "boarding",
+      "name": "Boarding",
+      "by": "this project, December 2026",
+      "theme": "BOARDING",
+      "about": "A boarding pass from where you transmit to where you receive, with the signal as the bar code."
+    },
+    {
+      "id": "outrun",
+      "name": "Outrun",
+      "by": "this project, December 2026",
+      "theme": "OUTRUN",
+      "about": "An 80s sunset. The sun rises as the station gets stronger."
+    },
+    {
+      "id": "comic",
+      "name": "Comic",
+      "by": "this project, December 2026",
+      "theme": "COMIC",
+      "about": "Pop art, with the channel's name in a burst."
+    },
+    {
+      "id": "cassette",
+      "name": "Cassette",
+      "by": "this project, December 2026",
+      "theme": "CASSETTE",
+      "about": "A mixtape: the tape on the reels is the battery, and they turn while somebody talks."
+    },
+    {
+      "id": "dusk",
+      "name": "Dusk",
+      "by": "this project, December 2026",
+      "theme": "DUSK",
+      "about": "Mountains and a moon. The stars come out as the signal gets stronger."
     }
   ]
 }

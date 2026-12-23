@@ -1,12 +1,13 @@
-"""Build the CPS pages: one offline HTML file for each radio, from the same source.
+"""Build the CPS: one offline HTML file for every radio.
 
   python build.py
+  python build.py --release "What's new, in a sentence"      also write latest.json, which tells people's copies about it
 
 src/ is the CPS itself. radios/<radio>/ holds what comes from that radio's own project (firmware, apps and pictures of
-its screens; see sync.py) and its startup art. Both pages work with every radio and carry the apps for both. A page
-starts set to its own radio, and has that radio's UIs and startup art.
+its screens; see sync.py) and its startup art. The page carries both sets and shows the one for the chosen radio.
 """
 import base64
+import datetime
 import hashlib
 import importlib.util
 import json
@@ -15,8 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC, RADIOS = ROOT / "src", ROOT / "radios"
+PAGE = ROOT / "BaoForge.html"
 MODULES = {"__CPS_RADIOS__": "cps_radios.js", "__CPS_APPS__": "cps_apps.js", "__CPS_FACTORY__": "cps_factory.js",
-           "__CPS_UPDATES__": "cps_updates.js", "__CPS_ANIM__": "cps_anim.js"}
+           "__CPS_UPDATES__": "cps_updates.js", "__CPS_SELF__": "cps_self.js", "__CPS_ANIM__": "cps_anim.js"}
 sys.dont_write_bytecode = True
 
 
@@ -50,15 +52,20 @@ def startup_tones(folder):
             sys.modules.pop(name, None)            # each radio's art folder has its own
 
 
-def build(folder):
-    radio, art = json.loads(text(folder / "radio.json")), folder / "art"
-    ar5rm, uv21r = (json.loads(text(RADIOS / name / "radio.json")) for name in ("ar-5rm", "uv-21r"))
+def build():
+    folders = {"ar5rm": RADIOS / "ar-5rm", "uv21r": RADIOS / "uv-21r"}
+    radios = {name: json.loads(text(folder / "radio.json")) for name, folder in folders.items()}
     page = text(SRC / "page.html")
 
     def put(marker, value, count=1):
         nonlocal page
         assert page.count(marker) == count, (marker, page.count(marker))
         page = page.replace(marker, value)
+
+    def for_each(marker, value):
+        """{ ar5rm: value, uv21r: value }, each as JSON in a string unless it is a string already."""
+        made = {name: value(name) for name in folders}
+        put(f"/* {marker} */", ", ".join(f"{name}: {json.dumps(v) if isinstance(v, str) else js_string(v)}" for name, v in made.items()))
 
     for marker, name in MODULES.items():
         code = text(SRC / name)
@@ -67,58 +74,73 @@ def build(folder):
             assert reserved not in code.lower(), f"{name} must not contain {reserved}"
         put(f"/* {marker} */", code)
 
-    put('"__EDITION__"', json.dumps(radio["id"]))
-    put("<title>Radio Mod CPS__EDITION_TITLE__</title>", f"<title>{radio['title']}</title>")
-    put("__EDITION_NAME__", radio["name"], 2)
-    put("__UI_KEYS__", radio["ui_keys"])
+    version = json.loads(text(ROOT / "desktop/package.json"))["version"]
+    put("__CPS_VERSION__", version)
+
     page = page.replace('url("__SKULL__")', "none").replace("__CSV__", '""').replace("__SECTIONS__", "[]")
     page = page.replace("__DCS__", json.dumps(json.loads(text(SRC / "dcs.json"))))
 
-    # Apps: every AR-5RM package, its standard nine first, and the UV-21R's nine.
-    apps, order = RADIOS / "ar-5rm" / "apps", ar5rm["apps"]
-    packages = sorted(apps.glob("*.app"), key=lambda f: (order.index(f.stem) if f.stem in order else len(order), f.stem))
-    page = page.replace('"__APP_CATALOG__"', js_string([b64(f) for f in packages]))
-    for marker, name in [("__TEXT_APP__", "text"), ("__WATCH_APP__", "radio watch"), ("__SAT_RX_APP__", "satellite rx")]:
-        page = page.replace(marker, b64(apps / f"{name}.app"))
-    page = page.replace('"__UV21R_APPS__"', js_string([b64(RADIOS / "uv-21r" / "apps" / f"{name}.app") for name in uv21r["apps"]]))
+    # Apps: every package of each radio, its standard nine first.
+    def packages(name):
+        order = radios[name]["apps"]
+        return sorted((folders[name] / "apps").glob("*.app"), key=lambda f: (order.index(f.stem) if f.stem in order else len(order), f.stem))
 
-    # Firmware: the AR-5RM baseline is inside, the UV-21R release is downloaded, and this radio's UIs are inside.
-    baseline = RADIOS / "ar-5rm" / "firmware" / ar5rm["baseline"]["file"]
-    page = page.replace('"__BASELINE_FIRMWARE__"', js_string({"name": ar5rm["baseline"]["name"], "sha256": sha(baseline), "b64": b64(baseline)}))
-    release, firmware = uv21r["release"], RADIOS / "uv-21r" / "firmware"
-    released = firmware / release["file"]
-    known = {sha(released): f"UV-21R Radio Mod {release['version']}"}
-    known |= {sha(firmware / uv21r["ui_firmware"].format(ui["id"].upper())): f"UV-21R Radio Mod {release['version']} with the {ui['name']} UI" for ui in uv21r["uis"]}
-    put("  /* __UV21R_KNOWN__ */\n", "".join(f'  "{key}": ["uv21r", {json.dumps(name)}],\n' for key, name in (known | uv21r["old_firmware"]).items()))
+    for_each("__APP_CATALOG__", lambda name: [b64(f) for f in packages(name)])
+
+    # Firmware: each radio's newest, and its UIs. The UV-21R's can also be downloaded, to save as a file.
+    baseline, release = radios["ar5rm"]["baseline"], radios["uv21r"]["release"]
+    mod = f"UV-21R Radio Mod {release['version']}"
+    newest = {"ar5rm": (folders["ar5rm"] / "firmware" / baseline["file"], baseline["name"], "AR-5RM baseline"),
+              "uv21r": (folders["uv21r"] / "firmware" / release["file"], mod, mod)}
+    for_each("__BUNDLED_FIRMWARE__", lambda name: {"name": newest[name][1], "title": newest[name][2], "sha256": sha(newest[name][0]), "b64": b64(newest[name][0])})
+
+    def ui_file(name, ui):
+        return folders[name] / "firmware" / radios[name]["ui_firmware"].format(ui["id"].upper())
+
+    def ui_choices(name):
+        shots = json.loads(text(folders[name] / "ui_shots.json"))
+        return [{**ui, "shots": shots[ui["id"]], "sha256": sha(ui_file(name, ui)), "b64": b64(ui_file(name, ui))} for ui in radios[name]["uis"]]
+
+    for_each("__UI_CHOICES__", ui_choices)
+    for_each("__UI_KEYS__", lambda name: radios[name]["ui_keys"])
+    released = newest["uv21r"][0]
+    known = {sha(released): mod} | {sha(ui_file("uv21r", ui)): f"{mod} with the {ui['name']} UI" for ui in radios["uv21r"]["uis"]}
+    put("  /* __UV21R_KNOWN__ */\n", "".join(f'  "{key}": ["uv21r", {json.dumps(name)}],\n' for key, name in (known | radios["uv21r"]["old_firmware"]).items()))
+    put("  /* __AR5RM_UIS__ */\n", "".join(f'  "{sha(ui_file("ar5rm", ui))}": ["ar5rm", "the AR-5RM NRF baseline with the {ui["name"]} UI"],\n' for ui in radios["ar5rm"]["uis"]))
     put("  /* __UV21R_FIRMWARE__ */\n", "  " + json.dumps({
-        "id": "uv21r", "name": f"UV-21R Radio Mod {release['version']}", "by": "Pyrodrifter", "date": release["date"],
+        "id": "uv21r", "name": mod, "by": "Pyrodrifter", "date": release["date"],
         "about": "For the NRF board only. Its apps are included in this CPS.", "file": release["file"], "size": released.stat().st_size,
         "sha": sha(released), "repo": release["repo"], "commit": release["commit"], "path": f"firmware/{release['file']}"}) + ",\n")
-    shots, choices = json.loads(text(folder / "ui_shots.json")), []
-    for ui in radio["uis"]:
-        file = folder / "firmware" / radio["ui_firmware"].format(ui["id"].upper())
-        choices.append({**ui, "shots": shots[ui["id"]], "sha256": sha(file), "b64": b64(file)})
-    page = page.replace('"__UI_CHOICES__"', js_string(choices))
     put("/* __ORBIT_LIBRARY__ */", f"/*\n{text(SRC / 'vendor/satellite-LICENSE.md')}\n*/\n{text(SRC / 'vendor/satellite-5.0.0.min.js')}")
 
-    # Startup pictures and animations made for this radio, and the tones that go with them.
-    titles, (width, height) = json.loads(text(SRC / "startup_art.json")), radio["art_size"]
-    for group, kind in [("pictures", "png"), ("animations", "gif")]:
-        put(f"<!-- __READY_{group.upper()}__ -->", "".join(f'''
-                <button type="button" data-ready="{name}"><img src="data:image/{kind};base64,{b64(art / group / f"{name}.{kind}")}" width="{width}" height="{height}" alt=""><span>{title}</span></button>'''
-                                                           for name, title in titles[group].items()) + "\n              ")
-    tones, morse = startup_tones(art)
-    assert sorted(tones) == sorted([*titles["pictures"], *titles["animations"]])
+    # Startup pictures and animations made for each radio, and the tones that go with them.
+    titles = json.loads(text(SRC / "startup_art.json"))
+    for_each("__READY_ART__", lambda name: {group: [[item, title, b64(folders[name] / "art" / group / f"{item}.{kind}")] for item, title in titles[group].items()]
+                                            for group, kind in (("pictures", "png"), ("animations", "gif"))})
+    tones = {name: startup_tones(folder / "art")[0] for name, folder in folders.items()}
+    for made in tones.values():
+        assert sorted(made) == sorted([*titles["pictures"], *titles["animations"]])
     put("<!-- __ART_TUNE_OPTIONS__ -->", "".join(f'        <optgroup label="Made for the startup {group}">' + "".join(
-        f'<option value="{name}">{title}{f" ({morse} in Morse code)" if name == "beacon" else ""}</option>' for name, title in titles[group].items()) + "</optgroup>\n"
-        for group in ("animations", "pictures")))
-    put("/* __ART_TUNES__ */", ", ".join(f'"{name}": "{tune}"' for name, tune in tones.items()))
+        f'<option value="{name}">{title}</option>' for name, title in titles[group].items()) + "</optgroup>\n" for group in ("animations", "pictures")))
+    put("/* __ART_TUNES__ */", ", ".join(f'"{name}": "{tune}"' for name, tune in tones["ar5rm"].items()))
+    put("/* __UV21R_ART_TUNES__ */", ", ".join(f'"{name}": "{tune}"' for name, tune in tones["uv21r"].items() if tune != tones["ar5rm"][name]))
 
-    out = ROOT / radio["page"]
-    out.write_text(page, encoding="utf-8", newline="\n")
-    print(f"{out.name}: {out.stat().st_size:,} bytes, {len(packages)} AR-5RM apps, {len(uv21r['apps'])} UV-21R apps, {len(choices)} UIs")
+    PAGE.write_text(page, encoding="utf-8", newline="\n")
+    print(f"{PAGE.name}: {PAGE.stat().st_size:,} bytes, " + ", ".join(f"{len(packages(name))} {radio['name']} apps and {len(radio['uis'])} UIs" for name, radio in radios.items()))
+
+
+def release(notes):
+    """Say in latest.json that the page just built is the newest version. It counts once its tag, like v0.3.0, is on GitHub."""
+    version = json.loads(text(ROOT / "desktop/package.json"))["version"]
+    assert len(notes) <= 400, "The notes can have 400 characters"
+    # "app": the oldest Windows app that can run this page. Raise it when desktop/ has to change with the page.
+    latest = {"format": "baoforge-latest-v1", "version": version, "date": datetime.date.today().isoformat(), "notes": notes,
+              "size": PAGE.stat().st_size, "sha256": sha(PAGE), "app": "0.3.0"}
+    (ROOT / "latest.json").write_text(json.dumps(latest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    print(f"latest.json: {version}. Commit it with BaoForge.html, tag that commit v{version}, and push the tag first.")
 
 
 if __name__ == "__main__":
-    for name in ("ar-5rm", "uv-21r"):
-        build(RADIOS / name)
+    build()
+    if sys.argv[1:2] == ["--release"]:
+        release(sys.argv[2])
