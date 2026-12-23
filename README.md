@@ -1,36 +1,35 @@
 <div align="center">
 
-# BaoForge
+<img src="docs/screenshots/banner.gif" alt="BaoForge: one CPS, every radio. Channels, looks, apps and flashing, with radio screens changing style">
 
 **The PC program for Baofeng radios with custom firmware: one file, no install, works offline**
 
-[![Get BaoForge](https://img.shields.io/badge/GET_BAOFORGE-ffb020?style=for-the-badge)](BaoForge.html) [![Radios](https://img.shields.io/badge/RADIOS-20262b?style=for-the-badge)](#radios) [![Build it](https://img.shields.io/badge/BUILD_IT-20262b?style=for-the-badge)](#build-it)
+[![Get BaoForge](https://img.shields.io/badge/GET_BAOFORGE-46dcc4?style=for-the-badge)](BaoForge.html) [![Radios](https://img.shields.io/badge/RADIOS-20262b?style=for-the-badge)](#radios) [![Windows app](https://img.shields.io/badge/WINDOWS_APP-20262b?style=for-the-badge)](desktop/README.md) [![Build it](https://img.shields.io/badge/BUILD_IT-20262b?style=for-the-badge)](#build-it)
 
-<img src="docs/screenshots/both-radios.png" alt="BaoForge set to an AR-5RM and to a UV-21R, each with its own screens and startup pictures">
+<table>
+<tr>
+<td align="center" width="25%"><h3>Program</h3><sub>Channels, settings, side keys, startup tones and CHIRP CSV files</sub></td>
+<td align="center" width="25%"><h3>Style</h3><sub>30 UIs with four color schemes each, startup pictures and animations</sub></td>
+<td align="center" width="25%"><h3>Flash</h3><sub>Firmware and apps, straight from the page</sub></td>
+<td align="center" width="25%"><h3>Back up</h3><sub>Channels and calibration, even from factory firmware</sub></td>
+</tr>
+</table>
+
+<img src="docs/screenshots/both-radios.png" width="860" alt="BaoForge set to an AR-5RM and to a UV-21R, each with its own screens and startup pictures">
 
 </div>
 
-- **Program the radio:** channels, settings, side keys, startup tone, and CHIRP CSV files.
-- **Make it yours:** 30 UIs with four color schemes each, startup pictures and animations.
-- **Flash it:** firmware and apps, straight from the page.
-- **Back it up first:** save the channels and calibration of a radio that still has factory firmware.
-
 ## Get it
 
-1. Open [BaoForge.html](BaoForge.html).
-2. Select **Download raw file** at the top right.
-3. Open the file in Chrome or Edge. Other browsers can't reach the cable.
+1. Open [BaoForge.html](BaoForge.html) and select **Download raw file** at the top right.
+2. Open the file in Chrome or Edge. Other browsers can't reach the cable.
+3. Choose your radio. BaoForge then shows its own pages, apps, UIs and startup art.
 
-**One file for every radio.** Choose yours the first time, and BaoForge shows its pages, apps, UIs, startup pictures and
-animations. There's also a [Windows app](desktop/README.md).
+**New to this?** Follow the install steps for your radio: [AR-5RM](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod#install) ·
+[UV-21R](https://github.com/Pyrodrifter/UV-21R-Radio-Mod#install).
 
-**It can keep itself up to date.** Switch it on under **Updates**. The Windows app then installs new versions by itself. A
-browser can't replace the file you opened, so there BaoForge offers the new one to save. It's off until you switch it on.
-
-The radio projects have a copy under the name they've always used, with the steps for flashing:
-[AR-5RM](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod#install) ·
-[UV-21R](https://github.com/Pyrodrifter/UV-21R-Radio-Mod#install). It's the same file. Named `UV-21R_CPS.html`, it
-starts set to that radio.
+**It can keep itself up to date.** Switch that on under **Updates**. The [Windows app](desktop/README.md) then installs new
+versions by itself, and a browser offers them to save.
 
 > [!WARNING]
 > **Flashing can't be undone.** No copy of the factory firmware has been published, and the backup doesn't include it.
@@ -45,11 +44,15 @@ starts set to that radio.
 | [Yetifeng5RM](https://github.com/bryceroyal/Yetifeng5RM), [Kestrel](https://github.com/polystirenman/UV-5RM-Kestrel) | Most of the same |
 | [UV-5RH PRO](https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD), [UV-5R Mini](https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD) | Channels, bands and messages |
 
-**What has been tried on real radios:** reading and installing apps on an AR-5RM; and flashing and programming a
-UV-21R that already ran custom firmware. Everything else, the factory backup and the UV-21R's messages, scan lists,
-passes and pictures included, has only been tested against simulated radios. Read the radio and save a backup first.
+**Tried on real radios:** reading and installing apps on an AR-5RM, and flashing and programming a UV-21R that already
+ran custom firmware. Everything else, the factory backup included, has only been tested against simulated radios. Read
+the radio and save a backup first.
 
 ## Build it
+
+<details>
+<summary><b>Building, testing and releasing</b></summary>
+<br>
 
 You need Python 3, and Node.js for the tests.
 
@@ -75,6 +78,11 @@ automatic updates on find it through `latest.json`.
 puts the built file in them. A new UV-21R release also needs its version and commit in `radios/uv-21r/radio.json`.
 
 The file format of the animations is in [STARTUP_ANIMATION.md](docs/STARTUP_ANIMATION.md).
+
+The radio projects keep a copy under the names `AR-5RM_CPS.html` and `UV-21R_CPS.html`. It's the same file, and the name
+decides which radio it starts on.
+
+</details>
 
 ## Credits and license
 
