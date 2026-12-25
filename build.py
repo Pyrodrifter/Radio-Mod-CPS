@@ -92,7 +92,8 @@ def build():
     mod = f"UV-21R Radio Mod {release['version']}"
     newest = {"ar5rm": (folders["ar5rm"] / "firmware" / baseline["file"], baseline["name"], "AR-5RM baseline"),
               "uv21r": (folders["uv21r"] / "firmware" / release["file"], mod, mod)}
-    for_each("__BUNDLED_FIRMWARE__", lambda name: {"name": newest[name][1], "title": newest[name][2], "sha256": sha(newest[name][0]), "b64": b64(newest[name][0])})
+    versions = {"ar5rm": baseline["version"], "uv21r": release["version"].removeprefix("v")}
+    for_each("__BUNDLED_FIRMWARE__", lambda name: {"name": newest[name][1], "title": newest[name][2], "version": versions[name], "sha256": sha(newest[name][0]), "b64": b64(newest[name][0])})
 
     def ui_file(name, ui):
         return folders[name] / "firmware" / radios[name]["ui_firmware"].format(ui["id"].upper())

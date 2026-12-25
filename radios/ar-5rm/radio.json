@@ -16,7 +16,8 @@
   ],
   "baseline": {
     "file": "AR-5RM_NRF_BASELINE.BF",
-    "name": "AR-5RM NRF baseline"
+    "name": "AR-5RM NRF baseline",
+    "version": "0.3.1"
   },
   "uis": [
     {

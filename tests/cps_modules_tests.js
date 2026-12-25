@@ -774,6 +774,25 @@ test("the chosen items are verified, then handed to the page", () => run(updateT
   assert.match(element.text(), /SHA-256/);
 `));
 
+test("a release no newer than this CPS doesn't put older files back", () => run(updateTools + `
+  online(); doc = await manifest();
+  const fm = files["UV-5RM Custom Firmware/apps/fm.app"].slice(); fm[60] ^= 1;
+  const open = async version => {
+    const element = new FakeElement("div");
+    mountUpdates(element, { ...makeHost(), baseline: () => ({ name: "x", sha256: "0".repeat(64), version }), apps: () => [{ name: "FM", bytes: fm }] });
+    await element.button("Check for updates").fire("click"); await settle();
+    return { element, ticked: () => element.all().filter(e => e.dataset.item && e.checked).map(e => e.dataset.item).join() };
+  };
+  for (const version of ["0.2.0", "0.10.0"]) {
+    const { element, ticked } = await open(version);
+    assert.equal(ticked(), "app:TEXT", "only what this CPS doesn't have");
+    assert.match(element.text(), /Newer in this CPS/);
+    await element.button("Select what's different").fire("click");
+    assert.equal(ticked(), "app:TEXT");
+  }
+  for (const version of ["0.1.9", undefined]) assert.equal((await open(version)).ticked(), "firmware,app:FM,app:TEXT", String(version));
+`));
+
 test("an app whose file holds another app is refused", () => run(updateTools + `
   online(); doc = await manifest();
   doc.apps[0].name = "SPECTRUM";

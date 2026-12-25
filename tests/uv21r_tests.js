@@ -27,7 +27,7 @@ test("carries exactly the apps in apps/, all for this firmware", () => run(`
 `.replaceAll("folder", JSON.stringify(path.join(own, "apps")))));
 test("no app or firmware is offered to both radios", () => run(`
   const mine = bundledApps("uv21r"), theirs = bundledApps("ar5rm");
-  assert.equal(mine.length, 18); assert.equal(theirs.length, 36);
+  assert.equal(mine.length, 21); assert.equal(theirs.length, 39);
   assert.ok(!mine.some(a => theirs.some(b => sameBytes(a.bytes, b.bytes))));
   // The RF chip is on port B here. The AR-5RM's pins include this radio's storage chip select.
   const has32 = (bytes, value) => { const v = new DataView(bytes.buffer, bytes.byteOffset); for (let i = 108; i + 4 <= bytes.length; i += 2) if (v.getUint32(i, true) === value) return true; return false; };

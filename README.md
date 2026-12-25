@@ -41,7 +41,7 @@ versions by itself, and a browser offers them to save.
 | Radio or firmware | What the CPS does |
 |---|---|
 | [AR-5RM](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod) | Everything |
-| [UV-21R, NRF board](https://github.com/Pyrodrifter/UV-21R-Radio-Mod) | Everything, with its own 18 apps |
+| [UV-21R, NRF board](https://github.com/Pyrodrifter/UV-21R-Radio-Mod) | Everything, with its own 21 apps |
 | [UV-5RM](https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod), [PLUS](https://github.com/jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod), [UV-25](https://github.com/jakegarrett13-afk/UV-25-Radio-Mod) | Channels, bands, settings, keys, startup picture and tone, messages, apps, firmware |
 | [Yetifeng5RM](https://github.com/bryceroyal/Yetifeng5RM), [Kestrel](https://github.com/polystirenman/UV-5RM-Kestrel) | Most of the same |
 | [UV-5RH PRO](https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD), [UV-5R Mini](https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD) | Channels, bands and messages |
@@ -77,7 +77,7 @@ automatic updates on find it through `latest.json`.
 | `desktop` | The Windows app |
 
 `sync.py` keeps the three projects in step. `pull` brings in new firmware and apps from the radio projects, and `push`
-puts the built file in them. A new UV-21R release also needs its version and commit in `radios/uv-21r/radio.json`.
+puts the built file in them. A new UV-21R release also needs its version and commit in `radios/uv-21r/radio.json`, and an AR-5RM release its version in `radios/ar-5rm/radio.json`.
 
 The file format of the animations is in [STARTUP_ANIMATION.md](docs/STARTUP_ANIMATION.md).
 

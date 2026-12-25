@@ -362,7 +362,8 @@ function mountUpdates(element, host) {
   const bundled = () => local ||= (async () => {
     const apps = new Map();
     for (const app of host.apps?.() ?? []) apps.set(app.name, await upHash(app.bytes));
-    return { firmware: host.baseline?.()?.sha256?.toLowerCase() || "", apps };
+    const { sha256 = "", version = "" } = host.baseline?.() ?? {};
+    return { firmware: sha256.toLowerCase(), version, apps };
   })();
   function themeKnown(theme) {
     const library = typeof THEME_LIBRARY === "undefined" || !Array.isArray(THEME_LIBRARY) ? [] : THEME_LIBRARY;
@@ -370,14 +371,16 @@ function mountUpdates(element, host) {
     return found && UP_THEME_COLORS.every(key => String(found.colors[key]) === String(theme.colors[key]));
   }
   function itemsOf(manifest, mine) {
-    const compare = (have, item) => !have ? "missing" : have === item.sha256 ? "same" : "different";
+    // What this build has can be newer than the last release, but not older than the release it was made from.
+    const older = [mine.version, manifest.version].every(v => /^\d+\.\d+\.\d+$/.test(v)) && !selfNewer(manifest.version, mine.version);
+    const compare = (have, item) => !have ? "missing" : have === item.sha256 ? "same" : older ? "older" : "different";
     const items = [];
     if (manifest.firmware) items.push({ key: "firmware", kind: "firmware", label: manifest.firmware.name, state: compare(mine.firmware, manifest.firmware), item: manifest.firmware });
     for (const app of manifest.apps) items.push({ key: "app:" + app.name, kind: "app", label: app.name, state: compare(mine.apps.get(app.name), app), item: app });
     for (const theme of manifest.themes) items.push({ key: "theme:" + theme.name, kind: "theme", label: theme.name, state: themeKnown(theme) ? "library" : "missing", item: theme });
     return items;
   }
-  const STATES = { same: "Same as this build", different: "Different", missing: "New", library: "In the theme list" };
+  const STATES = { same: "Same as this build", different: "Different", older: "Newer in this CPS", missing: "New", library: "In the theme list" };
   const GROUPS = { firmware: "Firmware", app: "Apps", theme: "Themes" };
 
   async function check() {
@@ -426,7 +429,7 @@ function mountUpdates(element, host) {
     }
   }
   const select = card => {
-    card.picked = new Set(card.items.filter(i => (i.kind === "firmware" || i.kind === "app") && i.state !== "same").map(i => i.key));
+    card.picked = new Set(card.items.filter(i => (i.kind === "firmware" || i.kind === "app") && i.state !== "same" && i.state !== "older").map(i => i.key));
   };
 
   async function get(card) {
@@ -544,7 +547,7 @@ function mountUpdates(element, host) {
       }
       rows.push(upEl("label", { className: "up-item" }, box, label,
         upEl("span", { className: "up-size", textContent: entry.item.size ? upSize(entry.item.size) : "" }),
-        upEl("span", { className: "up-state" + (/same|library/.test(entry.state) ? "" : " up-new"), textContent: STATES[entry.state] || "" })));
+        upEl("span", { className: "up-state" + (/same|older|library/.test(entry.state) ? "" : " up-new"), textContent: STATES[entry.state] || "" })));
     }
     if (known.length && !card.showAll) {
       const all = known.length === card.items.filter(i => i.state).length;

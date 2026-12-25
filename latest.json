@@ -1,9 +1,9 @@
 {
   "format": "baoforge-latest-v1",
-  "version": "0.3.1",
-  "date": "2026-12-24",
-  "notes": "Cleaner airband audio and faster scanning for the AR-5RM and the UV-21R, in all 30 UIs. Flash the UI you use to get it.",
-  "size": 17344626,
-  "sha256": "0aa7a65b7ca7dee2f033a7f067d4cf70352a154dae6cfb52d766649edd529ef6",
+  "version": "0.3.2",
+  "date": "2026-12-25",
+  "notes": "Three new apps for the AR-5RM and the UV-21R: SIGNAL, DIGITAL and SERIAL, not yet tried on a radio. SSTV and MORSE stop when you switch the radio off. Checking for updates no longer offers older files.",
+  "size": 17452473,
+  "sha256": "6990285daf1fcb9ec83947da47cdfc98676562a29639e8663db36498301ee601",
   "app": "0.3.0"
 }

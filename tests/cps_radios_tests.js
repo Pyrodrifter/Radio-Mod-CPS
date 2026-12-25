@@ -281,7 +281,7 @@ test("the bundled AR-5RM apps are offered to no other radio", () => run(`
   const text = catalogApp("TEXT").bytes;
   for (const id in RADIOS) {
     chooseRadio(id);
-    assert.equal(appCatalog().length, { ar5rm: 36, uv21r: 18 }[id] ?? 0, id);
+    assert.equal(appCatalog().length, { ar5rm: 39, uv21r: 21 }[id] ?? 0, id);
     if (id !== "ar5rm") assert.throws(() => addAppFile(text, "text.app"), /AR-5RM/);
   }
   chooseRadio("uv25");

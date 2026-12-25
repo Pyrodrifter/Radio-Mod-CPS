@@ -47,6 +47,9 @@ const APP_ABOUT = {
   "WEATHER": "Finds and plays the strongest NOAA weather channel",
   "SIGNAL GRAPH": "Signal strength over time, with A/B antenna comparison",
   "SSTV": "Sends a picture from the CPS over the air (transmits)",
+  "SIGNAL": "Tone, hiss filters, airband gain, mic and power trim (PTT transmits). Needs firmware from December 24 or newer. New, not yet tried on a radio",
+  "DIGITAL": "FT8, WSPR, RTTY, waterfall text and APRS, sent as FM audio (transmits). New, not yet tried on a radio",
+  "SERIAL": "Control from a computer or an ESP32 with Hamlib, and a GPS on the cable (transmits). Needs firmware from December 24 or newer. New, not yet tried on a radio",
   "APRS RX": "Show APRS packets on 144.390 MHz (experimental)",
   "SCRAMBLE LAB": "Bench test for the voice scrambler",
   "TX LAB": "Bench test for transmit audio (transmits)",
@@ -478,7 +481,7 @@ function renderSlots() {
 
     const update = slotPlan[slot].startsWith("app:") ? catalogApp(slotPlan[slot].slice(4)) : null;
     const offers = slotOffers(slot);
-    if (offers.locked) detail += ". Permanent, so it can be updated but not removed.";
+    if (offers.locked) detail += `${detail.endsWith(".") ? "" : "."} Permanent, so it can be updated but not removed.`;
     if (update?.source) detail += ` From ${update.source}.`;
 
     const select = make("select", { id: "slotPick" + slot });
@@ -560,7 +563,7 @@ async function chooseFirmware(bytes, label) {
 const bundledFirmware = () => BUNDLED_FIRMWARE[radioId()] ? JSON.parse(BUNDLED_FIRMWARE[radioId()]) : null;
 function bundledBaseline() {
   const bundled = bundledFirmware();
-  return bundled && { name: bundled.name, sha256: bundled.sha256 };
+  return bundled && { name: bundled.name, sha256: bundled.sha256, version: bundled.version };
 }
 
 async function loadBundledFirmware() {
