@@ -466,7 +466,7 @@ function renderYetiThemes() {
 /* SHA-256 of the .BF files the projects publish, so one for another radio is caught before it is flashed. */
 const KNOWN_FIRMWARE = {
   /* __UV21R_KNOWN__ */
-  "2b06c88361992a009f52ab4298a642ea01e09e3625df5350fd5e6fdc8796daf5": ["ar5rm", "the AR-5RM NRF baseline"],
+  "2b06c88361992a009f52ab4298a642ea01e09e3625df5350fd5e6fdc8796daf5": ["ar5rm", "the AR-5RM NRF baseline v0.2.2"],
   /* __AR5RM_UIS__ */
   "a6a002468e61ef3df7976ac63ab94b69570a118309aba6ffafa07902bc0693d2": ["ar5rm", "the AR-5RM NRF baseline v0.2.1, which can transmit on part of the airband"],
   "edb886a0c2bcce13923c6ab091fd3db919bd20adc51041d389ef10bb66dd0acf": ["ar5rm", "the AR-5RM NRF baseline v0.2.0, Low power only"],

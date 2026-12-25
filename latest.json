@@ -1,9 +1,9 @@
 {
   "format": "baoforge-latest-v1",
-  "version": "0.3.0",
-  "date": "2026-12-23",
-  "notes": "24 more UIs with menus of their own, four color schemes for each of the 30 UIs, and one BaoForge for the AR-5RM and the UV-21R.",
-  "size": 17334883,
-  "sha256": "1c3cb4f2e1ce111ec52ef66522ce7204586ae050ebe7438d4a64bbae475d6fb6",
+  "version": "0.3.1",
+  "date": "2026-12-24",
+  "notes": "Cleaner airband audio and faster scanning for the AR-5RM and the UV-21R, in all 30 UIs. Flash the UI you use to get it.",
+  "size": 17344626,
+  "sha256": "0aa7a65b7ca7dee2f033a7f067d4cf70352a154dae6cfb52d766649edd529ef6",
   "app": "0.3.0"
 }

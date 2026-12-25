@@ -2,7 +2,7 @@
   "id": "ar5rm",
   "name": "AR-5RM",
   "ui_firmware": "AR-5RM_UI_{}.BF",
-  "ui_keys": "All of them have two more keys",
+  "ui_keys": "In all of them, two keys do something when held",
   "apps": [
     "settings",
     "text",
@@ -229,5 +229,37 @@
       "theme": "DUSK",
       "about": "Mountains and a moon. The stars come out as the signal gets stronger."
     }
-  ]
+  ],
+  "old_firmware": {
+    "671946ad2a65dd564bd1ee35c6bdf31ed52f79033e19503353bee36b77268c9f": "the AR-5RM firmware v0.3.0 with the Reticle UI",
+    "a5de845426ac280345128edbfc03bdd347215f36b893279160a83868081e3532": "the AR-5RM firmware v0.3.0 with the Glacier UI",
+    "703f8b3ca90513eea57ac5c541be32737f882b248776e01ccf429d7693d7fa0a": "the AR-5RM firmware v0.3.0 with the Pebble UI",
+    "3aeea5949dbdbebcb4ef9b7f0beb0d9f4e085bc85ff820745b0b0183b3a6a028": "the AR-5RM firmware v0.3.0 with the Original UI",
+    "34f1ef3a2374afd17d49c476e0347109a3f87d69c21c867d1e1559ab83a8c6f7": "the AR-5RM firmware v0.3.0 with the Yetifeng UI",
+    "db317349c1601f31189c1b84d6964f566fcb66b0ff789d791b501c4c95353ebf": "the AR-5RM firmware v0.3.0 with the Kestrel UI",
+    "21bb76a7c9ec6a6e43b5eb79b8baf57ffa95635bc82a6a612fd49d2d24363ac7": "the AR-5RM firmware v0.3.0 with the Whisper UI",
+    "807d0bf5903f20c322ccc41d241952d1f325827d6d9147a3b4f1cc02e26841b6": "the AR-5RM firmware v0.3.0 with the Beacon UI",
+    "605b9340aed0db4b082a051e432e171513ebc969449dcf13e685902d968003bc": "the AR-5RM firmware v0.3.0 with the Cockpit UI",
+    "921111a66b63a806ae02ff4480b65d39f4f3d98fc092e9fb73f09b49a3f300c2": "the AR-5RM firmware v0.3.0 with the Halo UI",
+    "5ac212baf988a4df5110e24cf0b6caec77098bee9f860fe498f781760f9320f6": "the AR-5RM firmware v0.3.0 with the Rescue UI",
+    "8e8579c9629ba5fec09ea8d0078ad9664526d9643e7129720b492618f745bcf3": "the AR-5RM firmware v0.3.0 with the Starship UI",
+    "1c8ca302308bdebbca65276d401e8bb5e26a48b6d6c62bc76ef49dbbe6fc8c2f": "the AR-5RM firmware v0.3.0 with the Dotboard UI",
+    "a7296327d77c9487d7ea30bc2cc4a3e7245329ffbcf57485e5544e893238257e": "the AR-5RM firmware v0.3.0 with the Mochi UI",
+    "9e811f15e06f0bfee9ad0e2440ab0610ae18290f161b66d6951db5a17a08eeff": "the AR-5RM firmware v0.3.0 with the Nixie UI",
+    "a72b461cb83377803f42f2f2a93e2a49880967605faa984850c10160e3bcb43d": "the AR-5RM firmware v0.3.0 with the Stencil UI",
+    "32b5825f2bb488325770702b78369f050a082fb0105d3fad9137d79be84da5d0": "the AR-5RM firmware v0.3.0 with the Topo UI",
+    "8ec1368ecb3b6bef8323b67e557aa1a4a88a7c6554317a59f845f5219df42ceb": "the AR-5RM firmware v0.3.0 with the Duplex UI",
+    "7afd4eb13438615d011d795556103e3ec4d23c1834e8757aec31c32994955093": "the AR-5RM firmware v0.3.0 with the Terminal UI",
+    "1cecff682fa34ea92ca9cf963fd7c9c3bdd401f0c4696c01f6d45c0428abad48": "the AR-5RM firmware v0.3.0 with the Poster UI",
+    "6273ef5a1d57f63125d668bf6399d5896b9348104d3a05656aed8d87dde6e1b8": "the AR-5RM firmware v0.3.0 with the Metro UI",
+    "302682d7007f579443117cbf86e430a7f0662c8c216a95dd14c1cb377486e542": "the AR-5RM firmware v0.3.0 with the Blueprint UI",
+    "5502891a42ec7c40e433dc98b7083c55f61a9f921821cf5a3255bff3793bfd11": "the AR-5RM firmware v0.3.0 with the Quartz UI",
+    "2326aa9ac1e59284cd898e14beacfd192d1f092bcd8b88c97dd5c1e8326bd1fa": "the AR-5RM firmware v0.3.0 with the Carousel UI",
+    "8b40ca9d01f6d47b623c23f82a69aadf9333b1442d0aabc00c9ce6a63ff035f4": "the AR-5RM firmware v0.3.0 with the Quest UI",
+    "d50c97be615a11f81de07055dbdd9323b5db679b91d3b5024a71d3b3367d1dae": "the AR-5RM firmware v0.3.0 with the Boarding UI",
+    "53748c4454714c1fa1f27261371cc70bb6c85c490eaa18e93a7160f78c0c595b": "the AR-5RM firmware v0.3.0 with the Outrun UI",
+    "fd40ae18f832cfc361760c4edf6abc6989777bc1f37fc96bbfe5eba29f9a015a": "the AR-5RM firmware v0.3.0 with the Comic UI",
+    "60560c825e3ac0754cab5c522396d46e8407d3603a414520cf4d9392b50bd8ba": "the AR-5RM firmware v0.3.0 with the Cassette UI",
+    "ea63481326e25f3589b1c44ee161fea6115c3652330600a28452915841f23e5a": "the AR-5RM firmware v0.3.0 with the Dusk UI"
+  }
 }

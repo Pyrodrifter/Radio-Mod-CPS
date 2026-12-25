@@ -106,7 +106,8 @@ def build():
     released = newest["uv21r"][0]
     known = {sha(released): mod} | {sha(ui_file("uv21r", ui)): f"{mod} with the {ui['name']} UI" for ui in radios["uv21r"]["uis"]}
     put("  /* __UV21R_KNOWN__ */\n", "".join(f'  "{key}": ["uv21r", {json.dumps(name)}],\n' for key, name in (known | radios["uv21r"]["old_firmware"]).items()))
-    put("  /* __AR5RM_UIS__ */\n", "".join(f'  "{sha(ui_file("ar5rm", ui))}": ["ar5rm", "the AR-5RM NRF baseline with the {ui["name"]} UI"],\n' for ui in radios["ar5rm"]["uis"]))
+    known = {sha(ui_file("ar5rm", ui)): f"the AR-5RM NRF baseline with the {ui['name']} UI" for ui in radios["ar5rm"]["uis"]}
+    put("  /* __AR5RM_UIS__ */\n", "".join(f'  "{key}": ["ar5rm", {json.dumps(name)}],\n' for key, name in (known | radios["ar5rm"]["old_firmware"]).items()))
     put("  /* __UV21R_FIRMWARE__ */\n", "  " + json.dumps({
         "id": "uv21r", "name": mod, "by": "Pyrodrifter", "date": release["date"],
         "about": "For the NRF board only. Its apps are included in this CPS.", "file": release["file"], "size": released.stat().st_size,
