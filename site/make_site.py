@@ -21,7 +21,7 @@ ROOT = HERE.parent
 RADIOS = {"ar5rm": ("ar-5rm", 160, 128), "uv21r": ("uv-21r", 128, 160)}
 KEYS = "bg card card_hi line text dim accent ok warn alert".split()
 PAGES = ("home", "dual", "menu")
-FIRST_LOOK = "blueprint"
+FIRST_LOOK = "current"
 GROUPS = {
     "Listen and find": ["SPECTRUM", "BAND SWEEP", "SEARCH/QT SCAN", "FOX HUNT", "RPT FINDER", "RADIO WATCH", "SATELLITE RX", "WEATHER",
                         "SIGNAL GRAPH", "ACTIVITY LOG", "FM", "APRS RX", "RX TOOLS"],

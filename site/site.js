@@ -33,21 +33,8 @@ function draw(canvas, radio, look, scheme, page) {
   ctx.putImageData(image, 0, 0);
 }
 
-function light(hex) {
-  const [r, g, b] = channels(hex).map(v => v / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
-  return .2126 * r + .7152 * g + .0722 * b;
-}
-const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
-const readable = back => contrast(back, "000000") > contrast(back, "ffffff") ? "000000" : "ffffff";
-
 function show() {
-  const { look, scheme, radio, page } = now, [name, colors] = look.themes[scheme];
-  const theme = Object.fromEntries(KEYS.map((key, i) => [key, colors[i]]));
-  // Some themes have soft text, fine for big digits but not for reading.
-  const ink = contrast(theme.text, theme.bg) >= 4.5 ? theme.text : readable(theme.bg);
-  const set = { bg: theme.bg, line: theme.line, text: ink, accent: theme.accent, on: readable(theme.accent) };
-  for (const [key, color] of Object.entries(set)) $("stage").style.setProperty(`--s-${key}`, `#${color}`);
-
+  const { look, scheme, radio, page } = now, [name] = look.themes[scheme];
   if (shots[radio]) draw($("screen"), radio, look, scheme, page);
   $("screen").setAttribute("aria-label", `The ${look.name} look on ${radio === "ar5rm" ? "an" : "a"} ${RADIO_NAME[radio]}: ${PAGE_NAME[page]}, in ${name}`);
   const title = document.createElement("strong");
@@ -113,6 +100,16 @@ still.src = "first-look.png";
 useRadio("ar5rm").then(() => { $("controls").hidden = $("wall-block").hidden = false; }).catch(console.error);
 
 if (!("serial" in navigator)) $("cable").firstChild.data = "This browser can't reach a programming cable. You can look around, but use Chrome or Edge on a computer to connect a radio. New here? ";
+
+/* ---------- the signal meter: how far down the page you are ---------- */
+const bars = Array.from({ length: 13 }, () => $("meter").appendChild(document.createElement("i")));
+function measure() {
+  const root = document.documentElement, far = scrollY / Math.max(1, root.scrollHeight - innerHeight);
+  bars.forEach((bar, i) => bar.classList.toggle("on", i <= Math.round(far * (bars.length - 1))));
+}
+addEventListener("scroll", measure, { passive: true });
+addEventListener("resize", measure);
+measure();
 
 /* ---------- the pages of BaoForge ---------- */
 const tabs = [...document.querySelectorAll("[role=tab]")];

@@ -11,16 +11,17 @@
 <meta property="og:url" content="https://pyrodrifter.github.io/Radio-Mod-CPS/">
 <meta property="og:image" content="https://pyrodrifter.github.io/Radio-Mod-CPS/screenshots/both-radios.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2345d6bf'/%3E%3Cpath d='M11 5v6m0 0h10v15H11z' fill='none' stroke='%2304211d' stroke-width='2.4'/%3E%3Cpath d='M14 15h4' stroke='%2304211d' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23ffb020'/%3E%3Cpath d='M11 5v6m0 0h10v15H11z' fill='none' stroke='%230e0f10' stroke-width='2.4'/%3E%3Cpath d='M14 15h4' stroke='%230e0f10' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="preload" href="radio.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 
-<div class="stage" id="stage">
-  <header class="wide top">
+<header class="bar">
+  <div class="wide top">
     <a class="brand" href="./">BaoForge</a>
+    <div class="meter" id="meter" aria-hidden="true"></div>
     <nav aria-label="Main">
       <a href="#pages">What it does</a>
       <a href="#apps">Apps</a>
@@ -28,8 +29,10 @@
       <a href="#radios">Radios</a>
       <a href="https://github.com/Pyrodrifter/Radio-Mod-CPS">GitHub</a>
     </nav>
-  </header>
+  </div>
+</header>
 
+<div class="stage">
   <main id="main" class="wide hero">
     <div class="pitch">
       <h1>Program, restyle and flash your Baofeng</h1>
@@ -42,7 +45,7 @@
     </div>
 
     <div class="viewer">
-      <div class="glass"><canvas id="screen" width="160" height="128" role="img" aria-label="The Blueprint look on an AR-5RM"></canvas><noscript><img src="first-look.png" alt="The Blueprint look on an AR-5RM"></noscript></div>
+      <div class="glass"><canvas id="screen" width="160" height="128" role="img" aria-label="The Reticle look on an AR-5RM"></canvas><noscript><img src="first-look.png" alt="The Reticle look on an AR-5RM"></noscript></div>
       <div class="controls" id="controls" hidden>
         <div class="choice" role="group" aria-label="Radio">
           <button type="button" data-radio="ar5rm" aria-pressed="true">AR-5RM</button><button type="button" data-radio="uv21r" aria-pressed="false">UV-21R</button>
@@ -52,7 +55,7 @@
         </div>
         <div class="swatches" id="swatches" role="group" aria-label="Colors"></div>
       </div>
-      <p class="about" id="about" aria-live="polite"><strong>Blueprint</strong> A technical drawing of your channel on squared paper, with the signal drawn as a wave.</p>
+      <p class="about" id="about" aria-live="polite"><strong>Reticle</strong> Brackets around the side in use, symbols for power, bandwidth and tones, and a numbered signal meter.</p>
     </div>
   </main>
 
