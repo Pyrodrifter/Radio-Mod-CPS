@@ -4,7 +4,7 @@
   python build.py --release "What's new, in a sentence"      also write latest.json, which tells people's copies about it
 
 src/ is the CPS itself. radios/<radio>/ holds what comes from that radio's own project (firmware, apps and pictures of
-its screens; see sync.py) and its startup art. The page carries both sets and shows the one for the chosen radio.
+its screens; see sync.py) and its startup art. radios/yp07/ has only firmware: the rest is the AR-5RM's. The page carries both sets and shows the one for the chosen radio.
 """
 import base64
 import datetime
@@ -19,6 +19,7 @@ SRC, RADIOS = ROOT / "src", ROOT / "radios"
 PAGE = ROOT / "BaoForge.html"
 MODULES = {"__CPS_RADIOS__": "cps_radios.js", "__CPS_APPS__": "cps_apps.js", "__CPS_FACTORY__": "cps_factory.js",
            "__CPS_UPDATES__": "cps_updates.js", "__CPS_SELF__": "cps_self.js", "__CPS_ANIM__": "cps_anim.js"}
+YP07_NAME = "AR-5RM Radio Mod for YP07 (test)"
 sys.dont_write_bytecode = True
 
 
@@ -55,6 +56,7 @@ def startup_tones(folder):
 def build():
     folders = {"ar5rm": RADIOS / "ar-5rm", "uv21r": RADIOS / "uv-21r"}
     radios = {name: json.loads(text(folder / "radio.json")) for name, folder in folders.items()}
+    yp07 = json.loads(text(RADIOS / "yp07/radio.json"))
     page = text(SRC / "page.html")
 
     def put(marker, value, count=1):
@@ -62,9 +64,9 @@ def build():
         assert page.count(marker) == count, (marker, page.count(marker))
         page = page.replace(marker, value)
 
-    def for_each(marker, value):
+    def for_each(marker, value, **more):
         """{ ar5rm: value, uv21r: value }, each as JSON in a string unless it is a string already."""
-        made = {name: value(name) for name in folders}
+        made = {name: value(name) for name in folders} | more
         put(f"/* {marker} */", ", ".join(f"{name}: {json.dumps(v) if isinstance(v, str) else js_string(v)}" for name, v in made.items()))
 
     for marker, name in MODULES.items():
@@ -92,8 +94,13 @@ def build():
     mod = f"UV-21R Radio Mod {release['version']}"
     newest = {"ar5rm": (folders["ar5rm"] / "firmware" / baseline["file"], baseline["name"], "AR-5RM baseline"),
               "uv21r": (folders["uv21r"] / "firmware" / release["file"], mod, mod)}
+    # The AR-5RM's UIs, built for the other radio chip. Reticle is the one called "current".
+    yp07_files = {ui["id"]: RADIOS / "yp07/firmware" / yp07["ui_firmware"].format({"current": "reticle"}.get(ui["id"], ui["id"]).upper()) for ui in radios["ar5rm"]["uis"]}
+    yp07_newest = RADIOS / "yp07/firmware" / yp07["release"]["file"]
+    assert yp07_newest == yp07_files["current"] and len({sha(f) for f in yp07_files.values()}) == len(yp07_files)
     versions = {"ar5rm": baseline["version"], "uv21r": release["version"].removeprefix("v")}
-    for_each("__BUNDLED_FIRMWARE__", lambda name: {"name": newest[name][1], "title": newest[name][2], "version": versions[name], "sha256": sha(newest[name][0]), "b64": b64(newest[name][0])})
+    for_each("__BUNDLED_FIRMWARE__", lambda name: {"name": newest[name][1], "title": newest[name][2], "version": versions[name], "sha256": sha(newest[name][0]), "b64": b64(newest[name][0])},
+             yp07={"name": YP07_NAME, "title": YP07_NAME, "version": yp07["release"]["version"], "sha256": sha(yp07_newest), "b64": b64(yp07_newest)})
 
     def ui_file(name, ui):
         return folders[name] / "firmware" / radios[name]["ui_firmware"].format(ui["id"].upper())
@@ -102,13 +109,20 @@ def build():
         shots = json.loads(text(folders[name] / "ui_shots.json"))
         return [{**ui, "shots": shots[ui["id"]], "sha256": sha(ui_file(name, ui)), "b64": b64(ui_file(name, ui))} for ui in radios[name]["uis"]]
 
-    for_each("__UI_CHOICES__", ui_choices)
+    for_each("__UI_CHOICES__", ui_choices, yp07={ui: {"sha256": sha(f), "b64": b64(f)} for ui, f in yp07_files.items()})
     for_each("__UI_KEYS__", lambda name: radios[name]["ui_keys"])
     released = newest["uv21r"][0]
     known = {sha(released): mod} | {sha(ui_file("uv21r", ui)): f"{mod} with the {ui['name']} UI" for ui in radios["uv21r"]["uis"]}
     put("  /* __UV21R_KNOWN__ */\n", "".join(f'  "{key}": ["uv21r", {json.dumps(name)}],\n' for key, name in (known | radios["uv21r"]["old_firmware"]).items()))
     known = {sha(ui_file("ar5rm", ui)): f"the AR-5RM NRF baseline with the {ui['name']} UI" for ui in radios["ar5rm"]["uis"]}
     put("  /* __AR5RM_UIS__ */\n", "".join(f'  "{key}": ["ar5rm", {json.dumps(name)}],\n' for key, name in (known | radios["ar5rm"]["old_firmware"]).items()))
+    known = {sha(yp07_files[ui["id"]]): f"the YP07 test firmware with the {ui['name']} UI" for ui in radios["ar5rm"]["uis"]}
+    put("  /* __YP07_KNOWN__ */\n", "".join(f'  "{key}": ["yp07", {json.dumps(name)}],\n' for key, name in known.items()))
+    put("  /* __YP07_FIRMWARE__ */\n", "  " + json.dumps({
+        "id": "yp07", "name": YP07_NAME, "by": "Pyrodrifter", "date": yp07["release"]["date"],
+        "about": "The AR-5RM firmware with its 30 UIs, for radios that show 5RHNRFB-YP07. Not tried on a real radio yet.", "file": yp07["release"]["file"],
+        "size": yp07_newest.stat().st_size, "sha": sha(yp07_newest), "repo": yp07["release"]["repo"], "commit": yp07["release"]["commit"],
+        "path": f"{yp07['release']['folder']}/{yp07['release']['file']}"}) + ",\n")
     put("  /* __UV21R_FIRMWARE__ */\n", "  " + json.dumps({
         "id": "uv21r", "name": mod, "by": "Pyrodrifter", "date": release["date"],
         "about": "For the NRF board only. Its apps are included in this CPS.", "file": release["file"], "size": released.stat().st_size,

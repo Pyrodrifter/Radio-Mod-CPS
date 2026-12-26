@@ -843,8 +843,8 @@ test("every listed firmware is a fixed file the CPS knows the radio and checksum
 test("the list shows what fits the chosen radio, and keeps the rest apart", () => run(FILES + `
   const mine = id => { chooseRadio(id); return firmwareChoices().mine.map(f => f.id); };
   assert.deepEqual(mine("uv25"), ["uv25"]);
-  assert.deepEqual(mine("uv5rm").sort(), ["kestrel", "uv5rm", "yeti"]);
-  assert.deepEqual(mine("kestrel").sort(), ["kestrel", "uv5rm", "yeti"], "the same radio, whatever it runs now");
+  assert.deepEqual(mine("uv5rm").sort(), ["kestrel", "uv5rm", "yeti", "yp07"]);
+  assert.deepEqual(mine("kestrel").sort(), ["kestrel", "uv5rm", "yeti", "yp07"], "the same radio, whatever it runs now");
   assert.deepEqual(mine("plus"), ["plus"]);
   assert.deepEqual(mine("uv21r"), ["uv21r"]);
   assert.ok(mine("ar5rm").every(id => id === "ar5rm"));
@@ -903,7 +903,7 @@ test("the page lists the files with buttons, and the included firmware can be ch
   chooseRadio("uv5rm");
   renderFirmwareList();
   const rows = $("fwList").children;
-  assert.equal(rows.length, 3);
+  assert.equal(rows.length, 4);
   for (const row of rows) { row.button("Use"); row.button("Save file"); }
   assert.ok($("fwOthers").children.length >= 4);
   for (const row of $("fwOthers").children) assert.ok(!row.all().some(e => e.tagName === "BUTTON" && e.text() === "Use"));

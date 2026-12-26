@@ -1,9 +1,9 @@
 {
   "format": "baoforge-latest-v1",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "date": "2026-12-25",
-  "notes": "Three new apps for the AR-5RM and the UV-21R: SIGNAL, DIGITAL and SERIAL, not yet tried on a radio. SSTV and MORSE stop when you switch the radio off. Checking for updates no longer offers older files.",
-  "size": 17452473,
-  "sha256": "6990285daf1fcb9ec83947da47cdfc98676562a29639e8663db36498301ee601",
+  "notes": "For radios that show 5RHNRFB-YP07: a test version of the AR-5RM firmware with all 30 UIs and 37 apps. Nobody has run it on a real radio yet. Nothing changes for the AR-5RM and the UV-21R.",
+  "size": 19958536,
+  "sha256": "f72be79b3cc6cee83df17e46e6ceb0bb638785475afbb744ce7a62413665a299",
   "app": "0.3.0"
 }

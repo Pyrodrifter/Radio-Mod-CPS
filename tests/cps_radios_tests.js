@@ -281,8 +281,8 @@ test("the bundled AR-5RM apps are offered to no other radio", () => run(`
   const text = catalogApp("TEXT").bytes;
   for (const id in RADIOS) {
     chooseRadio(id);
-    assert.equal(appCatalog().length, { ar5rm: 39, uv21r: 21 }[id] ?? 0, id);
-    if (id !== "ar5rm") assert.throws(() => addAppFile(text, "text.app"), /AR-5RM/);
+    assert.equal(appCatalog().length, { ar5rm: 39, uv21r: 21, yp07: 37 }[id] ?? 0, id);
+    if (setOf(id) !== "ar5rm") assert.throws(() => addAppFile(text, "text.app"), /AR-5RM/);
   }
   chooseRadio("uv25");
   assert.throws(() => stageApps([{ name: "text.app", bytes: text }], "release"), /another radio/);
@@ -409,6 +409,64 @@ test("the UI choices are known AR-5RM firmware, and a damaged one is refused", a
     assert.equal(firmwareChoice?.sha, before);
   `);
 });
+
+test("the YP07 has the AR-5RM's apps, screens and art, but its own firmware", () => run(`
+  chooseRadio("ar5rm");
+  const theirs = uiChoices(), apps = appCatalog(), signal = catalogApp("SIGNAL").bytes, baseline = bundledFirmware();
+  chooseRadio("yp07");
+  const mine = uiChoices();
+  assert.deepEqual(mine.map(ui => [ui.id, ui.name]), theirs.map(ui => [ui.id, ui.name]));
+  assert.deepEqual(mine[5].shots, theirs[5].shots);
+  assert.equal(new Set([...mine, ...theirs].map(ui => ui.sha256)).size, 60, "no firmware file is shared");
+  for (const ui of mine) {
+    await chooseUi(ui.id);
+    assert.equal(firmwareChoice.madeFor, "yp07", ui.name);
+  }
+  assert.deepEqual(apps.map(a => a.name).filter(name => !catalogApp(name)), ["APRS RX", "SIGNAL"].filter(name => apps.some(a => a.name === name)));
+  assert.equal(apps.length - appCatalog().length, 2);
+  assert.throws(() => addAppFile(signal, "signal.app"), /SIGNAL needs the AR-5RM's radio chip/);
+  assert.throws(() => addAppFile(bundledApps("uv21r")[0].bytes, "x.app"), /made for the UV-21R/);
+  assert.ok(sameBytes(addAppFile(catalogApp("TEXT").bytes, "text.app").app.bytes, bundledApps("ar5rm").find(a => a.name === "TEXT").bytes));
+  assert.deepEqual(readyArt("yp07"), readyArt("ar5rm"));
+  assert.equal(firmwareChoices().mine[0].sha, bundledFirmware().sha256, "the file to download is the included one");
+  assert.notEqual(bundledFirmware().sha256, baseline.sha256);
+  assert.throws(() => stageApps([{ name: "text.app", bytes: signal }], "release"), /another radio/);
+  await assert.rejects(() => stageFirmware({ name: "x.BF", bytes: signal, sha256: "", source: "release" }), /another radio/);
+`));
+
+test("YP07 firmware never goes on an AR-5RM with the other chip, nor the reverse", () => run(`
+  const all = {};
+  for (const id of ["ar5rm", "uv21r", "yp07"]) { chooseRadio(id); all[id] = [bundledFirmware(), ...uiChoices()].map(f => fromBase64(f.b64)); }
+  // The radio's own firmware may load by itself meanwhile, but another's is never kept.
+  const kept = () => firmwareChoice?.madeFor ?? null;
+  for (const id of ["ar5rm", "uv21r", "plus", "uv25"]) {
+    chooseRadio(id);
+    for (const bytes of all.yp07) await assert.rejects(() => chooseFirmware(bytes, "x.BF"), /made for the AR-5RM YP07/);
+    assert.ok([null, id].includes(kept()), id + " keeps " + kept());
+  }
+  for (const id of ["yp07", "uv5rm", "yeti", "kestrel"]) {
+    chooseRadio(id);
+    for (const bytes of [...all.ar5rm, ...all.uv21r]) await assert.rejects(() => chooseFirmware(bytes, "x.BF"), /made for the/);
+    assert.ok([null, id].includes(kept()), id + " keeps " + kept());
+    await chooseFirmware(all.yp07[0], "x.BF");
+    assert.equal(kept(), "yp07", "the same hardware");
+  }
+`));
+
+test("a YP07 radio is read and written like an AR-5RM, once it is chosen", () => run(`
+  await meet("themes");
+  assert.equal(radioCertain(), false);
+  assert.ok(RADIO_ANSWERS.themes.includes("yp07"));
+  chooseRadio("yp07");
+  port = new AnyRadio("themes");
+  slotPlan[2] = "app:SPECTRUM";
+  await runAppsAction("read");
+  await runAppsAction("write");
+  assert.match($("appsStatus").textContent, /Wrote and checked slots 1, 3/);
+  port = new AnyRadio("plain");
+  await assert.rejects(() => withLink(async () => {}), /still runs other firmware.*Nothing was written/s);
+  assert.deepEqual(port.changes, []);
+`));
 
 test("a UI is shown in any theme, and its four color schemes go to the radio's four places", () => run(`
   chooseRadio("ar5rm");

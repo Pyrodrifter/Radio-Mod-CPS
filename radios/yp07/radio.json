@@ -1,0 +1,13 @@
+{
+  "id": "yp07",
+  "name": "AR-5RM YP07",
+  "ui_firmware": "YP07_UI_{}.BF",
+  "release": {
+    "version": "0.3.1-yp07-test1",
+    "date": "2026-12-25",
+    "file": "YP07_UI_RETICLE.BF",
+    "commit": "3516e7f56f0c4132a022310e19eb77b34e578806",
+    "repo": "Pyrodrifter/AR-5RM-Radio-Mod",
+    "folder": "YP07 Firmware"
+  }
+}

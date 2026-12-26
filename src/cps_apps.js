@@ -102,11 +102,11 @@ function parsePackage(bytes) {
 const bundledCache = {};
 function bundledApps(id = radioId()) {
   if (bundledCache[id]) return bundledCache[id];
-  const list = [];
-  for (const b64 of JSON.parse(BUNDLED_APPS[id] ?? "[]")) {
+  const list = [], without = RADIOS[id]?.without ?? [];
+  for (const b64 of JSON.parse(BUNDLED_APPS[setOf(id)] ?? "[]")) {
     const bytes = fromBase64(b64);
     const info = parsePackage(bytes);
-    if (!info || info.size !== bytes.length || list.some(a => a.name === info.name)) continue;
+    if (!info || info.size !== bytes.length || list.some(a => a.name === info.name) || without.includes(info.name)) continue;
     const tail = APP_DATA_TAIL[info.name] || 0;
     if (bytes.length > SLOT_BYTES - tail) continue;
     list.push({ ...info, bytes, tail, about: APP_ABOUT[info.name] || "" });
@@ -140,7 +140,8 @@ function addToCatalog(bytes, source) {
 function addAppFile(bytes, filename) {
   const info = parsePackage(bytes);
   if (!info || info.size !== bytes.length) throw new Error(`${filename} isn't an app package.`);
-  const madeFor = Object.keys(BUNDLED_APPS).find(id => id !== radioId() && bundledApps(id).some(app => sameBytes(app.bytes, bytes)));
+  if (profile().without?.includes(info.name)) throw new Error(`${info.name} needs the AR-5RM's radio chip, so it doesn't work on a ${profile().name}.`);
+  const madeFor = Object.keys(BUNDLED_APPS).find(id => id !== setOf() && bundledApps(id).some(app => sameBytes(app.bytes, bytes)));
   if (madeFor) {
     throw new Error(`${filename} is made for the ${RADIOS[madeFor].name}. Use the ${info.name} ${has("bundled") ? "in the list" : `from the ${profile().name}'s own project`}.`);
   }
@@ -581,7 +582,13 @@ async function loadBundledFirmware() {
 /* ---------- choosing a UI ---------- */
 const UI_PAGES = { home: "Home screen", vfo: "Home screen on a frequency", dual: "Home screen with dual watch", menu: "Menu" };
 const uiCache = {};
-const uiChoices = () => uiCache[radioId()] ??= JSON.parse(BUNDLED_UIS[radioId()] ?? "[]");
+/* A radio that uses another's set has only its own firmware files, by the UI's id. */
+const uiChoices = () => uiCache[radioId()] ??= (() => {
+  const id = radioId(), all = JSON.parse(BUNDLED_UIS[setOf()] ?? "[]");
+  if (setOf() === id) return all;
+  const own = JSON.parse(BUNDLED_UIS[id]);
+  return all.filter(ui => own[ui.id]).map(ui => ({ ...ui, ...own[ui.id] }));
+})();
 let uiColors = "";                // the key of the theme the UIs are shown in, or "" for each one's own
 const uiShown = {};               // which of its four color schemes a UI is shown in, if not its first choice
 const uiSet = ui => UI_THEMES[ui.id].map(name => themeRecord(themeLibrary().find(theme => theme.name === name)));
@@ -699,9 +706,10 @@ async function firmwareDownload(item, then) {
     appsStatus(error.upMissing ? `${item.name} is no longer at that address. Open its project to find it.` : describeError(error), "err");
   } finally { setBusy(false); }
 }
+const hasOwnApps = id => RADIOS[id].has.includes("bundled");
 const useFirmware = item => firmwareDownload(item, async bytes => {
   await chooseFirmware(bytes, item.file);
-  appsStatus(`${item.name} is downloaded, checked and ready to flash. Follow the steps under Firmware.${item.id === radioId() ? "" : ` Afterwards, install the apps from the ${item.name} project.`}`, "ok");
+  appsStatus(`${item.name} is downloaded, checked and ready to flash. Follow the steps under Firmware.${item.id === radioId() ? "" : hasOwnApps(item.id) ? " Afterwards the CPS switches to it and has its apps." : ` Afterwards, install the apps from the ${item.name} project.`}`, "ok");
 });
 const saveFirmware = item => firmwareDownload(item, async bytes => {
   const saved = await saveFile(item.file, bytes, "application/octet-stream");
@@ -728,7 +736,7 @@ function renderFirmwareList() {
         ...(item.repo ? [button("Save file", item.name, () => saveFirmware(item))] : [])));
   };
   const { mine, others } = firmwareChoices(), own = bundledFirmware();
-  const included = own ? [{ id: radioId(), name: own.title, by: "this project", about: "The newest, included in this CPS. Comes without apps.", sha: own.sha256, use: showBundledFirmware }] : [];
+  const included = own ? [{ id: radioId(), name: own.title, by: "this project", about: `${has("comesWithCps") ? "Included in this CPS. Not tried on a real radio yet." : "The newest, included in this CPS."} Comes without apps.`, sha: own.sha256, use: showBundledFirmware }] : [];
   const rows = [...included, ...mine.filter(item => item.sha !== own?.sha256)].map(item => row(item, true));
   list.replaceChildren(...rows);
   $("fwListNote").textContent = !rows.length ? `There is no published firmware for the ${profile().name} yet. You can open a .BF file.`
@@ -842,6 +850,7 @@ function needBundled() {
 /* Both only choose. Nothing reaches the radio until its button on this page is pressed. */
 function stageApps(apps, source) {
   needBundled();
+  needOwnReleases();
   const checked = apps.map(({ name, bytes }) => {
     const info = parsePackage(bytes);
     if (!info || info.size !== bytes.length) throw new Error(`${name} isn't an app package for this radio.`);
@@ -855,8 +864,13 @@ function stageApps(apps, source) {
   renderSlots();
   renderPending();
 }
+/* The releases on the Updates page are another radio's. */
+function needOwnReleases() {
+  if (has("comesWithCps")) throw new Error(`Those files are made for another radio. New ${profile().name} firmware comes with new versions of the CPS.`);
+}
 async function stageFirmware({ name, bytes, sha256, source }) {
   needBundled();
+  needOwnReleases();
   if (await sha256Hex(bytes) !== String(sha256).toLowerCase()) throw new Error(`${name} doesn't match its published SHA-256, so it wasn't kept.`);
   await chooseFirmware(bytes, `${name} (${source})`);
   $("fwReady").checked = false;

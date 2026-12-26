@@ -870,6 +870,7 @@ dialog .grid { margin-top: 14px; }
       <p>Which radio do you have? The CPS then shows its screens, apps and startup art. For another one, use the list at the top.</p>
       <button type="button" data-radio="ar5rm">AR-5RM</button>
       <button type="button" data-radio="uv21r">UV-21R</button>
+      <button type="button" data-radio="yp07">Shows 5RHNRFB-YP07</button>
     </div>
     <div id="selfStrip" class="strip" hidden>
       <svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>
@@ -1469,7 +1470,8 @@ dialog .grid { margin-top: 14px; }
       </section>
       <h2 class="self-radio">For your radio</h2>
       <p class="strip" data-lacks="bundled"><span>The firmware and apps checked here are for the AR-5RM and can't go on your radio. For your radio, open its own project below.</span></p>
-      <div id="updatesPanel"></div>
+      <p class="strip" data-has="comesWithCps"><span>New YP07 firmware comes with new versions of BaoForge, so there is nothing else to check here.</span></p>
+      <div data-lacks="comesWithCps"><div id="updatesPanel"></div></div>
       <section class="panel pad" aria-labelledby="otherTitle" style="margin-top:16px">
         <h2 id="otherTitle">Firmware this CPS works with</h2>
         <p class="muted">Each comes from its own project. Check the radio's hardware ID before flashing any of them: hold 8 while turning it on.</p>
@@ -4662,7 +4664,7 @@ function countLines(input, output, encode, one, many, most) {
 /* Each radio's own pictures and animations, as [name, title, base64]. Only the chosen radio's are put on the page. */
 const READY_ART = { /* __READY_ART__ */ };
 let readyShown = "";
-const readyArt = id => JSON.parse(READY_ART[id] ?? '{"pictures":[],"animations":[]}');
+const readyArt = id => JSON.parse(READY_ART[setOf(id)] ?? '{"pictures":[],"animations":[]}');
 function renderReadyArt() {
   const id = radioId();
   if (readyShown === id) return;

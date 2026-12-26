@@ -856,7 +856,7 @@ test("the band lock is set here, and the TX blocked tag follows it", () => run(`
   settingsRecord = new Uint8Array(168); settingsRecord[29] = 9; assert.ok(on("156.800"));
   assert.equal(applySettingEdits(new Uint8Array(168), { bandlock: 9 })[29], 9);
   settingsRecord = null;
-  for (const id in RADIOS) assert.equal(RADIOS[id].settings.some(f => f.key === "bandlock"), ["ar5rm", "uv21r"].includes(id), id);
+  for (const id in RADIOS) assert.equal(RADIOS[id].settings.some(f => f.key === "bandlock"), ["ar5rm", "uv21r", "yp07"].includes(id), id);
   radioChoice = "uv5rm"; assert.ok(!on("156.800"));
 `));
 

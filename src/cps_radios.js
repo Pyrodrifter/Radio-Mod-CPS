@@ -53,6 +53,11 @@ const RADIOS = {
   ar5rm: { name: "AR-5RM", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
     flash: "5RHNRF", boot: TWO_KEYS,
     has: ["bundled", "textApp", "background", "fourThemes", "animation", "sideKey2", "drawing", "factoryBackup", "readyArt", "uiChoices", "swapsApps"] },
+  /* The AR-5RM's firmware for the radios with the other RF chip (ID 0x4829). It keeps everything in the same places, runs the
+     same apps and shows the same screens, so it uses the AR-5RM's set. without: apps that need the AR-5RM's chip. */
+  yp07: { name: "AR-5RM YP07 (test)", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
+    flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, sameAs: "ar5rm", without: ["SIGNAL", "APRS RX"],
+    has: ["bundled", "textApp", "background", "fourThemes", "animation", "sideKey2", "drawing", "factoryBackup", "readyArt", "uiChoices", "swapsApps", "comesWithCps"] },
   uv21r: { name: "UV-21R NRF", layout: "uv21r", pages: EVERY_PAGE, slots: 9, abi: APP_ABI,
     keys: KEY_FUNCTIONS.filter(f => f.code !== 12), settings: settingsLike({ keys: KEY_FUNCTIONS.filter(f => f.code !== 12), bandlock: true }),
     art: { width: 128, height: 160 }, flash: "UV-21R with the NRF board",
@@ -73,7 +78,7 @@ const RADIOS = {
   mini: { name: "UV-5R Mini", layout: "mini", pages: ["channels", "drafts", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"] },
 };
 /* What a radio's answers can mean. Some firmwares can't be told apart, so their owner has to say which it is. */
-const RADIO_ANSWERS = { themes: ["ar5rm", "uv21r"], background: ["ar5rm"], plain: ["uv5rm", "plus", "uv25"],
+const RADIO_ANSWERS = { themes: ["ar5rm", "uv21r", "yp07"], background: ["ar5rm"], plain: ["uv5rm", "plus", "uv25"],
   yeti: ["yeti"], kestrel: ["kestrel"], pro: ["rhpro"], mini: ["mini"], unknown: [] };
 
 let radioChoice = "auto";         // "auto", or the profile the user chose
@@ -81,6 +86,8 @@ let radioAnswer = null;           // what the last radio's answers were, a key o
 
 const radioId = () => radioChoice !== "auto" ? radioChoice : RADIO_ANSWERS[radioAnswer]?.[0] ?? "ar5rm";
 const profile = () => RADIOS[radioId()];
+/* Whose apps, screenshots and startup art it uses. */
+const setOf = (id = radioId()) => RADIOS[id]?.sameAs ?? id;
 const has = feature => profile().has.includes(feature);
 /* Apps and firmware for one radio can drive another's pins, so they need more than a likely guess. */
 const radioCertain = () => radioChoice !== "auto" || RADIO_ANSWERS[radioAnswer]?.length === 1;
@@ -119,7 +126,8 @@ async function meetRadio(link) {
   if (radioChoice !== "auto") {
     if (!RADIO_ANSWERS[answer].includes(radioChoice)) {
       throw new Error(`The CPS is set to ${profile().name}, but this radio answers like ${answerName(answer)}. `
-        + (radioChoice === "ar5rm" && answer === "plain" ? "If it is an AR-5RM, its firmware is too old. Install the current one from Apps & firmware. " : "Choose the right radio at the top. ")
+        + (radioChoice === "ar5rm" && answer === "plain" ? "If it is an AR-5RM, its firmware is too old. Install the current one from Apps & firmware. "
+          : radioChoice === "yp07" && answer === "plain" ? "If it shows 5RHNRFB-YP07, it still runs other firmware. Flash the YP07 one from Apps & firmware first. " : "Choose the right radio at the top. ")
         + "Nothing was written.");
     }
     radioAnswer = answer;
@@ -466,6 +474,7 @@ function renderYetiThemes() {
 /* SHA-256 of the .BF files the projects publish, so one for another radio is caught before it is flashed. */
 const KNOWN_FIRMWARE = {
   /* __UV21R_KNOWN__ */
+  /* __YP07_KNOWN__ */
   "2b06c88361992a009f52ab4298a642ea01e09e3625df5350fd5e6fdc8796daf5": ["ar5rm", "the AR-5RM NRF baseline v0.2.2"],
   /* __AR5RM_UIS__ */
   "a6a002468e61ef3df7976ac63ab94b69570a118309aba6ffafa07902bc0693d2": ["ar5rm", "the AR-5RM NRF baseline v0.2.1, which can transmit on part of the airband"],
@@ -488,6 +497,7 @@ const KNOWN_FIRMWARE = {
    a project's later change can't slip in unseen. To offer a newer one, update its line here and in KNOWN_FIRMWARE. */
 const FIRMWARE_FILES = [
   /* __UV21R_FIRMWARE__ */
+  /* __YP07_FIRMWARE__ */
   { id: "ar5rm", name: "AR-5RM Glacier, November", by: "this project", date: "2026-11-08", about: "Older firmware without the airband block. For its look, use the Glacier UI above. Current apps open in the Night Ops colors.",
     file: "AR-5RM_NRF_CLEAN.BF", size: 60692, sha: "b948bc4a58f54c1c383bb84fe2bc28ccde220f4dea5e4a80b27f4facf1058b12",
     repo: "Pyrodrifter/AR-5RM-Radio-Mod", commit: "f9448124ff826b0f601a2dae7a6c48dc88e42d8b", path: "AR-5RM Firmware/AR-5RM_NRF_CLEAN.BF" },
@@ -568,7 +578,7 @@ function renderRadio() {
       e.append(...Object.entries(RADIOS).filter(([id, r]) => (r.board !== undefined && r.board !== r.name) === wanted).map(([id, r]) => new Option(r.name, id)));
       return e;
     };
-    pick.append(new Option("", "auto"), group("My radio", false), group("UV-5RM with other firmware", true));
+    pick.append(new Option("", "auto"), group("My radio", false), group("UV-5RM or YP07 with other firmware", true));
     $("otherFirmware").replaceChildren(...OTHER_FIRMWARE.map(f => {
       const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
       return make("li", {}, make("h3", {}, make("a", { href: f.url, target: "_blank", rel: "noopener", textContent: f.name }), make("small", { textContent: `by ${f.by}` })),
@@ -589,7 +599,7 @@ function renderRadio() {
   const short = radioId() === "uv21r" ? "UV-21R" : "AR-5RM";
   $("readyTitle").textContent = `Or use one made for the ${short}`;
   $("readyAnimationsTitle").textContent = `Made for the ${short}`;
-  $("uiKeys").textContent = UI_KEYS[radioId()] ?? "";
+  $("uiKeys").textContent = UI_KEYS[setOf()] ?? "";
   $("tunePreset").querySelector("option[value=beacon]").textContent = `Beacon (${radioId() === "uv21r" ? "21R" : "5RM"} in Morse code)`;
   renderReadyArt();
   $("bandKeyAbout").textContent = now.bandKey ?? "On the front keypad";
@@ -597,6 +607,7 @@ function renderRadio() {
   $("slotsAbout").textContent = `The radio holds one firmware and up to ${now.slots === 16 ? "16" : "nine"} apps, each in its own 32 KB slot. SETTINGS is permanent. The rest are up to you.`;
   $("bootStep").textContent = now.boot ?? "";
   $("fwCheck").textContent = now.flash ? `Check the radio: hold 8 while turning it on. For ${now.board ?? now.name} firmware the ID must read ${now.flash}.` : "";
+  if (radioId() === "yp07") $("fwCheck").textContent = "Check the radio: hold 8 while turning it on. The ID must read 5RHNRFB-YP07. This is a test version that nobody has run on a real radio yet, so flash it at your own risk.";
   if (radioId() === "uv21r") $("fwCheck").textContent = "Check that this is the UV-21R with the NRF board. Other UV-21R boards need different firmware.";
   const { width, height } = artSize();
   for (const id of ["startupPreview", "backgroundPreview"]) if ($(id).width !== width) { $(id).width = width; $(id).height = height; }
