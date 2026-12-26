@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BaoForge: program, restyle and flash your Baofeng</title>
+<meta name="description" content="A free program for Baofeng radios with custom firmware. Edit channels, choose from {{LOOK_COUNT}} looks, add apps and flash, from Chrome or Edge.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BaoForge">
+<meta property="og:description" content="Program, restyle and flash your Baofeng from the browser. Free and open source.">
+<meta property="og:url" content="https://pyrodrifter.github.io/Radio-Mod-CPS/">
+<meta property="og:image" content="https://pyrodrifter.github.io/Radio-Mod-CPS/screenshots/both-radios.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2345d6bf'/%3E%3Cpath d='M11 5v6m0 0h10v15H11z' fill='none' stroke='%2304211d' stroke-width='2.4'/%3E%3Cpath d='M14 15h4' stroke='%2304211d' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preload" href="radio.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<div class="stage" id="stage">
+  <header class="wide top">
+    <a class="brand" href="./">BaoForge</a>
+    <nav aria-label="Main">
+      <a href="#pages">What it does</a>
+      <a href="#apps">Apps</a>
+      <a href="#setup">Set up</a>
+      <a href="#radios">Radios</a>
+      <a href="https://github.com/Pyrodrifter/Radio-Mod-CPS">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main" class="wide hero">
+    <div class="pitch">
+      <h1>Program, restyle and flash your Baofeng</h1>
+      <p>BaoForge is one free program for the AR-5RM, the UV-21R and other Baofeng radios with custom firmware. It runs in your browser and reaches the radio through its programming cable.</p>
+      <div class="actions">
+        <a class="button main" href="app/">Open BaoForge</a>
+        <a class="button" href="https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest">Get the Windows app</a>
+      </div>
+      <p class="note" id="cable">You need Chrome or Edge on a computer. New here? <a href="#setup">Set up your radio</a> first.</p>
+    </div>
+
+    <div class="viewer">
+      <div class="glass"><canvas id="screen" width="160" height="128" role="img" aria-label="The Blueprint look on an AR-5RM"></canvas><noscript><img src="first-look.png" alt="The Blueprint look on an AR-5RM"></noscript></div>
+      <div class="controls" id="controls" hidden>
+        <div class="choice" role="group" aria-label="Radio">
+          <button type="button" data-radio="ar5rm" aria-pressed="true">AR-5RM</button><button type="button" data-radio="uv21r" aria-pressed="false">UV-21R</button>
+        </div>
+        <div class="choice" role="group" aria-label="Screen">
+          <button type="button" data-page="home" aria-pressed="true">Home</button><button type="button" data-page="dual" aria-pressed="false">Dual watch</button><button type="button" data-page="menu" aria-pressed="false">Menu</button>
+        </div>
+        <div class="swatches" id="swatches" role="group" aria-label="Colors"></div>
+      </div>
+      <p class="about" id="about" aria-live="polite"><strong>Blueprint</strong> A technical drawing of your channel on squared paper, with the signal drawn as a wave.</p>
+    </div>
+  </main>
+
+  <div class="wide wall" id="wall-block" hidden>
+    <h2>Pick one of {{LOOK_COUNT}} looks</h2>
+    <p>Each changes the home screen and the menus, and comes in four color schemes. These are the radio's real screens.</p>
+    <div class="wall" id="wall"></div>
+  </div>
+</div>
+
+<section class="wide" id="pages">
+  <h2>Everything on the radio, in one place</h2>
+  <p class="lead">BaoForge saves a backup before it writes channels, settings or apps, and checks what it wrote.</p>
+  <div class="tour">
+    <div class="tabs" role="tablist" aria-label="Pages of BaoForge" aria-orientation="vertical">
+      <button type="button" role="tab" id="t-channels" aria-controls="shot" aria-selected="true" data-alt="The Channels page with a list of thirteen channels"><b>Channels</b><span>Edit up to 1,000 in a table, change many at once, and open or save CHIRP CSV files.</span></button>
+      <button type="button" role="tab" id="t-keys" aria-controls="shot" aria-selected="false" tabindex="-1" data-alt="The Side keys page"><b>Side keys</b><span>Decide what each side key does when you press it or hold it.</span></button>
+      <button type="button" role="tab" id="t-themes" aria-controls="shot" aria-selected="false" tabindex="-1" data-alt="Choosing the radio's four color themes"><b>Themes</b><span>Put four color themes on the radio. Edit them, or share them as files.</span></button>
+      <button type="button" role="tab" id="t-art" aria-controls="shot" aria-selected="false" tabindex="-1" data-alt="The built-in startup pictures"><b>Startup picture</b><span>Use one of the pictures and animations, or your own image.</span></button>
+      <button type="button" role="tab" id="t-tone" aria-controls="shot" aria-selected="false" tabindex="-1" data-alt="The Startup tone page with a tune loaded"><b>Startup tone</b><span>Import MIDI or RTTTL, or type notes, and hear it before you write it.</span></button>
+      <button type="button" role="tab" id="t-apps" aria-controls="shot" aria-selected="false" tabindex="-1" data-alt="Choosing an app for each of the nine slots"><b>Apps and firmware</b><span>Choose an app for each slot, and flash the firmware.</span></button>
+    </div>
+    <div class="shot" id="shot" role="tabpanel" aria-labelledby="t-channels" tabindex="0"><img id="shot-image" src="screenshots/channels.png" width="1280" height="800" alt="The Channels page with a list of thirteen channels"></div>
+  </div>
+  <p>Not every radio has every page. The <a href="https://github.com/Pyrodrifter/Radio-Mod-CPS/blob/main/docs/GUIDE.md">guide</a> explains each one.</p>
+</section>
+
+<section class="recess" id="startup">
+  <div class="wide">
+    <h2>{{ART_COUNT}} ways to switch on</h2>
+    <p class="lead">Startup animations for the AR-5RM and UV-21R. Select one to play it.</p>
+    <ul class="art">
+{{ART}}
+    </ul>
+  </div>
+</section>
+
+<section class="wide" id="apps">
+  <h2>Apps and games</h2>
+  <p class="lead">The radio holds nine at a time. BaoForge includes {{AR5RM_APPS}} for the AR-5RM and {{UV21R_APPS}} for the UV-21R. Never put an app made for one radio on another.</p>
+  <div class="apps">
+{{APPS}}
+  </div>
+</section>
+
+<section class="recess" id="setup">
+  <div class="wide setup">
+    <h2>Set up your radio</h2>
+    <p class="danger"><strong>Flashing can't be undone.</strong> There is no known way back to the factory firmware, and the backup doesn't include it. A bad flash can brick the radio.</p>
+    <ol class="steps">
+      <li>
+        <h3>Check which radio you have</h3>
+        <p>Radios that look the same can have different chips. Turn the radio off, then hold <kbd>8</kbd> while turning it on, and read the screen. Turn it off again without pressing anything else.</p>
+        <div class="ask" id="ask" role="group" aria-label="What does the screen say?" hidden>
+          <p>What does the screen say?</p>
+          <button type="button" data-id="ar5rm" aria-pressed="false"><code>5RHNRF</code> on an AR-5RM</button>
+          <button type="button" data-id="plus" aria-pressed="false"><code>5RHNRF</code> on a UV-5RM PLUS</button>
+          <button type="button" data-id="yp07" aria-pressed="false"><code>5RHNRFB-YP07</code></button>
+          <button type="button" data-id="uv21r" aria-pressed="false"><code>UV21NRF</code></button>
+          <button type="button" data-id="uv25" aria-pressed="false"><code>UV25NRF</code></button>
+          <button type="button" data-id="other" aria-pressed="false">Something else</button>
+        </div>
+        <div class="answers" id="answers" aria-live="polite">
+          <p data-for="ar5rm"><strong><code>5RHNRF</code> on an AR-5RM:</strong> choose <b>AR-5RM</b> in BaoForge. Tested with factory firmware v0.21 and v0.22. A user reports that v0.17 works too.</p>
+          <p data-for="plus"><strong><code>5RHNRF</code> on a UV-5RM PLUS:</strong> choose <b>UV-5RM PLUS</b> in BaoForge. Its firmware comes from jakegarrett13-afk. The AR-5RM shows the same ID but needs different firmware.</p>
+          <p data-for="yp07"><strong><code>5RHNRFB-YP07</code>:</strong> choose <b>UV-5RM</b> in BaoForge. <b>AR-5RM YP07 (test)</b> is also for this radio, but it has only run in a simulator. Nobody has tried it on a real radio yet, and if you come from Kestrel, empty app slots 10 to 16 first. <a href="https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/yp07/YP07%20Firmware">Read about the test version</a>.</p>
+          <p data-for="uv21r"><strong><code>UV21NRF</code>:</strong> choose <b>UV-21R NRF</b> in BaoForge, but only if the circuit board is marked <code>BF_UV21_HD_V1.1</code>. The UV-21R is sold with different boards inside, and the others don't fit. Tested on one radio, with factory firmware v0.07.</p>
+          <p data-for="uv25"><strong><code>UV25NRF</code>:</strong> choose <b>UV-25</b> in BaoForge. Its firmware comes from jakegarrett13-afk.</p>
+          <p data-for="other"><strong>Something else:</strong> don't flash it. This firmware isn't made for your radio.</p>
+        </div>
+      </li>
+      <li data-flash>
+        <h3>Back it up</h3>
+        <p>Plug in the cable and turn the radio on normally. <a href="app/">Open BaoForge</a>, choose your radio at the top, then open <b>Apps &amp; firmware</b> and select <b>Back up factory radio</b>. It saves the channels, settings and calibration to a file, and changes nothing on the radio.</p>
+        <p>If it already runs custom firmware, use <b>Read radio</b> and <b>Save CSV</b> on the <b>Channels</b> page. The factory backup isn't offered for every radio.</p>
+      </li>
+      <li data-flash>
+        <h3>Choose the firmware</h3>
+        <p data-for="ar5rm uv21r">Select <b>Use this UI</b> under the look you like. You can change it later by flashing again.</p>
+        <p data-for="plus yp07 uv25">Select <b>Use</b> next to the firmware. For the YP07 test version, select <b>Use this UI</b> under the look you like.</p>
+      </li>
+      <li data-flash>
+        <h3>Put the radio in flash mode</h3>
+        <p>Keep the cable plugged in.</p>
+        <p data-for="ar5rm plus yp07"><strong>AR-5RM, UV-5RM and PLUS:</strong> turn it off. Hold both small side buttons next to PTT, not PTT itself, and turn it on. Keep holding until the screen is black.</p>
+        <p data-for="uv21r"><strong>UV-21R:</strong> take the battery out for 10 seconds and put it back. Hold both side keys below PTT and turn it on. The screen stays dark and the light comes on.</p>
+        <p data-for="uv25"><strong>UV-25:</strong> turn it off. Hold both side buttons below PTT and turn it on. Keep holding until the screen is black.</p>
+      </li>
+      <li data-flash>
+        <h3>Flash it</h3>
+        <p>Tick the box, select <b>Flash firmware</b> and choose the cable's port. It takes about a minute. <strong>Don't touch the radio or the cable until it's done.</strong> If it stops partway, put the radio in flash mode and flash it again.</p>
+      </li>
+      <li data-flash>
+        <h3>Add the apps</h3>
+        <p>When the radio shows its normal screen, select <b>Read slots</b>. Choose an app for each slot, then select <b>Write apps</b>.</p>
+        <p data-for="ar5rm uv21r yp07">On the AR-5RM, YP07 test version and UV-21R, <b>Standard nine</b> fills all the slots for you.</p>
+        <p data-for="plus yp07 uv25">For the UV-5RM, PLUS and UV-25, open the <code>.app</code> files from their own project.</p>
+      </li>
+      <li data-flash>
+        <h3>Before you transmit</h3>
+        <p>Fit an antenna or a dummy load. <span data-for="uv21r">On a UV-21R, also unplug the cable first.</span></p>
+        <p data-for="ar5rm uv21r yp07">On the AR-5RM, YP07 test version and UV-21R, transmit starts switched off. Set <code>TXINH</code> to <code>OFF</code> in the <b>SETTINGS</b> app.</p>
+        <p>You're responsible for what you transmit. Most frequencies need a license.</p>
+      </li>
+    </ol>
+    <p>Stuck? See <a href="https://github.com/Pyrodrifter/Radio-Mod-CPS#if-something-goes-wrong">what to try when something goes wrong</a>.</p>
+  </div>
+</section>
+
+<section class="wide" id="radios">
+  <h2>Radios it works with</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="Radios it works with">
+    <table>
+      <thead><tr><th scope="col">Radio or firmware</th><th scope="col">What BaoForge does</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="https://github.com/Pyrodrifter/AR-5RM-Radio-Mod">AR-5RM</a></th><td>Everything</td></tr>
+        <tr><th scope="row"><a href="https://github.com/Pyrodrifter/UV-21R-Radio-Mod">UV-21R, NRF board</a></th><td>Everything, with its own apps</td></tr>
+        <tr><th scope="row"><a href="https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/yp07/YP07%20Firmware">AR-5RM YP07</a></th><td>Everything. A test version that nobody has tried on a real radio yet</td></tr>
+        <tr><th scope="row"><a href="https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod">UV-5RM</a>, <a href="https://github.com/jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod">UV-5RM PLUS</a>, <a href="https://github.com/jakegarrett13-afk/UV-25-Radio-Mod">UV-25</a></th><td>Channels, bands, settings, side keys, startup picture and tone, messages, apps and firmware</td></tr>
+        <tr><th scope="row"><a href="https://github.com/bryceroyal/Yetifeng5RM">Yetifeng5RM</a>, <a href="https://github.com/polystirenman/UV-5RM-Kestrel">Kestrel</a></th><td>Most of the same</td></tr>
+        <tr><th scope="row"><a href="https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD">UV-5RH PRO</a>, <a href="https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD">UV-5R Mini</a></th><td>Channels, bands and messages</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>What has been tried on real radios:</strong> reading and installing apps on an AR-5RM, and flashing and programming a UV-21R that already ran custom firmware. Everything else, the factory backup included, has only been tested against simulated radios. Read the radio and save a backup first.</p>
+</section>
+
+<section class="wide get" id="get">
+  <h2>Three ways to run it</h2>
+  <dl>
+    <div><dt><a href="app/">Open it here</a></dt><dd>Always the newest version. It's {{SIZE}}, so give it a moment to load.</dd></div>
+    <div><dt><a href="https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest/download/BaoForge.html">Download the file</a></dt><dd>One HTML file that works offline. Open it in Chrome or Edge.</dd></div>
+    <div><dt><a href="https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest">Get the Windows app</a></dt><dd>Extract the ZIP and start BaoForge.exe. It isn't signed, so Windows may warn you the first time.</dd></div>
+  </dl>
+  <p>The newest version is {{VERSION}}, from {{DATE}}.</p>
+</section>
+
+<footer>
+  <div class="wide">
+    <p>BaoForge is open source under the <a href="https://github.com/Pyrodrifter/Radio-Mod-CPS/blob/main/LICENSE">GPL-3.0</a>. It started in the AR-5RM fork of <a href="https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod">UV-5RM Radio Mod</a> by jakegarrett13-afk, with themes from <a href="https://github.com/bryceroyal/Yetifeng5RM">Yetifeng5RM</a> by bryceroyal and app slots and settings that follow <a href="https://github.com/polystirenman/UV-5RM-Kestrel">Kestrel</a> by polystirenman.</p>
+    <p>Provided as is, with no warranty. Not affiliated with Baofeng.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="looks">{{LOOKS}}</script>
+<script src="site.js"></script>
+</body>
+</html>

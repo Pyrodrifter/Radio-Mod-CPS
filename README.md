@@ -191,6 +191,7 @@ download links here use it.
 | `tests` | Tests with simulated radios |
 | `desktop` | The Windows app |
 | `docs` | The guide and its pictures |
+| `site` | The [website](https://pyrodrifter.github.io/Radio-Mod-CPS/). GitHub builds it with `site/make_site.py` after every push to `main` |
 
 `sync.py` brings in new firmware and apps from the radio projects. A new UV-21R release also needs its version and commit in
 `radios/uv-21r/radio.json`, and an AR-5RM release its version in `radios/ar-5rm/radio.json`.
