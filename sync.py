@@ -1,10 +1,10 @@
-"""Keep the CPS and the radio projects in step.
+"""Bring what the radio projects make into BaoForge.
 
   python sync.py pull AR5RM_REPO UV21R_REPO     bring in their newest firmware, apps and screenshots, then run build.py
-  python sync.py push AR5RM_REPO UV21R_REPO     put the built CPS in each project, for people who download it there
   python sync.py check AR5RM_REPO UV21R_REPO    say what differs, and change nothing
 
-The two folders are checkouts of AR-5RM-Radio-Mod and UV-21R-Radio-Mod. This only copies files. It commits nothing.
+The two folders are checkouts of AR-5RM-Radio-Mod and UV-21R-Radio-Mod. This only reads them, and commits nothing. They hold no
+copy of the CPS: BaoForge.html here is the only one, and both link to it.
 """
 import shutil
 import sys
@@ -28,12 +28,6 @@ def pairs(ar5rm, uv21r):
     yield from ((ar5rm / "UV-5RM Custom Firmware/firmware-source" / name, ROOT / "tests/firmware-source" / name) for name in SOURCE)
 
 
-def pages(ar5rm, uv21r):
-    # The same file under the name each project has always used. The UV-21R's makes it start set to that radio.
-    yield ROOT / "BaoForge.html", ar5rm / "AR-5RM_CPS.html"
-    yield ROOT / "BaoForge.html", uv21r / "UV-21R_CPS.html"
-
-
 def same(a, b):
     if not (a.is_file() and b.is_file()):
         return False
@@ -42,13 +36,13 @@ def same(a, b):
 
 
 def main():
-    if len(sys.argv) != 4 or sys.argv[1] not in ("pull", "push", "check"):
+    if len(sys.argv) != 4 or sys.argv[1] not in ("pull", "check"):
         sys.exit(__doc__)
     action, repos = sys.argv[1], [Path(p).resolve() for p in sys.argv[2:]]
-    for repo, page in zip(repos, ("AR-5RM Firmware", "firmware")):
-        if not (repo / page).is_dir():
+    for repo, folder in zip(repos, ("AR-5RM Firmware", "firmware")):
+        if not (repo / folder).is_dir():
             sys.exit(f"{repo} isn't the radio project expected here.")
-    copies = {"pull": list(pairs(*repos)), "push": list(pages(*repos)), "check": [*pairs(*repos), *pages(*repos)]}[action]
+    copies = list(pairs(*repos))
     missing = [str(a) for a, _ in copies if not a.is_file()]
     if missing:
         sys.exit("Missing: " + ", ".join(missing))
