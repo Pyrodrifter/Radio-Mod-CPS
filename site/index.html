@@ -28,24 +28,30 @@
       <a href="#setup">Set up</a>
       <a href="#radios">Radios</a>
       <a href="https://github.com/Pyrodrifter/Radio-Mod-CPS">GitHub</a>
+      <a class="run" href="app/">Run BaoForge</a>
     </nav>
   </div>
 </header>
 
 <div class="stage">
+  <div class="field" id="field">
+  <canvas class="waterfall" id="waterfall" aria-hidden="true"></canvas>
+  <div class="cross" id="cross" aria-hidden="true" hidden><i></i><i></i><b></b></div>
+  <div class="scale" id="scale" aria-hidden="true"></div>
+  <button class="hold" id="hold" type="button" hidden>Pause</button>
   <main id="main" class="wide hero">
     <div class="pitch">
       <h1>Program, restyle and flash your Baofeng</h1>
-      <p>BaoForge is one free program for the AR-5RM, the UV-21R and other Baofeng radios with custom firmware. It runs in your browser and reaches the radio through its programming cable.</p>
+      <p>BaoForge is one free program for the AR-5RM, the UV-21R and other Baofeng radios with custom firmware. It reaches the radio through its programming cable.</p>
       <div class="actions">
-        <a class="button main" href="app/">Open BaoForge</a>
+        <a class="button main" href="app/">Run BaoForge</a>
         <a class="button" href="https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest">Get the Windows app</a>
       </div>
-      <p class="note" id="cable">You need Chrome or Edge on a computer. New here? <a href="#setup">Set up your radio</a> first.</p>
+      <p class="note" id="cable">It runs right here in Chrome or Edge on a computer, with nothing to install. New here? <a href="#setup">Set up your radio</a> first.</p>
     </div>
 
     <div class="viewer">
-      <div class="glass"><canvas id="screen" width="160" height="128" role="img" aria-label="The Reticle look on an AR-5RM"></canvas><noscript><img src="first-look.png" alt="The Reticle look on an AR-5RM"></noscript></div>
+      <div class="glass"><canvas id="screen" width="160" height="128" role="img" aria-label="The Reticle look on an AR-5RM"></canvas><img id="boot" width="160" height="128" alt="" hidden><noscript><img src="first-look.png" alt="The Reticle look on an AR-5RM"></noscript></div>
       <div class="controls" id="controls" hidden>
         <div class="choice" role="group" aria-label="Radio">
           <button type="button" data-radio="ar5rm" aria-pressed="true">AR-5RM</button><button type="button" data-radio="uv21r" aria-pressed="false">UV-21R</button>
@@ -58,6 +64,7 @@
       <p class="about" id="about" aria-live="polite"><strong>Reticle</strong> Brackets around the side in use, symbols for power, bandwidth and tones, and a numbered signal meter.</p>
     </div>
   </main>
+  </div>
 
   <div class="wide wall" id="wall-block" hidden>
     <h2>Pick one of {{LOOK_COUNT}} looks</h2>
@@ -186,7 +193,7 @@
 <section class="wide get" id="get">
   <h2>Three ways to run it</h2>
   <dl>
-    <div><dt><a href="app/">Open it here</a></dt><dd>Always the newest version. It's {{SIZE}}, so give it a moment to load.</dd></div>
+    <div><dt><a href="app/">Run it on this site</a></dt><dd>The full program, always the newest version. It's {{SIZE}}, so give it a moment to load.</dd></div>
     <div><dt><a href="https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest/download/BaoForge.html">Download the file</a></dt><dd>One HTML file that works offline. Open it in Chrome or Edge.</dd></div>
     <div><dt><a href="https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest">Get the Windows app</a></dt><dd>Extract the ZIP and start BaoForge.exe. It isn't signed, so Windows may warn you the first time.</dd></div>
   </dl>

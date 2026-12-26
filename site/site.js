@@ -10,6 +10,7 @@ const MIXES = [["text", "dim", 8], ["card", "card_hi", 8], ["dim", "accent", 8]]
 const SIZE = { ar5rm: [160, 128], uv21r: [128, 160] }, RADIO_NAME = { ar5rm: "AR-5RM", uv21r: "UV-21R" };
 const PAGE_NAME = { home: "home screen", dual: "home screen with dual watch", menu: "menu" };
 const { first, looks } = JSON.parse($("looks").textContent);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const shots = {};
 const now = { look: looks.find(look => look.id === first), scheme: 0, radio: "ar5rm", page: "home" };
 now.scheme = now.look.own;
@@ -34,6 +35,7 @@ function draw(canvas, radio, look, scheme, page) {
 }
 
 function show() {
+  endBoot();
   const { look, scheme, radio, page } = now, [name] = look.themes[scheme];
   if (shots[radio]) draw($("screen"), radio, look, scheme, page);
   $("screen").setAttribute("aria-label", `The ${look.name} look on ${radio === "ar5rm" ? "an" : "a"} ${RADIO_NAME[radio]}: ${PAGE_NAME[page]}, in ${name}`);
@@ -53,6 +55,11 @@ function show() {
   }));
 }
 
+/* The brackets around the big screen snap onto the new look. */
+function lock() {
+  if (!calm) document.querySelector(".glass").animate([{ inset: "-30px", opacity: .2 }, {}], { duration: 260, easing: "cubic-bezier(.2, .8, .2, 1)", pseudoElement: "::after" });
+}
+
 function drawWall() {
   const buttons = looks.map(look => {
     const button = document.createElement("button"), canvas = document.createElement("canvas");
@@ -66,6 +73,7 @@ function drawWall() {
       now.scheme = look.own;
       press(buttons, button);
       show();
+      lock();
       // On a small window the screen can be far above the list.
       if ($("screen").getBoundingClientRect().bottom < 120) document.querySelector(".viewer").scrollIntoView({ block: "start" });
     };
@@ -94,12 +102,119 @@ for (const kind of ["radio", "page"]) {
   };
 }
 
+/* The big screen starts up like a radio does, once. Picking anything ends it. */
+const BOOT_MS = 3800;                                          // the length of power-on.gif
+let booting = null;
+function endBoot() {
+  if (booting === null) return;
+  clearTimeout(booting);
+  booting = null;
+  $("boot").hidden = true;
+}
+function boot() {
+  if (calm || scrollY > 400) return;
+  $("boot").onload = () => { if (booting === 0) { $("boot").hidden = false; booting = setTimeout(endBoot, BOOT_MS); } };
+  booting = 0;
+  $("boot").src = "art/power-on.gif";
+}
+
 const still = new Image();
 still.onload = () => { if (!shots.ar5rm) { const c = $("screen"); c.getContext("2d").drawImage(still, 0, 0, c.width, c.height); } };
 still.src = "first-look.png";
-useRadio("ar5rm").then(() => { $("controls").hidden = $("wall-block").hidden = false; }).catch(console.error);
+useRadio("ar5rm").then(() => { $("controls").hidden = $("wall-block").hidden = false; boot(); }).catch(console.error);
 
 if (!("serial" in navigator)) $("cable").firstChild.data = "This browser can't reach a programming cable. You can look around, but use Chrome or Edge on a computer to connect a radio. New here? ";
+
+/* ---------- the spectrum behind the top of the page ----------
+   Made up, not received: the calling channel, a repeater and a few others somewhere between 144 and 148 MHz.
+   New rows come in at the top. It dims where there is text in front of it. */
+const FROM = 144, TO = 148, CELL = 4, TRACE = 17, ROW_MS = 95;
+const SIGNALS = [   // MHz, half width in MHz, strength, chance per row to start and to stop, name
+  [144.2, .018, .55, .03, .05], [144.39, .016, .86, .09, .3, "APRS"], [144.64, .02, .6, .02, .03], [144.92, .024, .72, .02, .025], [145.23, .018, .5, .03, .04],
+  [145.45, .02, .8, .02, .022], [145.8, .022, .62, .012, .01, "ISS"], [146.16, .02, .74, .025, .03], [146.34, .018, .55, .03, .05], [146.52, .022, .97, .02, .018, "CALLING"],
+  [146.76, .018, .6, .03, .04], [146.94, .024, 1, .08, .006, "RPT DEMO"], [147.21, .02, .7, .02, .03], [147.36, .02, .84, .02, .022], [147.6, .03, .5, .03, .04], [147.84, .02, .76, .02, .025],
+].map(([mhz, wide, strength, start, stop, name]) => ({ mhz, wide, strength, start, stop, name, on: Math.random() < start / (start + stop) }));
+const SHADES = ["0e0f10", "111513", "14201a", "193023", "24502f", "3c8a48", "5cc860", "ffb020"].map(channels);
+const field = $("field"), fall = $("waterfall"), fallCtx = fall.getContext("2d");
+let columns = 0, rows = 0, levels = [], veil = null, peaks = null, playing = !calm, seen = true, lastRow = 0;
+
+function newRow() {
+  const row = new Float32Array(columns);
+  for (const s of SIGNALS) {
+    if (Math.random() < (s.on ? s.stop : s.start)) s.on = !s.on;
+    s.now = s.on ? s.strength * (.82 + Math.random() * .18) : 0;
+  }
+  for (let x = 0; x < columns; x++) {
+    const mhz = FROM + (x + .5) / columns * (TO - FROM);
+    let level = Math.random() ** 3 * .27;
+    for (const s of SIGNALS) if (s.now) level = Math.max(level, s.now * Math.exp(-(((mhz - s.mhz) / Math.max(s.wide, 4 / columns)) ** 2)) * (.8 + Math.random() * .2));
+    row[x] = level;
+  }
+  return row;
+}
+function paint() {
+  const image = fallCtx.createImageData(columns, rows), data = image.data;
+  const put = (x, y, [r, g, b]) => { const at = (y * columns + x) * 4; data[at] = r; data[at + 1] = g; data[at + 2] = b; data[at + 3] = 255; };
+  const shade = level => SHADES[Math.min(SHADES.length - 1, Math.floor(level * SHADES.length))];
+  const top = 6 + TRACE;                                      // under the frequencies
+  for (let x = 0; x < columns; x++) {
+    peaks[x] += (levels[0][x] - peaks[x]) * (levels[0][x] > peaks[x] ? .7 : .22);
+    const high = Math.round(peaks[x] * TRACE);
+    for (let y = 0; y < top; y++) put(x, y, top - y <= high ? (top - y === high ? SHADES[peaks[x] > .87 ? 7 : 6] : SHADES[3]) : SHADES[0]);
+    for (let y = top; y < rows; y++) {
+      const clear = Math.max(0, 1 - (y - top) / 10);          // full strength just below the trace
+      put(x, y, shade(levels[y - top][x] * Math.max(veil[x], clear)));
+    }
+  }
+  fallCtx.putImageData(image, 0, 0);
+}
+function sizeFall() {
+  const box = field.getBoundingClientRect(), text = document.querySelector(".hero").getBoundingClientRect();
+  const wide = Math.ceil(box.width / CELL), high = Math.ceil(box.height / CELL);
+  if (wide === columns && high === rows) return;
+  if (wide !== columns) { levels = []; peaks = new Float32Array(wide); }
+  [columns, rows] = [fall.width, fall.height] = [wide, high];
+  veil = Float32Array.from({ length: columns }, (_, x) => {
+    const px = x * CELL, out = Math.max(text.left - px, px - text.right);   // how far beside the text
+    return Math.min(1, Math.max(.62, .62 + (out - 16) / 90));
+  });
+  while (levels.length < rows) levels.push(newRow());
+  paint();
+}
+function tick(time) {
+  if (!playing || !seen) return;
+  if (time - lastRow >= ROW_MS) { lastRow = time; levels.unshift(newRow()); levels.length = rows; paint(); }
+  requestAnimationFrame(tick);
+}
+const at = mhz => `${(mhz - FROM) / (TO - FROM) * 100}%`;
+for (let mhz = FROM + .5; mhz < TO; mhz += .5) {
+  const mark = document.createElement("span");
+  mark.style.left = at(mhz);
+  mark.textContent = mhz.toFixed(1);
+  $("scale").append(mark);
+}
+function sayHold() { $("hold").textContent = playing ? "Pause" : "Play"; $("hold").setAttribute("aria-label", `${playing ? "Pause" : "Play"} the moving background`); }
+$("hold").hidden = false;
+$("hold").onclick = () => { playing = !playing; sayHold(); requestAnimationFrame(tick); };
+sayHold();
+new ResizeObserver(sizeFall).observe(field);
+new IntersectionObserver(([entry]) => { const was = seen; seen = entry.isIntersecting; if (seen && !was) requestAnimationFrame(tick); }).observe(field);
+sizeFall();
+requestAnimationFrame(tick);
+
+field.addEventListener("pointermove", event => {
+  if (event.pointerType === "touch") return;
+  const box = field.getBoundingClientRect(), x = event.clientX - box.left;
+  let mhz = FROM + x / box.width * (TO - FROM);
+  const near = SIGNALS.find(s => s.name && Math.abs(s.mhz - mhz) < .03);
+  if (near) mhz = near.mhz;
+  $("cross").hidden = false;
+  $("cross").classList.toggle("left", x > box.width - 320);
+  $("cross").style.setProperty("--x", near ? at(mhz) : `${x}px`);
+  $("cross").style.setProperty("--y", `${event.clientY - box.top}px`);
+  $("cross").lastElementChild.textContent = mhz.toFixed(3) + (near ? " " + near.name : "");
+});
+field.addEventListener("pointerleave", () => { $("cross").hidden = true; });
 
 /* ---------- the signal meter: how far down the page you are ---------- */
 const bars = Array.from({ length: 13 }, () => $("meter").appendChild(document.createElement("i")));
