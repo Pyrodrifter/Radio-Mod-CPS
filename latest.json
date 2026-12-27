@@ -1,9 +1,9 @@
 {
   "format": "baoforge-latest-v1",
-  "version": "0.3.3",
-  "date": "2026-12-25",
-  "notes": "For radios that show 5RHNRFB-YP07: a test version of the AR-5RM firmware with all 30 UIs and 37 apps. Nobody has run it on a real radio yet. Nothing changes for the AR-5RM and the UV-21R.",
-  "size": 19958536,
-  "sha256": "f72be79b3cc6cee83df17e46e6ceb0bb638785475afbb744ce7a62413665a299",
+  "version": "0.3.4",
+  "date": "2026-12-27",
+  "notes": "Apps and firmware now have a page each. On the Apps page, Read slots and Write apps are next to the slots, as numbered steps. After flashing, a button takes you to the apps. The firmware and the apps themselves are unchanged.",
+  "size": 19961884,
+  "sha256": "c401f91ea48777dab3c3aa3c2b402000d7bec99fe57e4a7ef968d291db9dd6a3",
   "app": "0.3.0"
 }

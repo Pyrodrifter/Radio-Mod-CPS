@@ -4,7 +4,7 @@
    identifyRadio has read enough to know its profile fits. cps_radios_tests.js simulates each one. */
 
 const APP_ABI = 0xDEC616E9, YETI_ABI = 0x4A179717;      // the build hash in an app package's bytes 4-7
-const EVERY_PAGE = ["channels", "settings", "keys", "appearance", "tone", "drafts", "watch", "satellite", "picture", "apps", "updates"];
+const EVERY_PAGE = ["channels", "settings", "keys", "appearance", "tone", "drafts", "watch", "satellite", "picture", "apps", "firmware", "updates"];
 const pagesWithout = (...gone) => EVERY_PAGE.filter(name => !gone.includes(name));
 
 /* Side key functions: from_u8 in each firmware's keyfn.rs. */
@@ -126,8 +126,8 @@ async function meetRadio(link) {
   if (radioChoice !== "auto") {
     if (!RADIO_ANSWERS[answer].includes(radioChoice)) {
       throw new Error(`The CPS is set to ${profile().name}, but this radio answers like ${answerName(answer)}. `
-        + (radioChoice === "ar5rm" && answer === "plain" ? "If it is an AR-5RM, its firmware is too old. Install the current one from Apps & firmware. "
-          : radioChoice === "yp07" && answer === "plain" ? "If it shows 5RHNRFB-YP07, it still runs other firmware. Flash the YP07 one from Apps & firmware first. " : "Choose the right radio at the top. ")
+        + (radioChoice === "ar5rm" && answer === "plain" ? "If it is an AR-5RM, its firmware is too old. Install the current one from the Firmware page. "
+          : radioChoice === "yp07" && answer === "plain" ? "If it shows 5RHNRFB-YP07, it still runs other firmware. Flash the YP07 one from the Firmware page first. " : "Choose the right radio at the top. ")
         + "Nothing was written.");
     }
     radioAnswer = answer;
@@ -604,7 +604,7 @@ function renderRadio() {
   renderReadyArt();
   $("bandKeyAbout").textContent = now.bandKey ?? "On the front keypad";
   $("flashMap").classList.toggle("sixteen", now.slots === 16);
-  $("slotsAbout").textContent = `The radio holds one firmware and up to ${now.slots === 16 ? "16" : "nine"} apps, each in its own 32 KB slot. SETTINGS is permanent. The rest are up to you.`;
+  $("slotsAbout").textContent = `The radio holds up to ${now.slots === 16 ? "16" : "nine"} apps, each in its own 32 KB slot. SETTINGS is permanent. The rest are up to you. They need custom firmware, so flash that first on the Firmware page.`;
   $("bootStep").textContent = now.boot ?? "";
   $("fwCheck").textContent = now.flash ? `Check the radio: hold 8 while turning it on. For ${now.board ?? now.name} firmware the ID must read ${now.flash}.` : "";
   if (radioId() === "yp07") $("fwCheck").textContent = "Check the radio: hold 8 while turning it on. The ID must read 5RHNRFB-YP07. This is a test version that nobody has run on a real radio yet, so flash it at your own risk.";

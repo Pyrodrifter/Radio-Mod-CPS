@@ -195,6 +195,27 @@ test("each radio offers only the pages its firmware has", () => run(`
   assert.deepEqual(port.changes, []);
 `));
 
+test("apps and firmware have a page each, on the same radios", () => run(`
+  for (const [id, r] of Object.entries(RADIOS)) assert.equal(r.pages.includes("apps"), r.pages.includes("firmware"), id);
+  showPage("apps");
+  assert.equal($("page-apps").hidden, false); assert.equal($("page-firmware").hidden, true);
+  showPage("firmware");
+  assert.equal($("page-apps").hidden, true); assert.equal($("page-firmware").hidden, false);
+`));
+
+test("the Apps page says why Write apps is off, and what it will write", () => run(`
+  chooseRadio("ar5rm");
+  refreshAppsControls();
+  assert.match($("slotsWriteAbout").textContent, /Read the slots first/);
+  slotPlan[1] = "app:TEXT";
+  refreshAppsControls();
+  assert.match($("slotsWriteAbout").textContent, /Will change slot 2.*backed up/);
+  slotPlan[4] = "app:TEXT";
+  refreshAppsControls();
+  assert.equal($("slotsWrite").disabled, true);
+  assert.match($("slotsWriteAbout").textContent, /TEXT would be in slots 2 and 5/);
+`));
+
 test("settings use each firmware's own bytes and ranges", () => run(`
   const record = new Uint8Array(SETTINGS_BYTES);
   chooseRadio("yeti");

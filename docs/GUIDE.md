@@ -31,7 +31,8 @@ BaoForge shows only the pages the chosen radio has.
 | **Scan lists** | Up to six named lists of up to 32 channels for RADIO WATCH, for example `Local: 1, 3, 5-9` |
 | **Satellite passes** | Works out passes for the next 48 hours from a location and current orbital elements (TLE), for SATELLITE RX |
 | **SSTV picture** | Fit any image to 160 by 120, add your call sign, and write it to the SSTV app. Install SSTV first |
-| **Apps & firmware** | Choose an app for each slot, open `.app` files, download firmware for your radio, and flash it |
+| **Apps** | Read the slots, choose an app for each one, open `.app` files, and write them to the radio |
+| **Firmware** | Back up a factory radio, choose a look, download firmware for your radio, and flash it. It doesn't add or remove apps |
 | **Updates** | Keeps BaoForge up to date. Also checks the AR-5RM and UV-21R projects for new firmware, apps and themes |
 
 **On an AR-5RM or YP07:** the first write of scan lists replaces SPECTRUM with RADIO WATCH, and the first write of satellite
@@ -93,7 +94,7 @@ ten.
 
 ### Firmware from the other projects
 
-The Firmware section of **Apps & firmware** lists what fits the radio you chose:
+The **Firmware** page lists what fits the radio you chose:
 
 - **Use** gets a file ready to flash. If it isn't included, BaoForge downloads it from its project on GitHub and checks that it's
   the exact file it knows.

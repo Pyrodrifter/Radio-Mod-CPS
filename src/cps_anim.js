@@ -103,7 +103,7 @@ async function animProbe(link) {
     await link.send(ANIM_WRITE, ANIM_PROBE);
   } catch (error) {
     if (error.radioCode !== 3) throw error;
-    throw new Error("The firmware on this radio can't play startup animations. Install the current firmware from Apps & firmware first.");
+    throw new Error("The firmware on this radio can't play startup animations. Install the current firmware from the Firmware page first.");
   }
 }
 

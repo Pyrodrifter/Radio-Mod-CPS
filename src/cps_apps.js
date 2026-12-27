@@ -1,4 +1,4 @@
-/* ---------- Apps & firmware: bootloader flashing, slot map and app picker ---------- */
+/* ---------- Apps and Firmware pages: bootloader flashing, slot map and app picker ---------- */
 /* build.py puts this file into the CPS page, and the bundled packages and baseline firmware into it. */
 /* What this CPS carries for each radio that has its own set, as JSON that is read when it is needed. */
 const BUNDLED_APPS = { /* __APP_CATALOG__ */ };
@@ -457,7 +457,7 @@ async function flashFirmware(serialPort, region, onProgress = () => {}) {
   }
 }
 
-/* ---------- Apps & firmware page ---------- */
+/* ---------- Apps page and Firmware page ---------- */
 function appsStatus(message, kind) { say("appsStatus", message, kind); }
 
 function renderSlots() {
@@ -532,6 +532,8 @@ function refreshAppsControls() {
   const { errors } = checkSlotPlan();
   $("slotsRead").disabled = busy || !serial;
   $("slotsWrite").disabled = busy || !serial || !changes || errors.length > 0;
+  $("slotsWriteAbout").textContent = errors.length ? errors[0] : changes ? `${pendingFor("apps")}. The slots it changes are backed up to a file first.`
+    : slotState ? "Nothing to write yet. Choose an app for a slot above." : "Read the slots first, then choose the apps.";
   $("factoryBackup").disabled = busy || !serial;
   $("fwFlash").disabled = busy || !serial || !firmwareChoice || !$("fwReady").checked;
   renderFirmwareList();
@@ -709,7 +711,7 @@ async function firmwareDownload(item, then) {
 const hasOwnApps = id => RADIOS[id].has.includes("bundled");
 const useFirmware = item => firmwareDownload(item, async bytes => {
   await chooseFirmware(bytes, item.file);
-  appsStatus(`${item.name} is downloaded, checked and ready to flash. Follow the steps under Firmware.${item.id === radioId() ? "" : hasOwnApps(item.id) ? " Afterwards the CPS switches to it and has its apps." : ` Afterwards, install the apps from the ${item.name} project.`}`, "ok");
+  appsStatus(`${item.name} is downloaded, checked and ready to flash. Follow the steps under Flash the firmware.${item.id === radioId() ? "" : hasOwnApps(item.id) ? " Afterwards the CPS switches to it and has its apps." : ` Afterwards, install the apps from the ${item.name} project.`}`, "ok");
 });
 const saveFirmware = item => firmwareDownload(item, async bytes => {
   const saved = await saveFile(item.file, bytes, "application/octet-stream");
@@ -750,6 +752,7 @@ async function runAppsAction(kind) {
     if (busy) return;
     let started = false;
     setBusy(true);
+    $("flashedNext").hidden = true;
     try {
       needCertain();
       appsStatus(`Flashing ${firmwareChoice.label}. Don't touch the radio or the cable.`);
@@ -758,7 +761,9 @@ async function runAppsAction(kind) {
       firmwareChoice.note = "";
       const { madeFor } = firmwareChoice, other = madeFor && madeFor !== radioId();
       if (other) { chooseRadio(madeFor); savedRadio(madeFor); }
-      appsStatus(`Firmware written (${packets} packets) and the radio is restarting. ${other ? `The CPS is now set to ${profile().name}. ` : ""}When it shows its normal screen, read the slots.`, "ok");
+      appsStatus(`Firmware written (${packets} packets) and the radio is restarting. ${other ? `The CPS is now set to ${profile().name}. ` : ""}When it shows its normal screen, open the Apps page and read the slots.`, "ok");
+      $("flashedNext").hidden = false;
+      $("flashedNext").scrollIntoView?.({ block: "center" });
     } catch (error) {
       appsStatus(describeError(error) + (started ? " The firmware is incomplete. The radio is still in its bootloader, so flash it again." : ""), "err");
     } finally { setBusy(false); }
@@ -858,7 +863,7 @@ function stageApps(apps, source) {
   });
   const names = checked.map(bytes => addToCatalog(bytes, source).name);
   stagedApps = [...new Set([...stagedApps, ...names])];
-  showPage("apps");
+  showPage(firmwareChoice?.note ? "firmware" : "apps");       // firmware that came along is flashed first
   if (slotState) placeStaged();
   else appsStatus(`${firmwareNote()}${names.join(", ")} from ${source} ${names.length > 1 ? "are" : "is"} ready. Read the slots to see where ${names.length > 1 ? "they go" : "it goes"}.`);
   renderSlots();
@@ -874,8 +879,8 @@ async function stageFirmware({ name, bytes, sha256, source }) {
   if (await sha256Hex(bytes) !== String(sha256).toLowerCase()) throw new Error(`${name} doesn't match its published SHA-256, so it wasn't kept.`);
   await chooseFirmware(bytes, `${name} (${source})`);
   $("fwReady").checked = false;
-  showPage("apps");
-  firmwareChoice.note = `${name} from ${source} is ready. Put the radio in its bootloader, then flash it below.`;
+  showPage("firmware");
+  firmwareChoice.note = `${name} from ${source} is ready. Put the radio in its bootloader, then flash it on the Firmware page.`;
   appsStatus(firmwareChoice.note);
   refreshAppsControls();
 }
@@ -889,9 +894,10 @@ function wireApps() {
   $("fwFlash").addEventListener("click", () => runAppsAction("flash"));
   $("fwReady").addEventListener("change", refreshAppsControls);
   $("factoryBackup").addEventListener("click", backUpFactoryRadio);
-  for (const [button, title] of [["setupLook", "uiTitle"], ["setupFlash", "fwTitle"], ["setupApps", "slotsTitle"]]) {
+  for (const [button, title] of [["setupLook", "uiTitle"], ["setupFlash", "fwTitle"]]) {
     $(button).addEventListener("click", () => $(title).scrollIntoView({ block: "start", behavior: "smooth" }));
   }
+  for (const button of ["setupApps", "flashedApps"]) $(button).addEventListener("click", () => { $("flashedNext").hidden = true; showPage("apps"); $("appsTitle").focus?.(); });
   const setup = $("setup");
   try { if (localStorage.getItem(SETUP_CLOSED) === "yes") setup.open = false; } catch { /* private windows may not keep it */ }
   setup.addEventListener("toggle", () => { try { localStorage.setItem(SETUP_CLOSED, setup.open ? "no" : "yes"); } catch { /* the same */ } });

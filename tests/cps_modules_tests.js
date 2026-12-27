@@ -334,7 +334,7 @@ test("firmware without animations is told apart from other errors", () => run(`
   const radio = new AnimRadio();
   radio.supported = false;
   for (const action of [() => animUpload(radio.link(), sample(1, 2), { save }), () => animRemove(radio.link(), { save }), () => animRead(radio.link(), {})]) {
-    await assert.rejects(action, /Apps & firmware/);
+    await assert.rejects(action, /Firmware page/);
   }
   assert.equal(radio.blocks.length, 0);
   const broken = { send: async () => { throw new Error("Lost contact"); } };

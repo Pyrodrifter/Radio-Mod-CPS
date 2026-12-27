@@ -478,7 +478,7 @@ function mountUpdates(element, host) {
     if (apps.length) await host.stageApps(apps.map(a => ({ name: a.item.name, bytes: a.bytes })), source);
     if (firmware || apps.length) {
       const what = [firmware && "the firmware", apps.length && (apps.length === 1 ? "1 app" : `${apps.length} apps`)].filter(Boolean).join(" and ");
-      said.push(`Checked ${what}. Finish in Apps & firmware; the radio hasn't been changed.`);
+      said.push(`Checked ${what}. Finish on ${firmware && apps.length ? "the Firmware page, then the Apps page" : firmware ? "the Firmware page" : "the Apps page"}; the radio hasn't been changed.`);
     }
     return said.join(" ");
   }

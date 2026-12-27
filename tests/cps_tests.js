@@ -262,7 +262,7 @@ test("an SSTV picture goes into the app's own slot and nowhere else", () => run(
     else { assert.equal(cmd, APP_WRITE); slots[erased.at(-1)].set(data, at); }
     return { data: new Uint8Array() };
   } };
-  await assert.rejects(() => writePicture(link, picture, () => {}), /Apps & firmware page first/);
+  await assert.rejects(() => writePicture(link, picture, () => {}), /Apps page first/);
   assert.equal(erased.length, 0);
   slots[6].set(app.bytes);
   assert.equal(await writePicture(link, picture, () => {}), true);

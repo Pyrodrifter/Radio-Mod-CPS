@@ -70,14 +70,14 @@ screen. Turn it off again without pressing anything else.
 
 1. Plug in the cable and turn the radio on normally.
 2. Open BaoForge and choose your radio at the top.
-3. Open **Apps & firmware** and select **Back up factory radio**. It saves the channels, settings and calibration to a file,
+3. Open **Firmware** and select **Back up factory radio**. It saves the channels, settings and calibration to a file,
    and changes nothing on the radio.
 
 Does it already run custom firmware? Use **Read radio** and **Save CSV** on the **Channels** page instead. The factory backup
 isn't offered for every radio.
 
 <div align="center">
-<img src="docs/screenshots/setup.png" width="760" alt="The Apps and firmware page with the four first-time steps">
+<img src="docs/screenshots/setup.png" width="760" alt="The Firmware page with the four first-time steps">
 </div>
 
 ### 3. Choose the firmware
@@ -101,12 +101,12 @@ Tick the box, select **Flash firmware** and choose the cable's port. It takes ab
 cable until it's done.** If it stops partway, repeat steps 4 and 5.
 
 <div align="center">
-<img src="docs/screenshots/flash.png" width="760" alt="The Firmware section with a file chosen and the flashing steps">
+<img src="docs/screenshots/flash.png" width="760" alt="The Firmware page with a file chosen and the flashing steps">
 </div>
 
 ### 6. Add the apps
 
-When the radio shows its normal screen, select **Read slots**. Choose an app for each slot, or **Standard nine** on an AR-5RM,
+Flashing doesn't put any apps on the radio. When it shows its normal screen, open **Apps** and select **Read slots**. Choose an app for each slot, or **Standard nine** on an AR-5RM,
 YP07 or UV-21R, then select **Write apps**. For other radios, open the `.app` files from their own project.
 
 <div align="center">

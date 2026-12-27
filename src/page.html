@@ -573,7 +573,7 @@ tbody td.note { color: var(--muted); }
 .setup summary::before { content: ""; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
 .setup[open] summary::before { transform: rotate(45deg); }
 .setup h2 { margin: 0; }
-#uiTitle, #fwTitle, #slotsTitle { scroll-margin-top: 20px; }
+#uiTitle, #fwTitle { scroll-margin-top: 20px; }
 .setup > .strip { margin: 14px 0 0; }
 .setup[open] > summary { margin-bottom: 12px; }
 .setup-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px 24px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: setup; }
@@ -599,6 +599,15 @@ tbody td.note { color: var(--muted); }
 .slot-legend .code { border-color: var(--accent-deep); background: var(--accent-deep); }
 .slot-legend .data { background: repeating-linear-gradient(135deg, var(--data) 0 1px, transparent 1px 4px); }
 .slot-map { margin: 14px -18px 0; }
+/* The three steps of the Apps page. The last one stays in sight below the slots. */
+.app-steps { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2.6fr); gap: 16px 28px; margin: 0 0 16px; padding: 0; list-style: none; }
+.app-steps p, .slots-write p { margin: 3px 0 10px; color: var(--ink-2); font-size: 13px; }
+.app-steps li:nth-child(1) h2::before { content: "1. "; color: var(--accent); }
+.app-steps li:nth-child(2) h2::before { content: "2. "; color: var(--accent); }
+.slots-write h2::before { content: "3. "; color: var(--accent); }
+.slots-write { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; margin: 0 -18px -18px; padding: 13px 18px; border-top: 1px solid var(--line-2); border-radius: 0 0 var(--r-lg) var(--r-lg); background: var(--raised); }
+.slots-write p { margin: 3px 0 0; }
+.slots-write button { min-height: 40px; padding-inline: 20px; }
 .slot-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(170px, 250px); gap: 14px; align-items: center; padding: 9px 18px; border-top: 1px solid var(--line); }
 .slot-row.changed { background: var(--edit-wash); }
 .slot-num { font: 500 15px var(--font-display); color: var(--faint); }
@@ -711,6 +720,9 @@ dialog .grid { margin-top: 14px; }
   .set-row:has(.switch) { grid-template-columns: minmax(0, 1fr) auto; }
   .artwork, .panel.pad { padding-inline: 14px; }
   .slot-map { margin-inline: -14px; }
+  .app-steps { grid-template-columns: 1fr; }
+  .slots-write { margin: 0 -14px -14px; padding-inline: 14px; }
+  .slots-write button { width: 100%; }
   .slot-row { grid-template-columns: 22px minmax(0, 1fr); padding-inline: 14px; }
   .slot-row select { grid-column: 2; }
   .flash-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -764,6 +776,7 @@ dialog .grid { margin-top: 14px; }
   <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
   <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+  <symbol id="icon-apps" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><path d="M16.75 13.5V20m-3.25-3.25H20"/></symbol>
   <symbol id="icon-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4"/></symbol>
   <symbol id="icon-cable" viewBox="0 0 24 24"><path d="M9 3v4m6-4v4M7 7h10v4a5 5 0 0 1-10 0V7Zm5 9v5"/></symbol>
   <symbol id="icon-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9m-9 4h4"/></symbol>
@@ -831,10 +844,6 @@ dialog .grid { margin-top: 14px; }
       <button id="pictureRead"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>Read picture</button>
       <button id="pictureWrite" class="primary"><svg class="icon" aria-hidden="true"><use href="#icon-upload"/></svg>Write and verify</button>
     </div>
-    <div id="dock-apps" class="dock-actions" hidden>
-      <button id="slotsRead"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>Read slots</button>
-      <button id="slotsWrite" class="primary"><svg class="icon" aria-hidden="true"><use href="#icon-upload"/></svg>Write apps</button>
-    </div>
   </section>
 
   <nav id="nav" class="nav" aria-label="Pages">
@@ -858,7 +867,8 @@ dialog .grid { margin-top: 14px; }
     </div>
     <div class="nav-group">
       <h2>Radio software</h2>
-        <button id="appsBtn" type="button" data-page="apps" title="Apps &amp; firmware"><svg class="icon" aria-hidden="true"><use href="#icon-chip"/></svg><span>Apps &amp; firmware</span></button>
+        <button id="appsBtn" type="button" data-page="apps" title="Apps"><svg class="icon" aria-hidden="true"><use href="#icon-apps"/></svg><span>Apps</span></button>
+        <button id="firmwareBtn" type="button" data-page="firmware" title="Firmware"><svg class="icon" aria-hidden="true"><use href="#icon-chip"/></svg><span>Firmware</span></button>
         <button id="updatesBtn" type="button" data-page="updates" title="Updates"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg><span>Updates</span></button>
     </div>
   </nav>
@@ -1311,7 +1321,7 @@ dialog .grid { margin-top: 14px; }
           <ul class="howto" style="margin-top:12px">
             <li>Up to six lists of 32 channels. Use the channel numbers from the Channels page.</li>
             <li data-has="swapsApps">If RADIO WATCH isn't installed, the first write backs up SPECTRUM and replaces it. After that only the lists change.</li>
-            <li data-lacks="swapsApps">Install RADIO WATCH on the Apps &amp; firmware page first. Writing here then changes only its lists.</li>
+            <li data-lacks="swapsApps">Install RADIO WATCH on the Apps page first. Writing here then changes only its lists.</li>
             <li>On the radio, open RADIO WATCH, choose a list and press MENU. # shows recent activity, and MENU on a hit listens to it.</li>
           </ul>
         </aside>
@@ -1338,7 +1348,7 @@ dialog .grid { margin-top: 14px; }
         <aside class="panel pad">
           <h2>Good to know</h2>
           <ul class="howto" style="margin-top:12px">
-            <li>Install SSTV on the Apps &amp; firmware page first. It needs a slot of its own.</li>
+            <li>Install SSTV on the Apps page first. It needs a slot of its own.</li>
             <li>On the radio, choose the frequency on the home screen, open SSTV and press MENU twice to send. PTT stops it.</li>
             <li>The picture goes out as Robot 36, at Low power. Most SSTV apps for phones and PCs recognize it by themselves.</li>
             <li>Sending needs an amateur radio license, a frequency where SSTV is allowed, and your call sign in the picture.</li>
@@ -1373,7 +1383,7 @@ dialog .grid { margin-top: 14px; }
           <pre id="satPreview"></pre>
           <ul class="howto" style="margin-top:14px">
             <li data-has="swapsApps">If SATELLITE RX isn't installed, the first write backs up BAND SWEEP and replaces it.</li>
-            <li data-lacks="swapsApps">Install SATELLITE RX on the Apps &amp; firmware page first. Writing here then changes only its passes.</li>
+            <li data-lacks="swapsApps">Install SATELLITE RX on the Apps page first. Writing here then changes only its passes.</li>
             <li>Set the radio's UTC clock with * before tracking.</li>
           </ul>
         </aside>
@@ -1382,37 +1392,56 @@ dialog .grid { margin-top: 14px; }
 
     <section class="page" id="page-apps" aria-labelledby="appsTitle" hidden>
       <header class="page-head"><div>
-        <h1 id="appsTitle" tabindex="-1">Apps &amp; firmware</h1>
+        <h1 id="appsTitle" tabindex="-1">Apps</h1>
         <p id="slotsAbout"></p>
       </div></header>
       <div id="appsPanels">
+      <section class="panel pad" aria-labelledby="slotsTitle">
+        <ol class="app-steps">
+          <li><h2>Read the radio</h2><p>Turn it on normally, with the cable in.</p>
+            <div class="toolbar"><button id="slotsRead"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>Read slots</button></div></li>
+          <li><h2 id="slotsTitle">Choose the apps</h2><p>Pick one for each slot below, or start from a set.</p>
+            <div class="toolbar">
+              <button id="slotsStandard" data-has="bundled">Standard nine</button>
+              <button id="slotsNone">Only SETTINGS</button>
+              <button id="slotsReset">Keep all</button>
+              <button id="slotsAdd">Open app files</button>
+              <button id="slotsRestore">Restore backup</button>
+            </div></li>
+        </ol>
+        <p id="slotSummary" class="muted"></p>
+        <div id="flashMap" class="flash-map" role="group" aria-label="How the app slots are filled"></div>
+        <div class="slot-legend" aria-hidden="true"><span><i class="code"></i>App code</span><span><i class="data"></i>Saved app data</span><span><i class="free"></i>Free</span></div>
+        <p id="slotNotes" class="muted"></p>
+        <div id="slotMap" class="slot-map"></div>
+        <div class="slots-write">
+          <div><h2>Write them to the radio</h2><p id="slotsWriteAbout"></p></div>
+          <button id="slotsWrite" class="primary"><svg class="icon" aria-hidden="true"><use href="#icon-upload"/></svg>Write apps</button>
+        </div>
+      </section>
+      </div>
+      <p id="appsMissing" class="strip" hidden>Apps are not included in this build.</p>
+      <input type="file" id="slotsAddFile" accept=".app" multiple class="hidden" aria-label="Choose app files">
+      <input type="file" id="slotsRestoreFile" accept=".bin" class="hidden" aria-label="Choose an app slot backup">
+    </section>
+
+    <section class="page" id="page-firmware" aria-labelledby="firmwareTitle" hidden>
+      <header class="page-head"><div>
+        <h1 id="firmwareTitle" tabindex="-1">Firmware</h1>
+        <p>The firmware runs the radio and draws its screens. Flashing it doesn't add or remove apps. Those are on the Apps page.</p>
+      </div></header>
+      <div id="firmwarePanels">
+      <p id="flashedNext" class="strip" role="status" hidden><span>The firmware is on the radio. Next, wait for its normal screen and check its apps.</span><button id="flashedApps">Go to Apps</button></p>
       <details id="setup" class="panel pad setup" data-has="factoryBackup" open>
         <summary><h2 id="setupTitle">Setting up a radio for the first time</h2></summary>
         <p id="setupRadio" class="strip" hidden><span>First choose your radio at the top of the page. Different radios need different firmware.</span></p>
         <ol class="setup-steps">
           <li><h3>Back it up</h3><p>Plug in the cable and turn the radio on normally. This saves the factory channels, settings and calibration to a file, and changes nothing on the radio.</p><button id="factoryBackup">Back up factory radio</button></li>
           <li data-has="uiChoices"><h3>Choose a look</h3><p>Select <b>Use this UI</b> under the one you like. You can change it later.</p><button id="setupLook">Go to the UIs</button></li>
-          <li><h3>Flash it</h3><p>Follow the steps under Firmware. The factory firmware can't be saved, so there is no way back to it.</p><button id="setupFlash">Go to Firmware</button></li>
-          <li><h3>Add the apps</h3><p>When the radio shows its normal screen, select <b>Read slots</b>, choose the apps<span data-has="bundled"> or <b>Standard nine</b></span>, then <b>Write apps</b>.</p><button id="setupApps">Go to App slots</button></li>
+          <li><h3>Flash it</h3><p>Follow the steps under Flash the firmware. The factory firmware can't be saved, so there is no way back to it.</p><button id="setupFlash">Go to flashing</button></li>
+          <li><h3>Add the apps</h3><p>New firmware comes without apps. When the radio shows its normal screen, put them on from the <b>Apps</b> page.</p><button id="setupApps">Go to Apps</button></li>
         </ol>
       </details>
-      <section class="panel pad" aria-labelledby="slotsTitle">
-        <div class="panel-head">
-          <h2 id="slotsTitle">App slots</h2>
-          <div class="toolbar">
-            <button id="slotsAdd">Open app files</button>
-            <button id="slotsStandard" data-has="bundled">Standard nine</button>
-            <button id="slotsNone">Only SETTINGS</button>
-            <button id="slotsReset">Keep all</button>
-            <button id="slotsRestore">Restore backup</button>
-          </div>
-        </div>
-        <p id="slotSummary" class="muted"></p>
-        <div id="flashMap" class="flash-map" role="group" aria-label="How the app slots are filled"></div>
-        <div class="slot-legend" aria-hidden="true"><span><i class="code"></i>App code</span><span><i class="data"></i>Saved app data</span><span><i class="free"></i>Free</span></div>
-        <p id="slotNotes" class="muted"></p>
-        <div id="slotMap" class="slot-map"></div>
-      </section>
       <section id="uiPanel" class="panel pad" aria-labelledby="uiTitle" hidden>
         <div class="panel-head">
           <h2 id="uiTitle">Choose your UI</h2>
@@ -1423,7 +1452,7 @@ dialog .grid { margin-top: 14px; }
       </section>
       <section class="panel pad" aria-labelledby="fwTitle">
         <div class="panel-head">
-          <h2 id="fwTitle">Firmware</h2>
+          <h2 id="fwTitle">Flash the firmware</h2>
           <button id="fwPick">Open a .BF file</button>
         </div>
         <p id="fwListNote" class="muted"></p>
@@ -1448,10 +1477,8 @@ dialog .grid { margin-top: 14px; }
         </div>
       </section>
       </div>
-      <p id="appsMissing" class="strip" hidden>Apps and firmware are not included in this build.</p>
+      <p id="firmwareMissing" class="strip" hidden>Firmware is not included in this build.</p>
       <input type="file" id="fwFile" accept=".bf,.BF" class="hidden" aria-label="Choose firmware">
-      <input type="file" id="slotsAddFile" accept=".app" multiple class="hidden" aria-label="Choose app files">
-      <input type="file" id="slotsRestoreFile" accept=".bin" class="hidden" aria-label="Choose an app slot backup">
     </section>
 
     <section class="page" id="page-updates" aria-labelledby="updatesTitle" hidden>
@@ -1867,7 +1894,7 @@ class Link {
       const r = await this.take(1, performance.now() + 1000);
       if (r && r[0] === 0x06) return;
     }
-    throw new Error("The radio didn't answer. Make sure it's on at its normal screen and the cable is pushed fully in. A radio that still has factory firmware has to be flashed first, on the Apps & firmware page.");
+    throw new Error("The radio didn't answer. Make sure it's on at its normal screen and the cable is pushed fully in. A radio that still has factory firmware has to be flashed first, on the Firmware page.");
   }
 
   async recvFrame(deadline) {
@@ -2866,7 +2893,7 @@ function renderThemes() {
   const active = $("radioTheme").value === "" ? appearance?.theme : Number($("radioTheme").value);
   $("themesNote").textContent = !appearance ? (havePicks() ? "Ready to write. The places you leave alone keep the themes they have."
       : "Pick a theme for any of the four places, or make your own below. Read appearance shows what the radio has now.")
-    : !loaded ? "This radio's firmware can't load themes. Install the current baseline from Apps & firmware first."
+    : !loaded ? "This radio's firmware can't load themes. Install the current baseline from the Firmware page first."
     : pendingThemes ? "Ready to write. Your choice replaces the themes on the radio."
     : "The radio holds four themes. The Day or night theme key switches between the day theme and the last of the others you used.";
   const names = Array.from({ length: THEME_SLOTS }, (_, i) => now?.[i] ? themeLabel(now[i]) : appearance ? OLD_THEME_NAMES[i] : i === 3 ? "Day theme" : `Theme ${i + 1}`);
@@ -3540,7 +3567,7 @@ function missingApp(f) {
   if (!f?.app) return "";
   const slots = hasApps() ? slotState : null;
   if (!slots) return ` It needs the ${f.app} app on the radio.`;
-  return slots.some(slot => slot.name === f.app) ? "" : ` ${f.app} isn't installed. Add it in Apps & firmware.`;
+  return slots.some(slot => slot.name === f.app) ? "" : ` ${f.app} isn't installed. Add it on the Apps page.`;
 }
 
 function renderKeys(read) {
@@ -3791,7 +3818,7 @@ function writePickedThemes() {
   const theme = $("radioTheme").value;
   return radioAction("appearanceStatus", "Backing up and writing the radio's themes…", async link => {
     const old = await readThemes(link);
-    if (!old) throw new Error("This radio's firmware can't load themes, so nothing was written. Install the current baseline from Apps & firmware first.");
+    if (!old) throw new Error("This radio's firmware can't load themes, so nothing was written. Install the current baseline from the Firmware page first.");
     const next = withPicks(old), themesChanged = !sameThemes(next, old);
     const settings = theme === "" ? null : await readThemeSettings(link), was = settings?.[BOOT_THEME_BYTE];
     if (settings) {
@@ -4003,7 +4030,7 @@ async function findAppSlot(link, target, replacement) {
   const choices = installed.length ? installed : found;
   if (choices.length > 1) throw new Error(`More than one ${choices[0].name} slot was found.`);
   if (!choices.length) {
-    throw new Error(replacement ? `Install ${target} or ${replacement} first.` : `${target} isn't on this radio yet. Put it in a slot on the Apps & firmware page first.`);
+    throw new Error(replacement ? `Install ${target} or ${replacement} first.` : `${target} isn't on this radio yet. Put it in a slot on the Apps page first.`);
   }
   appImageEnd(choices[0].header, choices[0].name);
   return choices[0];
@@ -4610,11 +4637,11 @@ async function bulkDelete() {
 
 /* ---------- pages ---------- */
 const PAGES = { channels: "channelsBtn", settings: "settingsBtn", keys: "keysBtn", appearance: "appearanceBtn", tone: "startupToneBtn",
-  drafts: "draftsBtn", watch: "watchBtn", satellite: "satBtn", picture: "pictureBtn", apps: "appsBtn", updates: "updatesBtn" };
+  drafts: "draftsBtn", watch: "watchBtn", satellite: "satBtn", picture: "pictureBtn", apps: "appsBtn", firmware: "firmwareBtn", updates: "updatesBtn" };
 const PAGE_STATUS = { channels: "notice", settings: "settingsStatus", keys: "settingsStatus", tone: "settingsStatus", appearance: "appearanceStatus",
-  drafts: "draftsStatus", watch: "watchStatus", satellite: "satStatus", picture: "pictureStatus", apps: "appsStatus", updates: "notice" };
+  drafts: "draftsStatus", watch: "watchStatus", satellite: "satStatus", picture: "pictureStatus", apps: "appsStatus", firmware: "appsStatus", updates: "notice" };
 const DOCKS = { channels: "dock-channels", settings: "dock-record", keys: "dock-record", tone: "dock-record", appearance: "dock-appearance",
-  drafts: "dock-drafts", watch: "dock-watch", satellite: "dock-satellite", picture: "dock-picture", apps: "dock-apps" };
+  drafts: "dock-drafts", watch: "dock-watch", satellite: "dock-satellite", picture: "dock-picture" };          // the Apps page has its buttons beside the slots
 
 function showPage(name) {
   page = name;
@@ -5062,7 +5089,7 @@ $("satWrite").addEventListener("click", () => runSatAction(true));
 
 /* Apps, updates and the startup animation come from their own files. */
 if (hasApps()) wireApps();
-else { $("appsPanels").hidden = true; $("appsMissing").hidden = false; $("dock-apps").classList.add("hidden"); }
+else for (const name of ["apps", "firmware"]) { $(name + "Panels").hidden = true; $(name + "Missing").hidden = false; }
 function mountInto(id, mount, name) {
   const element = $(id);
   try {
