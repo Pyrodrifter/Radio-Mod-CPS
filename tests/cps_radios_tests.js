@@ -492,6 +492,16 @@ test("a YP07 radio is read and written like an AR-5RM, once it is chosen", () =>
 test("a UI is shown in any theme, and its four color schemes go to the radio's four places", () => run(`
   chooseRadio("ar5rm");
   const word = (record, key) => { const i = THEME_KEYS.indexOf(key) * 2; return record[i] | record[i + 1] << 8; };
+  const decoded = {};
+  // Each run of a picture that is one of the ten theme colors, not a mix, has to come out as exactly that color.
+  const exact = (shots, page, pixels, record) => {
+    const runs = decoded[shots.pages[page]] ??= fromBase64(shots.pages[page]), want = THEME_KEYS.map(key => word(record, key));
+    for (let i = 0, at = 0; i < runs.length; at += runs[i], i += 2) if (runs[i + 1] < 10 && pixels[at] !== want[runs[i + 1]]) return false;
+    return true;
+  };
+  // While somebody is heard, many UIs use the signal color where the accent was. Beacon and Pebble put dark letters on it, and Yetifeng's
+  // menu rows are a mix of two of the theme's colors.
+  const colored = (ui, page, has) => ["home", "dual"].includes(page) ? (has("ok") || has("accent")) && (has("text") || ui.id === "beacon" && has("bg")) : has("text") || has("accent");
   for (const ui of uiChoices()) {
     assert.ok(THEME_LIBRARY.some(theme => theme.name === ui.theme));
     for (const { name, colors } of [...THEME_LIBRARY, ...UI_SCHEMES]) {
@@ -500,9 +510,8 @@ test("a UI is shown in any theme, and its four color schemes go to the radio's f
         const pixels = uiPixels(ui.shots, page, record);
         assert.equal(pixels.length, 160 * 128);
         const has = key => pixels.includes(word(record, key)), where = ui.name + " " + page + " in " + name;
-        // Yetifeng's menu rows are a mix of two of the theme's colors, and Original's selected row has no accent.
-        // Beacon's whole screen is the signal color while it hears someone, and so is the head of Boarding's pass.
-        assert.ok(ui.id === "beacon" && page !== "menu" ? has("ok") && has("bg") : page === "menu" ? has("text") || has("accent") : has("text") && has(ui.id === "boarding" && page !== "vfo" ? "ok" : "accent"), where);
+        assert.ok(exact(ui.shots, page, pixels, record), where);
+        assert.ok(colored(ui, page, has), where);
       }
     }
   }
