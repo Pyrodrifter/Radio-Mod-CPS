@@ -22,6 +22,36 @@
     "repo": "Pyrodrifter/UV-21R-Radio-Mod"
   },
   "old_firmware": {
+    "3bfafcc205ca9912b0892c855bf3aef1eab3c6da4708b4f3af69028e6d95f2d5": "UV-21R Radio Mod v1.1.1 with the Reticle UI",
+    "4779a996ea3f0957856ee954017f2118c30f988662954655a6e442758e298898": "UV-21R Radio Mod v1.1.1 with the Glacier UI",
+    "00e2e9d0cc72797bf8bb71f4cba7235fbdfb62868c7dc0bb86f17398fa2f4212": "UV-21R Radio Mod v1.1.1 with the Pebble UI",
+    "3c4fa2968d9f32c08521a0b40f33358d5c41d49d6a8d00d97de1e29cd57ddfc4": "UV-21R Radio Mod v1.1.1 with the Original UI",
+    "fcc0d0c85d941e1c8471b11ea023701463306220d424aa646c57f99e418fdb0b": "UV-21R Radio Mod v1.1.1 with the Yetifeng UI",
+    "c294a2ac7ac6e5da495ddd62b14ba674ca354d5bcc0be1377ae77e09a60dff4c": "UV-21R Radio Mod v1.1.1 with the Kestrel UI",
+    "30eadb38e154178eeab65175128ea487e15bb2c835742a9a6ae23420b94625b4": "UV-21R Radio Mod v1.1.1 with the Whisper UI",
+    "0a836528bf33f6e18796e10367b602c8fbf67f58d9d71f5f7cf6770589906ae3": "UV-21R Radio Mod v1.1.1 with the Beacon UI",
+    "4932dae304e57ec2a307858fc3eb52fe784b1702c8d1590ba255ef1d6e918951": "UV-21R Radio Mod v1.1.1 with the Cockpit UI",
+    "a161c8327da4daeb449b220469fa1898a3906f45fa3a4188001db1cee6cf3522": "UV-21R Radio Mod v1.1.1 with the Halo UI",
+    "c5cf5cc18ee135c1735c59b200d79a1329fb9765b9d382b28d98c7c95dc3ad21": "UV-21R Radio Mod v1.1.1 with the Rescue UI",
+    "7960b709e8029194addc9f7a60d3de936173384937f47382ab8dce4a228d1055": "UV-21R Radio Mod v1.1.1 with the Starship UI",
+    "45e0a02d1ad88ee7439fdc19183570105585583a7f0155bc070b8fc0315f8c84": "UV-21R Radio Mod v1.1.1 with the Dotboard UI",
+    "85e75f52b1dbfe22f8385e6122f1a86927bb62849c8c98d48a0db770ac1827e3": "UV-21R Radio Mod v1.1.1 with the Mochi UI",
+    "727209eddfcf66373b970163ee59acebda42ec95782682ff8cb4afc5e0ac262b": "UV-21R Radio Mod v1.1.1 with the Nixie UI",
+    "2175cd6d3b5139dddc0fc03e53655e9d0cc6588b0f3c38c26b1b06b871e0576b": "UV-21R Radio Mod v1.1.1 with the Stencil UI",
+    "5412887d10883405b1fb742a430562d420a20b8bd3d870988a643276b9929fb4": "UV-21R Radio Mod v1.1.1 with the Topo UI",
+    "46b2b744d1bdbeda342ff7ba4d7af852b427d43880c4b4641c5ae608027b8961": "UV-21R Radio Mod v1.1.1 with the Duplex UI",
+    "f83978caf4a96cc11c148c6ffd570308ce321243c2afadd2a72d26c20e2f2e16": "UV-21R Radio Mod v1.1.1 with the Terminal UI",
+    "f8bdd5fcbf466ecf671adb0452e4c67db4bd0226abd64f13ae406ec3e81d1777": "UV-21R Radio Mod v1.1.1 with the Poster UI",
+    "23b84b8cbf40045a03765c41b8df577b5bb1ee245804c859d02ae2e5100c6e2d": "UV-21R Radio Mod v1.1.1 with the Metro UI",
+    "780cd889e07b654f7996f45e8779c56ee42e0ef657cbeb8d64b0b602117eae5a": "UV-21R Radio Mod v1.1.1 with the Blueprint UI",
+    "9514cd9a31416a9269375e57ce222d7997f3f11f2d500e6194b1cd7cf6755a72": "UV-21R Radio Mod v1.1.1 with the Quartz UI",
+    "cb767a0b468923a32c43090c44883d88cdceb2a5f9f6502b53471f9d90ba3361": "UV-21R Radio Mod v1.1.1 with the Carousel UI",
+    "70e370fea3f1fb349cb0a66afc393de7ba80c65ffdc5758416cecbd4fc32cd02": "UV-21R Radio Mod v1.1.1 with the Quest UI",
+    "c7d25caa88ced373ba93f87526148d3678027a60e92e1a47ca1a11dd66c8e69d": "UV-21R Radio Mod v1.1.1 with the Boarding UI",
+    "f185eb4d039e5f2bd57e60ea7d53b98f470abc178cdfe657298708fb9ea9a510": "UV-21R Radio Mod v1.1.1 with the Outrun UI",
+    "cae2dc40709512915199a75c0967691637b0180f93726b0add673ef4268f5004": "UV-21R Radio Mod v1.1.1 with the Comic UI",
+    "1f1e2bff4f863a50d8b6199e63a121b7dd72c8389c8f15d05864e76ea68cfa89": "UV-21R Radio Mod v1.1.1 with the Cassette UI",
+    "507d79b1301f5938eec4a06c33a487d4c8034f022580de7744b7ffc0c312bd12": "UV-21R Radio Mod v1.1.1 with the Dusk UI",
     "0fda0d6da593f7aeb26a50851ec555a0993092681af89239056ed7cf7233f2ca": "UV-21R Radio Mod v1.0.3",
     "8d25ad9963d602050bfa219907a1c643a263ef7caa6eb374262e5b0759b9e399": "UV-21R Radio Mod v1.1.0 with the Reticle UI",
     "68fde2baecf971a62c8ca8a392ab8fb2ff787d73501c1345dc1178fb3c1f7376": "UV-21R Radio Mod v1.1.0 with the Glacier UI",
@@ -76,7 +106,7 @@
       "name": "Pebble",
       "by": "this project, November 2026",
       "theme": "CLASSIC RED",
-      "about": "Bold rounded letters, filled labels and a solid bar for the selected row."
+      "about": "Smooth stones: a big one for your channel, with the other side over its edge, and stepping stones for the signal. Dual watch makes it two big ones."
     },
     {
       "id": "original",
@@ -104,168 +134,168 @@
       "name": "Whisper",
       "by": "this project, December 2026",
       "theme": "DARK",
-      "about": "Almost nothing on the screen: the channel in thin letters, its frequency and a hairline signal meter."
+      "about": "Almost nothing on the screen: the channel in thin letters, the other side high above it, and a hairline up the edge for the signal."
     },
     {
       "id": "beacon",
       "name": "Beacon",
       "by": "this project, December 2026",
       "theme": "HI CONTRAST",
-      "about": "For weak eyes and bright sun: the channel as large as it fits. The whole screen turns green when you hear someone and red when you talk."
+      "about": "For weak eyes and bright sun: the channel as large as it fits, one word for what is going on, and two big tiles for A and B. The screen turns green when you hear someone and red when you talk."
     },
     {
       "id": "cockpit",
       "name": "Cockpit",
       "by": "this project, December 2026",
       "theme": "COCKPIT",
-      "about": "Everything at once: transmit frequency, shift, both tones, power and mode, with a graph of the last two minutes of signal."
+      "about": "An aircraft's radio panel: the active and the standby frequency on top, all the details below, and a graph of the last two minutes of signal."
     },
     {
       "id": "halo",
       "name": "Halo",
       "by": "this project, December 2026",
       "theme": "HALO",
-      "about": "A ring around the channel number fills up with the signal, from blue to pink."
+      "about": "Your channel inside a ring that fills up with the signal, with small rings for the other side and the battery. Dual watch makes it two rings of the same size."
     },
     {
       "id": "rescue",
       "name": "Rescue",
       "by": "this project, December 2026",
       "theme": "RESCUE",
-      "about": "For work in the field: how long since you last heard someone, the signal in one word, and the battery."
+      "about": "For work in the field: a row for each side, with how long since you last heard someone and the signal in one word."
     },
     {
       "id": "starship",
       "name": "Starship",
       "by": "this project, December 2026",
       "theme": "STARSHIP",
-      "about": "A console from a starship's bridge, with a colored bar for each of the last seconds."
+      "about": "A console from a starship's bridge: one side above, the other below, and between them a colored bar for each of the last seconds."
     },
     {
       "id": "dotboard",
       "name": "Dotboard",
       "by": "this project, December 2026",
       "theme": "DOTBOARD",
-      "about": "The amber dot display of a train platform. The other side is the next stop."
+      "about": "The sign on a bus, in amber dots: the channel is the line and the other side the next stop. Dual watch makes it a departure board."
     },
     {
       "id": "mochi",
       "name": "Mochi",
       "by": "this project, December 2026",
       "theme": "MOCHI",
-      "about": "A cat that sleeps while it's quiet, wakes up when it hears someone and talks along with you. Hearts for signal."
+      "about": "A cat that sleeps while it's quiet and wakes up when it hears someone, with a kitten for the other side. Dual watch brings a second cat. Hearts for signal."
     },
     {
       "id": "nixie",
       "name": "Nixie",
       "by": "this project, December 2026",
       "theme": "NIXIE",
-      "about": "The frequency in six glowing glass tubes, with the channel's name below. The tubes turn red while you talk."
+      "about": "The frequency in glowing glass tubes, with a magic eye for the signal and small tubes for the other side. Dual watch lights two full rows."
     },
     {
       "id": "stencil",
       "name": "Stencil",
       "by": "this project, December 2026",
       "theme": "STENCIL",
-      "about": "A field crate: the channel and its frequency in sprayed stencil letters, and hazard stripes for signal."
+      "about": "A field crate: the channel and its frequency sprayed on, the other side on a warning placard, and hazard stripes for signal."
     },
     {
       "id": "topo",
       "name": "Topo",
       "by": "this project, December 2026",
       "theme": "TOPO",
-      "about": "A hiking map with contour lines and a lake. The trail to the flag fills up with the signal."
+      "about": "A hiking map with both sides as places on it. The trail between them fills up with the signal."
     },
     {
       "id": "duplex",
       "name": "Duplex",
       "by": "this project, December 2026",
       "theme": "DUPLEX",
-      "about": "Both sides at the same size, on a card each. The one in use is filled: green when you hear someone, red when you talk."
+      "about": "Two radios in one: both sides always at the same size, each on a card with its own meter. The one in use is filled: green when you hear someone, red when you talk."
     },
     {
       "id": "terminal",
       "name": "Terminal",
       "by": "this project, December 2026",
       "theme": "TERMINAL",
-      "about": "An old computer that types what the radio does: both frequencies, the signal, and how long it has been quiet."
+      "about": "An old computer that keeps a log of who was heard and for how long. Dual watch splits its screen in two."
     },
     {
       "id": "poster",
       "name": "Poster",
       "by": "this project, December 2026",
       "theme": "POSTER",
-      "about": "One huge channel number in front of a circle that grows with the signal."
+      "about": "One huge channel number in front of a circle that grows with the signal, and the other side printed up the edge. Dual watch folds the sheet in two."
     },
     {
       "id": "metro",
       "name": "Metro",
       "by": "this project, December 2026",
       "theme": "METRO",
-      "about": "The map of a train line. Your channel is the big stop, and the line lights up with the signal."
+      "about": "A train station: your channel on the sign, a line that lights up with the signal, and the other side as its last stop. Dual watch puts up two signs."
     },
     {
       "id": "blueprint",
       "name": "Blueprint",
       "by": "this project, December 2026",
       "theme": "BLUEPRINT",
-      "about": "A technical drawing of your channel on squared paper, with the signal drawn as a wave."
+      "about": "A technical drawing of an antenna cut for your channel, with its length in millimeters. The other side is in the title block."
     },
     {
       "id": "quartz",
       "name": "Quartz",
       "by": "this project, December 2026",
       "theme": "QUARTZ",
-      "about": "A digital watch, with the segments that are off just showing."
+      "about": "A digital watch with three windows: a dial for the signal, a small one for the other side and a large one for your channel. Dual watch makes it two equal ones."
     },
     {
       "id": "carousel",
       "name": "Carousel",
       "by": "this project, December 2026",
       "theme": "CAROUSEL",
-      "about": "A wheel of channels: the two before and after yours are always in view."
+      "about": "A wheel of channels on the left edge: the two before and after yours are always in view. The other side is on a tab."
     },
     {
       "id": "quest",
       "name": "Quest",
       "by": "this project, December 2026",
       "theme": "QUEST",
-      "about": "A pocket role-playing game. The battery is your health, and callers have something to say."
+      "about": "A pocket role-playing game: the channel is the enemy, its signal its health, and your battery is yours. Dual watch brings a second enemy."
     },
     {
       "id": "boarding",
       "name": "Boarding",
       "by": "this project, December 2026",
       "theme": "BOARDING",
-      "about": "A boarding pass from where you transmit to where you receive, with the signal as the bar code."
+      "about": "A boarding pass from where you transmit to where you receive, with the signal as the bar code and the other side on the stub. Dual watch gives you two passes."
     },
     {
       "id": "outrun",
       "name": "Outrun",
       "by": "this project, December 2026",
       "theme": "OUTRUN",
-      "about": "An 80s sunset. The sun rises as the station gets stronger."
+      "about": "An 80s sunset. The sun rises as the station gets stronger, and the car ahead has the other side on its plate."
     },
     {
       "id": "comic",
       "name": "Comic",
       "by": "this project, December 2026",
       "theme": "COMIC",
-      "about": "Pop art, with the channel's name in a burst."
+      "about": "A page from a comic: your channel, the noise it makes, and meanwhile, the other side. Dual watch gives both a panel of the same size."
     },
     {
       "id": "cassette",
       "name": "Cassette",
       "by": "this project, December 2026",
       "theme": "CASSETTE",
-      "about": "A mixtape: the tape on the reels is the battery, and they turn while somebody talks."
+      "about": "A mixtape: the tape on the reels is the battery, they turn while somebody talks, and the other side is on the spine. Dual watch makes it two tapes."
     },
     {
       "id": "dusk",
       "name": "Dusk",
       "by": "this project, December 2026",
       "theme": "DUSK",
-      "about": "Mountains and a moon. The stars come out as the signal gets stronger."
+      "about": "A lake under a moon that gets as full as the signal is strong, with the other side on a boat. With dual watch the sky is A's and the lake B's."
     }
   ]
 }

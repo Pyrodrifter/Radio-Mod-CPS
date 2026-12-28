@@ -194,16 +194,23 @@ test("smooth edges are mixed as the firmware mixes them", () => run(`
 test("a UI is shown in any theme, and its four color schemes go to the radio's four places", () => run(`
   radioChoice = "uv21r";
   const word = (record, key) => { const i = THEME_KEYS.indexOf(key) * 2; return record[i] | record[i + 1] << 8; };
+  const decoded = {};
+  // Each run of a picture that is one of the ten theme colors, not a mix, has to come out as exactly that color.
+  const exact = (shots, page, pixels, record) => {
+    const runs = decoded[shots.pages[page]] ??= fromBase64(shots.pages[page]), want = THEME_KEYS.map(key => word(record, key));
+    for (let i = 0, at = 0; i < runs.length; at += runs[i], i += 2) if (runs[i + 1] < 10 && pixels[at] !== want[runs[i + 1]]) return false;
+    return true;
+  };
+  // While somebody is heard, many UIs use the signal color where the accent was. Beacon and Pebble put dark letters on it, and Yetifeng's
+  // menu rows are a mix of two of the theme's colors.
+  const colored = (ui, page, has) => ["home", "dual"].includes(page) ? (has("ok") || has("accent")) && (has("text") || ui.id === "beacon" && has("bg")) : has("text") || has("accent");
   for (const ui of uiChoices()) for (const { name, colors } of [...THEME_LIBRARY, ...UI_SCHEMES]) {
     const record = themeRecord({ name, colors });
     for (const page of Object.keys(UI_PAGES)) {
       const pixels = uiPixels(ui.shots, page, record), shown = key => pixels.includes(word(record, key)), where = ui.name + " " + page + " in " + name;
       assert.equal(ui.shots.pages[page] && pixels.length, 128 * 160, where);
-      // Yetifeng's menu rows are a mix of two of the theme's colors and its large digits all accent, and Original's selected row has no accent.
-      // Beacon's whole screen is the signal color while it hears someone, and black and white while it doesn't.
-      // The head of Boarding's pass is the signal color too.
-      if (ui.id === "beacon" && page !== "menu") { assert.ok(shown(page === "vfo" ? "text" : "ok") && shown("bg"), where); continue; }
-      assert.ok(page === "menu" ? shown("text") || shown("accent") : shown(ui.id === "boarding" && page !== "vfo" ? "ok" : "accent") && (page === "vfo" || shown("text")), where);
+      assert.ok(exact(ui.shots, page, pixels, record), where);
+      assert.ok(colored(ui, page, shown), where);
     }
   }
   renderAppearance = () => {}; $("bootSound").value = "";
