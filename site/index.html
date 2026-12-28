@@ -20,23 +20,26 @@
 
 <header class="bar">
   <div class="wide top">
-    <a class="brand" href="./">BaoForge</a>
+    <a class="brand" href="#top" aria-label="BaoForge, back to the top">BaoForge</a>
     <div class="meter" id="meter" aria-hidden="true"></div>
-    <nav aria-label="Main">
+    <button class="open-nav" id="open-nav" type="button" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="#wall-block">Looks</a>
       <a href="#pages">What it does</a>
+      <a href="#startup">Animations</a>
       <a href="#apps">Apps</a>
       <a href="#setup">Set up</a>
       <a href="#radios">Radios</a>
+      <a href="#get">Download</a>
       <a href="https://github.com/Pyrodrifter/Radio-Mod-CPS">GitHub</a>
-      <a class="run" href="app/">Run BaoForge</a>
     </nav>
+    <a class="run" href="app/">Run <span>BaoForge</span></a>
   </div>
 </header>
 
 <div class="stage">
   <div class="field" id="field">
   <canvas class="waterfall" id="waterfall" aria-hidden="true"></canvas>
-  <div class="cross" id="cross" aria-hidden="true" hidden><i></i><i></i><b></b></div>
   <div class="scale" id="scale" aria-hidden="true"></div>
   <button class="hold" id="hold" type="button" hidden>Pause</button>
   <main id="main" class="wide hero">
@@ -94,16 +97,18 @@
   <div class="wide">
     <h2>{{ART_COUNT}} ways to switch on</h2>
     <p class="lead">Startup animations for the AR-5RM and UV-21R. Select one to play it.</p>
-    <ul class="art">
+    <ul class="art" id="art">
 {{ART}}
     </ul>
+    <button class="button more" id="more-art" type="button" aria-expanded="false" aria-controls="art" hidden>Show all {{ART_COUNT}}</button>
   </div>
 </section>
 
 <section class="wide" id="apps">
   <h2>Apps and games</h2>
   <p class="lead">The radio holds nine at a time. BaoForge includes {{AR5RM_APPS}} for the AR-5RM and {{UV21R_APPS}} for the UV-21R. Never put an app made for one radio on another.</p>
-  <div class="apps">
+  <div class="ask" id="app-groups" role="group" aria-label="Kind of app" hidden></div>
+  <div class="apps" id="app-list">
 {{APPS}}
   </div>
 </section>

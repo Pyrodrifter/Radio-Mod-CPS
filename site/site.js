@@ -129,11 +129,11 @@ if (!("serial" in navigator)) $("cable").firstChild.data = "This browser can't r
    Made up, not received: the calling channel, a repeater and a few others somewhere between 144 and 148 MHz.
    New rows come in at the top. It dims where there is text in front of it. */
 const FROM = 144, TO = 148, CELL = 4, TRACE = 17, ROW_MS = 95;
-const SIGNALS = [   // MHz, half width in MHz, strength, chance per row to start and to stop, name
-  [144.2, .018, .55, .03, .05], [144.39, .016, .86, .09, .3, "APRS"], [144.64, .02, .6, .02, .03], [144.92, .024, .72, .02, .025], [145.23, .018, .5, .03, .04],
-  [145.45, .02, .8, .02, .022], [145.8, .022, .62, .012, .01, "ISS"], [146.16, .02, .74, .025, .03], [146.34, .018, .55, .03, .05], [146.52, .022, .97, .02, .018, "CALLING"],
-  [146.76, .018, .6, .03, .04], [146.94, .024, 1, .08, .006, "RPT DEMO"], [147.21, .02, .7, .02, .03], [147.36, .02, .84, .02, .022], [147.6, .03, .5, .03, .04], [147.84, .02, .76, .02, .025],
-].map(([mhz, wide, strength, start, stop, name]) => ({ mhz, wide, strength, start, stop, name, on: Math.random() < start / (start + stop) }));
+const SIGNALS = [   // MHz, half width in MHz, strength, chance per row to start and to stop
+  [144.2, .018, .55, .03, .05], [144.39, .016, .86, .09, .3], [144.64, .02, .6, .02, .03], [144.92, .024, .72, .02, .025], [145.23, .018, .5, .03, .04],
+  [145.45, .02, .8, .02, .022], [145.8, .022, .62, .012, .01], [146.16, .02, .74, .025, .03], [146.34, .018, .55, .03, .05], [146.52, .022, .97, .02, .018],
+  [146.76, .018, .6, .03, .04], [146.94, .024, 1, .08, .006], [147.21, .02, .7, .02, .03], [147.36, .02, .84, .02, .022], [147.6, .03, .5, .03, .04], [147.84, .02, .76, .02, .025],
+].map(([mhz, wide, strength, start, stop]) => ({ mhz, wide, strength, start, stop, on: Math.random() < start / (start + stop) }));
 const SHADES = ["0e0f10", "111513", "14201a", "193023", "24502f", "3c8a48", "5cc860", "ffb020"].map(channels);
 const field = $("field"), fall = $("waterfall"), fallCtx = fall.getContext("2d");
 let columns = 0, rows = 0, levels = [], veil = null, peaks = null, playing = !calm, seen = true, lastRow = 0;
@@ -202,25 +202,31 @@ new IntersectionObserver(([entry]) => { const was = seen; seen = entry.isInterse
 sizeFall();
 requestAnimationFrame(tick);
 
-field.addEventListener("pointermove", event => {
-  if (event.pointerType === "touch") return;
-  const box = field.getBoundingClientRect(), x = event.clientX - box.left;
-  let mhz = FROM + x / box.width * (TO - FROM);
-  const near = SIGNALS.find(s => s.name && Math.abs(s.mhz - mhz) < .03);
-  if (near) mhz = near.mhz;
-  $("cross").hidden = false;
-  $("cross").classList.toggle("left", x > box.width - 320);
-  $("cross").style.setProperty("--x", near ? at(mhz) : `${x}px`);
-  $("cross").style.setProperty("--y", `${event.clientY - box.top}px`);
-  $("cross").lastElementChild.textContent = mhz.toFixed(3) + (near ? " " + near.name : "");
+/* ---------- the menu: a button opens it on a small window ---------- */
+const links = [...document.querySelectorAll('#nav a[href^="#"]')], parts = links.map(link => document.querySelector(link.hash));
+function openNav(open) {
+  $("open-nav").setAttribute("aria-expanded", String(open));
+  $("nav").classList.toggle("open", open);
+}
+$("open-nav").hidden = false;
+document.documentElement.classList.add("has-menu");
+$("open-nav").onclick = () => openNav(!$("nav").classList.contains("open"));
+$("nav").addEventListener("click", event => { if (event.target.closest("a")) openNav(false); });
+document.addEventListener("click", event => { if (!event.target.closest(".bar")) openNav(false); });
+document.querySelector(".bar").addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !$("nav").classList.contains("open")) return;
+  openNav(false);
+  $("open-nav").focus();
 });
-field.addEventListener("pointerleave", () => { $("cross").hidden = true; });
 
-/* ---------- the signal meter: how far down the page you are ---------- */
+/* ---------- the signal meter: how far down the page you are, and the menu marks the part you are in ---------- */
 const bars = Array.from({ length: 13 }, () => $("meter").appendChild(document.createElement("i")));
 function measure() {
   const root = document.documentElement, far = scrollY / Math.max(1, root.scrollHeight - innerHeight);
   bars.forEach((bar, i) => bar.classList.toggle("on", i <= Math.round(far * (bars.length - 1))));
+  const line = innerHeight * .35, end = scrollY > 0 && far > .998;
+  const here = end ? parts.length - 1 : parts.findLastIndex(part => !part.hidden && part.getBoundingClientRect().top <= line);
+  links.forEach((link, i) => { if (i === here) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current"); });
 }
 addEventListener("scroll", measure, { passive: true });
 addEventListener("resize", measure);
@@ -257,6 +263,34 @@ function play(chosen) {
   }
 }
 for (const button of art) button.onclick = () => play(button);
+/* The first rows are enough to get the idea; the button brings the rest. */
+$("art").classList.add("few");
+$("more-art").hidden = false;
+$("more-art").onclick = () => {
+  const few = $("art").classList.toggle("few");
+  $("more-art").textContent = few ? `Show all ${art.length}` : "Show fewer";
+  $("more-art").setAttribute("aria-expanded", String(!few));
+  if (few) $("startup").scrollIntoView({ block: "start" });
+};
+
+/* ---------- apps: one kind at a time. Find in page still reaches the others, and opens them ---------- */
+const kinds = [...$("app-list").children], kindButtons = kinds.map(kind => {
+  const button = document.createElement("button"), count = document.createElement("span");
+  button.type = "button";
+  count.textContent = kind.querySelectorAll("dt").length;
+  button.append(kind.querySelector("h3").textContent + " ", count);
+  button.onclick = () => showKind(kind);
+  kind.addEventListener("beforematch", () => showKind(kind));
+  return button;
+});
+function showKind(chosen) {
+  press(kindButtons, kindButtons[kinds.indexOf(chosen)]);
+  for (const kind of kinds) if (kind === chosen) kind.removeAttribute("hidden"); else kind.setAttribute("hidden", "until-found");
+}
+$("app-groups").append(...kindButtons);
+$("app-groups").hidden = false;
+$("app-list").classList.add("by-kind");
+showKind(kinds[0]);
 
 /* ---------- setup: show only what is for the radio they have ---------- */
 const answers = [...document.querySelectorAll("#setup [data-for]")], ids = [...document.querySelectorAll("#ask button")];
