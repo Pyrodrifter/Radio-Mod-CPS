@@ -46,7 +46,7 @@ class FakeStock {
 const settings = Uint8Array.from({ length: 33664 }, (_, i) => i % 11 ? i * 31 + (i >> 8) & 255 : i % 2 ? 0 : 255), calibration = Uint8Array.from({ length: 448 }, (_, i) => 200 + i % 20);
 const whole = Buffer.concat([settings, calibration]);
 
-for (const [id, model] of [["ar5rm", "5RH V0.22"], ["uv21r", "UV21 V0.07"]]) {
+for (const [id, model] of [["ar5rm", "5RH V0.22"], ["uv21r", "UV21 V0.07"], ["uv25mod", "UV25 V0.08"]]) {
   test(`reads a factory ${id} byte for byte, and sends only reads`, () => run(`
     radioChoice = "${id}"; assert.ok(has("factoryBackup"));
     const progress = [], { bytes, calibrated } = await readFactoryRadio(radio, f => progress.push(f));
@@ -58,6 +58,10 @@ test("the wrong radio, a silent radio, a lost reply, a changed reading and blank
   const make = options => new FakeStock({ settings, calibration, ...options });
   await fails("ar5rm", make({ model: "UV21 V0.07" }), /set to AR-5RM.*Don't flash/);
   await fails("uv21r", make({ model: "5RH V0.22" }), /Choose the right radio/);
+  await fails("ar5rm", make({ model: "UV25 V0.08" }), /set to AR-5RM.*Don't flash/);
+  await fails("uv21r", make({ model: "UV25 V0.08" }), /Choose the right radio/);
+  await fails("uv25mod", make({ model: "5RH V0.22" }), /set to UV-25/);
+  await fails("uv25mod", make({ model: "UV21 V0.07" }), /set to UV-25/);
   await fails("ar5rm", make({ flip: true }), /Two readings/);
   await fails("ar5rm", make({ calibration: new Uint8Array(448) }), /calibration came back blank/);
   await Promise.all([fails("ar5rm", make({ silent: true }), /didn't answer as one with factory firmware/), fails("ar5rm", make({ stopAt: 40 }), /stopped answering/)]);

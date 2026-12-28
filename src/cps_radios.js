@@ -48,6 +48,7 @@ const KESTREL_SETTINGS = settingsLike({
 });
 
 const TWO_KEYS = "Hold both small side buttons next to PTT, not PTT itself, and turn the radio on. Keep holding until the screen is black.";
+const UV25_KEYS = "Hold both side buttons below PTT and turn the radio on. Keep holding until the screen is black.";
 /* has: what the page shows for it (see data-has in the page). flash: the hardware ID its firmware is made for. */
 const RADIOS = {
   ar5rm: { name: "AR-5RM", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
@@ -58,6 +59,12 @@ const RADIOS = {
   yp07: { name: "AR-5RM YP07 (test)", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
     flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, sameAs: "ar5rm", without: ["SIGNAL", "APRS RX"],
     has: ["bundled", "textApp", "background", "fourThemes", "animation", "sideKey2", "drawing", "factoryBackup", "readyArt", "uiChoices", "swapsApps", "comesWithCps"] },
+  /* The AR-5RM's firmware on a UV-25, which has the AR-5RM's RF chip but other keys, and its power switch on another pin.
+     Apps that send by themselves watch that switch, so it has its own version of those, in place of the AR-5RM's. */
+  uv25mod: { name: "UV-25 with 30 UIs (test)", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
+    flash: "UV25NRF", board: "UV-25", boot: UV25_KEYS, sameAs: "ar5rm", stock: "UV25",
+    bandKey: "The lower side button", bandNothing: "On this radio, holding it turns the flashlight on or off.",
+    has: ["bundled", "textApp", "background", "fourThemes", "animation", "factoryBackup", "readyArt", "uiChoices", "swapsApps", "comesWithCps"] },
   uv21r: { name: "UV-21R NRF", layout: "uv21r", pages: EVERY_PAGE, slots: 9, abi: APP_ABI,
     keys: KEY_FUNCTIONS.filter(f => f.code !== 12), settings: settingsLike({ keys: KEY_FUNCTIONS.filter(f => f.code !== 12), bandlock: true }),
     art: { width: 128, height: 160 }, flash: "UV-21R with the NRF board",
@@ -68,7 +75,7 @@ const RADIOS = {
   plus: { name: "UV-5RM PLUS", layout: "uv5rm", pages: pagesWithout("watch", "satellite", "picture"), keys: UV5RM_KEYS, settings: UV5RM_SETTINGS, slots: 9, abi: APP_ABI,
     flash: "5RHNRF", boot: TWO_KEYS, has: ["bands", "quick", "sideKey2", "drawing"] },
   uv25: { name: "UV-25", layout: "uv5rm", pages: pagesWithout("watch", "satellite", "picture"), keys: UV5RM_KEYS, settings: UV5RM_SETTINGS, slots: 9, abi: APP_ABI,
-    flash: "UV25NRF", boot: "Hold both side buttons below PTT and turn the radio on. Keep holding until the screen is black.",
+    flash: "UV25NRF", board: "UV-25", boot: UV25_KEYS,
     bandKey: "The lower side button", bandNothing: "On this radio, holding it turns the flashlight on or off.", has: ["bands", "quick"] },
   yeti: { name: "Yetifeng5RM", layout: "yeti", pages: pagesWithout("tone", "watch", "satellite", "picture"), keys: YETI_KEYS, settings: YETI_SETTINGS, slots: 9, abi: YETI_ABI,
     flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, has: ["bands", "quick", "yetiThemes", "sideKey2", "bandShort", "drawing"] },
@@ -78,7 +85,7 @@ const RADIOS = {
   mini: { name: "UV-5R Mini", layout: "mini", pages: ["channels", "drafts", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"] },
 };
 /* What a radio's answers can mean. Some firmwares can't be told apart, so their owner has to say which it is. */
-const RADIO_ANSWERS = { themes: ["ar5rm", "uv21r", "yp07"], background: ["ar5rm"], plain: ["uv5rm", "plus", "uv25"],
+const RADIO_ANSWERS = { themes: ["ar5rm", "uv21r", "yp07", "uv25mod"], background: ["ar5rm"], plain: ["uv5rm", "plus", "uv25"],
   yeti: ["yeti"], kestrel: ["kestrel"], pro: ["rhpro"], mini: ["mini"], unknown: [] };
 
 let radioChoice = "auto";         // "auto", or the profile the user chose
@@ -127,7 +134,8 @@ async function meetRadio(link) {
     if (!RADIO_ANSWERS[answer].includes(radioChoice)) {
       throw new Error(`The CPS is set to ${profile().name}, but this radio answers like ${answerName(answer)}. `
         + (radioChoice === "ar5rm" && answer === "plain" ? "If it is an AR-5RM, its firmware is too old. Install the current one from the Firmware page. "
-          : radioChoice === "yp07" && answer === "plain" ? "If it shows 5RHNRFB-YP07, it still runs other firmware. Flash the YP07 one from the Firmware page first. " : "Choose the right radio at the top. ")
+          : radioChoice === "yp07" && answer === "plain" ? "If it shows 5RHNRFB-YP07, it still runs other firmware. Flash the YP07 one from the Firmware page first. "
+          : radioChoice === "uv25mod" && answer === "plain" ? "If it is a UV-25, it still runs other firmware. Flash this one from the Firmware page first. " : "Choose the right radio at the top. ")
         + "Nothing was written.");
     }
     radioAnswer = answer;
@@ -485,6 +493,7 @@ const KNOWN_FIRMWARE = {
   "4340f205430f0741e15a8e0dd28057985efff81e8dec68392affae7611fb2985": ["uv5rm", "an earlier UV-5RM Radio Mod"],
   "8d37f7ec26a71468e432e22db4557b2dfd8e4e88c42abf61b26a558b13d9809b": ["plus", "UV-5RM PLUS Radio Mod"],
   "cb9469ddc14a0e870d3b36427c3c39ff0a5deb2abacf3746d5a2d3af2d0a6bc5": ["plus", "an earlier UV-5RM PLUS Radio Mod"],
+  /* __UV25_KNOWN__ */
   "f79b8b11313eaf4532dc3154c3d847443dd19b6b30d4749b2f18631723e29bba": ["uv25", "UV-25 Radio Mod v0.14"],
   "80cf3b3fd6511931cecc2bad88c7f1075c64b5c557e1984f5ac05f3a5bc629ba": ["uv25", "UV-25 Radio Mod v0.13"],
   "02b0ffdc0e086cf15840f92225b707fa5a38944c1493fdefcd02398a292d34f0": ["uv25", "UV-25 Radio Mod v0.12"],
@@ -516,6 +525,7 @@ const FIRMWARE_FILES = [
   { id: "plus", name: "UV-5RM PLUS Radio Mod", by: "jakegarrett13-afk", date: "2026-12-20", about: "The UV-5RM firmware, built for the PLUS.",
     file: "UV-5RM_PLUS_Radio_Mod.BF", size: 60116, sha: "8d37f7ec26a71468e432e22db4557b2dfd8e4e88c42abf61b26a558b13d9809b",
     repo: "jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod", commit: "a4dd5829ed2c2d334307484ae941dd19aa82095c", path: "UV-5RM Custom Firmware/UV-5RM_PLUS_Custom_Firmware.BF" },
+  /* __UV25_FIRMWARE__ */
   { id: "uv25", name: "UV-25 Radio Mod v0.14", by: "jakegarrett13-afk", date: "2026-12-20", about: "The UV-5RM firmware, built for the UV-25.",
     file: "UV-25_firmware_v0.14.BF", size: 60152, sha: "f79b8b11313eaf4532dc3154c3d847443dd19b6b30d4749b2f18631723e29bba",
     repo: "jakegarrett13-afk/UV-25-Radio-Mod", commit: "52e66a4fa4a3b4f3d4599f020243260f0b258727", path: "builds/UV-25_firmware_v0.14.BF" },
@@ -526,6 +536,7 @@ const fitsRadio = id => (RADIOS[id].board ?? id) === (profile().board ?? radioId
 function firmwareChoices() {
   const mine = [], others = [];
   for (const f of FIRMWARE_FILES) (fitsRadio(f.id) ? mine : others).push(f);
+  mine.sort((a, b) => (b.id === radioId()) - (a.id === radioId()));         // what the radio is set to comes first
   return { mine, others };
 }
 
@@ -607,7 +618,7 @@ function renderRadio() {
   $("slotsAbout").textContent = `The radio holds up to ${now.slots === 16 ? "16" : "nine"} apps, each in its own 32 KB slot. SETTINGS is permanent. The rest are up to you. They need custom firmware, so flash that first on the Firmware page.`;
   $("bootStep").textContent = now.boot ?? "";
   $("fwCheck").textContent = now.flash ? `Check the radio: hold 8 while turning it on. For ${now.board ?? now.name} firmware the ID must read ${now.flash}.` : "";
-  if (radioId() === "yp07") $("fwCheck").textContent = "Check the radio: hold 8 while turning it on. The ID must read 5RHNRFB-YP07. This is a test version that nobody has run on a real radio yet, so flash it at your own risk.";
+  if (has("comesWithCps")) $("fwCheck").textContent = `Check the radio: hold 8 while turning it on. The ID must read ${now.flash}. This is a test version that nobody has run on a real radio yet, so flash it at your own risk.`;
   if (radioId() === "uv21r") $("fwCheck").textContent = "Check that this is the UV-21R with the NRF board. Other UV-21R boards need different firmware.";
   const { width, height } = artSize();
   for (const id of ["startupPreview", "backgroundPreview"]) if ($(id).width !== width) { $(id).width = width; $(id).height = height; }

@@ -103,9 +103,12 @@ const bundledCache = {};
 function bundledApps(id = radioId()) {
   if (bundledCache[id]) return bundledCache[id];
   const list = [], without = RADIOS[id]?.without ?? [];
+  // A radio that uses another's set can have its own version of some of the apps.
+  const own = new Map(setOf(id) === id ? [] : JSON.parse(BUNDLED_APPS[id] ?? "[]").map(b64 => [parsePackage(fromBase64(b64))?.name, b64]));
   for (const b64 of JSON.parse(BUNDLED_APPS[setOf(id)] ?? "[]")) {
-    const bytes = fromBase64(b64);
-    const info = parsePackage(bytes);
+    let bytes = fromBase64(b64);
+    let info = parsePackage(bytes);
+    if (own.has(info?.name)) info = parsePackage(bytes = fromBase64(own.get(info.name)));
     if (!info || info.size !== bytes.length || list.some(a => a.name === info.name) || without.includes(info.name)) continue;
     const tail = APP_DATA_TAIL[info.name] || 0;
     if (bytes.length > SLOT_BYTES - tail) continue;
@@ -141,7 +144,8 @@ function addAppFile(bytes, filename) {
   const info = parsePackage(bytes);
   if (!info || info.size !== bytes.length) throw new Error(`${filename} isn't an app package.`);
   if (profile().without?.includes(info.name)) throw new Error(`${info.name} needs the AR-5RM's radio chip, so it doesn't work on a ${profile().name}.`);
-  const madeFor = Object.keys(BUNDLED_APPS).find(id => id !== setOf() && bundledApps(id).some(app => sameBytes(app.bytes, bytes)));
+  const mine = bundledApps().some(app => sameBytes(app.bytes, bytes));
+  const madeFor = mine ? undefined : Object.keys(RADIOS).find(id => id !== radioId() && bundledApps(id).some(app => sameBytes(app.bytes, bytes)));
   if (madeFor) {
     throw new Error(`${filename} is made for the ${RADIOS[madeFor].name}. Use the ${info.name} ${has("bundled") ? "in the list" : `from the ${profile().name}'s own project`}.`);
   }

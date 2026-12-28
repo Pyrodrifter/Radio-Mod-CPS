@@ -53,11 +53,12 @@ async function readFactoryRadio(serialPort, onProgress = () => {}) {
   await link.open();
   try {
     const model = await link.hello();
-    const isUv21 = model.startsWith("UV21");
-    if (isUv21 !== (radioId() === "uv21r")) {
+    // The UV-21R and UV-25 give their own names. The others can't all be told apart.
+    const named = ["UV21", "UV25"].find(name => model.startsWith(name));
+    if (named !== (radioId() === "uv21r" ? "UV21" : profile().stock)) {
       throw new Error(`The radio says it is "${model || "unknown"}", and the CPS is set to ${profile().name}. Choose the right radio at the top first. Don't flash it until they match.`);
     }
-    const calibrated = isUv21 || model.startsWith("5RH");
+    const calibrated = named !== undefined || model.startsWith("5RH");
     const blocks = STOCK_AREAS.flatMap(([start, size]) => Array.from({ length: size / STOCK_BLOCK }, (_, i) => [start + i * STOCK_BLOCK, true]));
     if (calibrated) blocks.push(...STOCK_CALIBRATION.map(addr => [addr, false]));
     const bytes = new Uint8Array(blocks.length * STOCK_BLOCK);

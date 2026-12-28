@@ -302,7 +302,7 @@ test("the bundled AR-5RM apps are offered to no other radio", () => run(`
   const text = catalogApp("TEXT").bytes;
   for (const id in RADIOS) {
     chooseRadio(id);
-    assert.equal(appCatalog().length, { ar5rm: 39, uv21r: 21, yp07: 37 }[id] ?? 0, id);
+    assert.equal(appCatalog().length, { ar5rm: 39, uv21r: 21, yp07: 37, uv25mod: 39 }[id] ?? 0, id);
     if (setOf(id) !== "ar5rm") assert.throws(() => addAppFile(text, "text.app"), /AR-5RM/);
   }
   chooseRadio("uv25");
@@ -474,6 +474,12 @@ test("YP07 firmware never goes on an AR-5RM with the other chip, nor the reverse
   }
 `));
 
+test("the YP07 files published before are still known as YP07 files", () => {
+  const old = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, "../radios/yp07/radio.json"), "utf8")).old_firmware);
+  assert.equal(old.length, 30);
+  return run(`for (const sha of ${JSON.stringify(old)}) assert.equal(KNOWN_FIRMWARE[sha]?.[0], "yp07", sha);`);
+});
+
 test("a YP07 radio is read and written like an AR-5RM, once it is chosen", () => run(`
   await meet("themes");
   assert.equal(radioCertain(), false);
@@ -486,6 +492,41 @@ test("a YP07 radio is read and written like an AR-5RM, once it is chosen", () =>
   assert.match($("appsStatus").textContent, /Wrote and checked slots 1, 3/);
   port = new AnyRadio("plain");
   await assert.rejects(() => withLink(async () => {}), /still runs other firmware.*Nothing was written/s);
+  assert.deepEqual(port.changes, []);
+`));
+
+test("the UV-25 has the AR-5RM's apps, but its own firmware and its own version of the ones that send by themselves", () => run(`
+  const OWN = ["DIGITAL", "MORSE", "SERIAL", "SSTV"], all = {};
+  for (const id of ["ar5rm", "uv21r", "yp07", "uv25mod"]) { chooseRadio(id); all[id] = [bundledFirmware(), ...uiChoices()].map(f => fromBase64(f.b64)); }
+  const theirs = bundledApps("ar5rm"), mine = bundledApps("uv25mod");
+  assert.deepEqual(mine.map(a => a.name), theirs.map(a => a.name), "in the same order");
+  assert.deepEqual(mine.filter((a, i) => !sameBytes(a.bytes, theirs[i].bytes)).map(a => a.name).sort(), OWN);
+  chooseRadio("uv25mod");
+  assert.equal(uiChoices().length, 30);
+  for (const ui of uiChoices()) { await chooseUi(ui.id); assert.equal(firmwareChoice.madeFor, "uv25mod", ui.name); }
+  assert.equal(firmwareChoices().mine[0].sha, bundledFirmware().sha256);
+  assert.equal(profile().flash, "UV25NRF"); assert.match(profile().boot, /below PTT/); assert.ok(has("comesWithCps"));
+  for (const id of ["ar5rm", "uv21r", "yp07"]) for (const bytes of all[id]) await assert.rejects(() => chooseFirmware(bytes, "x.BF"), /made for the/);
+  for (const name of OWN) {
+    const [ours, other] = [mine, theirs].map(list => list.find(a => a.name === name).bytes);
+    chooseRadio("uv25mod"); assert.throws(() => addAppFile(other, name), /made for the AR-5RM/); addAppFile(ours, name);
+    for (const id of ["ar5rm", "yp07"]) { chooseRadio(id); assert.throws(() => addAppFile(ours, name), /made for the UV-25/); addAppFile(other, name); }
+  }
+  for (const id of ["ar5rm", "uv21r", "yp07", "uv5rm", "plus", "kestrel"]) { chooseRadio(id); for (const bytes of all.uv25mod) await assert.rejects(() => chooseFirmware(bytes, "x.BF"), /made for the UV-25/); }
+  chooseRadio("uv25"); await chooseFirmware(all.uv25mod[0], "x.BF"); assert.equal(firmwareChoice.madeFor, "uv25mod", "the same hardware");
+`));
+
+test("a UV-25 is read and written like an AR-5RM, once it is chosen", () => run(`
+  await meet("themes");
+  assert.equal(radioCertain(), false);
+  chooseRadio("uv25mod");
+  port = new AnyRadio("themes");
+  slotPlan[2] = "app:SSTV";
+  await runAppsAction("read");
+  await runAppsAction("write");
+  assert.match($("appsStatus").textContent, /Wrote and checked slots 1, 3/);
+  port = new AnyRadio("plain");
+  await assert.rejects(() => withLink(async () => {}), /it still runs other firmware.*Nothing was written/s);
   assert.deepEqual(port.changes, []);
 `));
 

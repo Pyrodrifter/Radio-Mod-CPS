@@ -1,0 +1,13 @@
+{
+  "id": "uv25mod",
+  "name": "UV-25",
+  "ui_firmware": "UV25_UI_{}.BF",
+  "release": {
+    "version": "0.3.1-uv25-test1",
+    "date": "2026-12-28",
+    "file": "UV25_UI_RETICLE.BF",
+    "commit": "6a8477d93d9e15073b476955fd32c1511dc47f4d",
+    "repo": "Pyrodrifter/AR-5RM-Radio-Mod",
+    "folder": "UV-25 Firmware/Firmware"
+  }
+}

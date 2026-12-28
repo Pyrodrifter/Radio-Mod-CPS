@@ -76,7 +76,8 @@ ten.
 |---|---|---|---|
 | **AR-5RM** | [AR-5RM Radio Mod](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod) | `5RHNRF` | Everything above |
 | **UV-21R NRF** | [UV-21R Radio Mod](https://github.com/Pyrodrifter/UV-21R-Radio-Mod) | `UV21NRF` | Everything above, with its own 21 apps |
-| **AR-5RM YP07 (test)** | [YP07 test version](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/yp07/YP07%20Firmware), not tried on a real radio yet | `5RHNRFB-YP07` | Same as the AR-5RM, without the SIGNAL and APRS RX apps |
+| **AR-5RM YP07 (test)** | [YP07 test version](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/YP07%20Firmware), not tried on a real radio yet | `5RHNRFB-YP07` | Same as the AR-5RM, without the SIGNAL and APRS RX apps |
+| **UV-25 with 30 UIs (test)** | [UV-25 test version](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware), not tried on a real radio yet | `UV25NRF` | Same as the AR-5RM |
 | **UV-5RM** | [UV-5RM Radio Mod](https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod) | `5RHNRFB-YP07` | Channels and bands, settings, side keys, startup picture and tone, quick messages, apps and firmware |
 | **UV-5RM PLUS** | [UV-5RM PLUS Radio Mod](https://github.com/jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod) | `5RHNRF` | Same as UV-5RM |
 | **UV-25** | [UV-25 Radio Mod](https://github.com/jakegarrett13-afk/UV-25-Radio-Mod) | `UV25NRF` | Same as UV-5RM |

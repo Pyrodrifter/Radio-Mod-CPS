@@ -335,6 +335,8 @@ pub struct Radio<'a> {
     gpiob: &'a pac::Gpiob,
     adc: adc::Adc<'a>,
     ptt_debouncer: debounce::Debouncer,
+    #[cfg(feature = "uv25")]
+    ptt_filter: debounce::PressFilter,
     cfg: ChannelConfig,
 
     sql_level: u8,
@@ -387,6 +389,8 @@ impl<'a> Radio<'a> {
             gpiob,
             adc: adc::Adc::new(adc_regs),
             ptt_debouncer: debounce::Debouncer::new(board::read_ptt(gpioa)),
+            #[cfg(feature = "uv25")]
+            ptt_filter: debounce::PressFilter::new(),
             cfg,
             sql_level: 3,
             tail_elimination: true,
@@ -491,7 +495,10 @@ impl<'a> Radio<'a> {
     /// Poll the hardware PTT line. Returns `Some(true)` on press,
     /// `Some(false)` on release, `None` when steady.
     pub fn poll_ptt(&mut self) -> Option<bool> {
-        self.ptt_debouncer.sample(board::read_ptt(self.gpioa))
+        let edge = self.ptt_debouncer.sample(board::read_ptt(self.gpioa));
+        #[cfg(feature = "uv25")]
+        let edge = self.ptt_filter.step(edge, crate::hal::uptime::now32());
+        edge
     }
 
     /// PTT shares PA10 with the cable's data line and the headset jack, so it
@@ -511,6 +518,8 @@ impl<'a> Radio<'a> {
     #[cfg(feature = "ar5rm-nrf")]
     pub fn rearm_ptt(&mut self) {
         self.ptt_debouncer = debounce::Debouncer::new(false);
+        #[cfg(feature = "uv25")]
+        self.ptt_filter.bounced(crate::hal::uptime::now32());
     }
 
     /// Raw PTT state, for power-on latch timing.
@@ -826,8 +835,11 @@ impl<'a> Radio<'a> {
         &mut self,
         syst: &mut SYST,
         debounce_ticks: u8,
+        real_only: bool,
     ) -> bool {
-        let am = cfg!(feature = "ar5rm-nrf")
+        // Squelch 0 plays everything, unless the caller needs a real signal.
+        let always = self.monitor || (self.sql_level == 0 && !real_only);
+        let am = cfg!(rf4819)
             && self.cfg.modulation == Modulation::Am;
         if self.am_riding {
             self.ride_am_gain(syst);
@@ -835,7 +847,7 @@ impl<'a> Radio<'a> {
         if !am
             && self.audio_open
             && self.fd6818.tail_detected(syst)
-            && !self.monitor
+            && !always
         {
             self.audio_open = false;
             self.sq_debounce = 0;
@@ -849,13 +861,13 @@ impl<'a> Radio<'a> {
             return false;
         }
 
-        #[cfg(feature = "ar5rm-nrf")]
+        #[cfg(rf4819)]
         let rssi_open = if am {
             self.fd6818.am_squelch_open(syst, self.sql_level, self.rssi_open)
         } else {
             self.fd6818.squelch_open(syst)
         };
-        #[cfg(not(feature = "ar5rm-nrf"))]
+        #[cfg(not(rf4819))]
         let rssi_open = self.fd6818.squelch_open(syst);
 
         // Deep AM modulation can look like noise for a moment, and a cut there is
@@ -878,8 +890,7 @@ impl<'a> Radio<'a> {
                 self.fd6818.subaudio_matched(syst)
             }
         };
-        let open = self.monitor
-            || ((rssi_open || (am && self.sql_level == 0)) && tone_ok);
+        let open = self.monitor || ((rssi_open || always) && tone_ok);
         if open != self.audio_open {
             self.sq_debounce += 1;
             if self.sq_debounce >= hold(self.audio_open) {
@@ -1006,8 +1017,9 @@ impl<'a> Radio<'a> {
             self.profile_when = when;
             self.fd6818.swap_profile(syst, &mut self.profile[4..], when);
         }
-        // On, unless a saved profile says otherwise.
-        if when == 2 && (!self.profile_on || self.profile[1] & 1 != 0) {
+        // On, unless a saved profile says otherwise. The gain steps are the FD6818's;
+        // the FD6818B has its own gain control for AM (`RXAGC_5_AM`).
+        if cfg!(rf4819) && when == 2 && (!self.profile_on || self.profile[1] & 1 != 0) {
             self.am_riding = true;
             self.fd6818.set_agc_fix(syst, Some(0));
             self.set_am_step(syst, 0);
@@ -1156,9 +1168,9 @@ impl<'a> Radio<'a> {
         self.fd6818.set_tx_band(syst);
         // The synthesizer settles before there is any power.
         delay::ms(syst, 2);
-        #[cfg(not(feature = "ar5rm-nrf"))]
+        #[cfg(not(rf4819))]
         self.fd6818.pa_enable(syst, self.cfg.power);
-        #[cfg(feature = "ar5rm-nrf")]
+        #[cfg(rf4819)]
         self.fd6818.pa_enable(syst, self.cfg.tx_freq_hz, self.cfg.power);
         self.tx_state = true;
         true
