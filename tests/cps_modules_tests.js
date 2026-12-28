@@ -842,7 +842,8 @@ test("every listed firmware is a fixed file the CPS knows the radio and checksum
 
 test("the list shows what fits the chosen radio, and keeps the rest apart", () => run(FILES + `
   const mine = id => { chooseRadio(id); return firmwareChoices().mine.map(f => f.id); };
-  assert.deepEqual(mine("uv25"), ["uv25"]);
+  assert.deepEqual(mine("uv25"), ["uv25", "uv25mod"], "the one that has run on a real radio first");
+  assert.deepEqual(mine("uv25mod"), ["uv25mod", "uv25"]);
   assert.deepEqual(mine("uv5rm").sort(), ["kestrel", "uv5rm", "yeti", "yp07"]);
   assert.deepEqual(mine("kestrel").sort(), ["kestrel", "uv5rm", "yeti", "yp07"], "the same radio, whatever it runs now");
   assert.deepEqual(mine("plus"), ["plus"]);

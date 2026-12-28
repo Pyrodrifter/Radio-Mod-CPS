@@ -49,7 +49,7 @@ screen. Turn it off again without pressing anything else.
 | `5RHNRF`, on a UV-5RM PLUS | **UV-5RM PLUS** |
 | `5RHNRFB-YP07` | **UV-5RM**, or **AR-5RM YP07 (test)** to be one of the first to try that version |
 | `UV21NRF`, on a board marked `BF_UV21_HD_V1.1` | **UV-21R NRF** |
-| `UV25NRF` | **UV-25** |
+| `UV25NRF` | **UV-25**, or **UV-25 with 30 UIs (test)** to be one of the first to try that version |
 | Anything else | Don't flash it |
 
 <details>
@@ -59,6 +59,8 @@ screen. Turn it off again without pressing anything else.
 - **AR-5RM:** v0.21 and v0.22 have been tested. A user reports that v0.17 works too.
 - **AR-5RM YP07 (test):** the AR-5RM firmware for the other radio chip. It has only run in a simulator, so **nobody has tried it
   on a real radio yet**. Coming from Kestrel? Empty its app slots 10 to 16 first. [Read more](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/yp07/YP07%20Firmware).
+- **UV-25 with 30 UIs (test):** the AR-5RM firmware for the UV-25. It has only run in a simulator, so **nobody has tried it on
+  a real radio yet**. [Read more](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/uv25/UV-25%20Firmware).
 - **UV-21R:** this name is sold with different boards inside. Only the one marked `BF_UV21_HD_V1.1` fits, with factory
   firmware `UV21NRF`. It has been tested on one radio, with `v0.07`.
 - **UV-5RM, PLUS and UV-25:** their firmware comes from [jakegarrett13-afk](https://github.com/jakegarrett13-afk). Yetifeng5RM
@@ -148,6 +150,7 @@ The **[guide](docs/GUIDE.md)** explains every page.
 | [AR-5RM](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod) | Everything, with 39 apps |
 | [UV-21R, NRF board](https://github.com/Pyrodrifter/UV-21R-Radio-Mod) | Everything, with its own 21 apps |
 | [AR-5RM YP07](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/yp07/YP07%20Firmware) | Everything, with 37 apps. **Test version, not tried on a real radio yet** |
+| [UV-25 with 30 UIs](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/uv25/UV-25%20Firmware) | Everything, with 39 apps. **Test version, not tried on a real radio yet** |
 | [UV-5RM](https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod), [PLUS](https://github.com/jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod), [UV-25](https://github.com/jakegarrett13-afk/UV-25-Radio-Mod) | Channels, bands, settings, keys, startup picture and tone, messages, apps, firmware |
 | [Yetifeng5RM](https://github.com/bryceroyal/Yetifeng5RM), [Kestrel](https://github.com/polystirenman/UV-5RM-Kestrel) | Most of the same |
 | [UV-5RH PRO](https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD), [UV-5R Mini](https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD) | Channels, bands and messages |
