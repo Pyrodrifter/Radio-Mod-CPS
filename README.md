@@ -111,6 +111,10 @@ Step 2 shows what fits your radio:
   then select **Open the file**. A ZIP doesn't need to be unpacked. [Beowulf](docs/GUIDE.md#beowulf) is here too, and is installed a little differently.
 - **Factory firmware:** puts back what the radio came with, where that has been published.
 
+<div align="center">
+<img src="docs/screenshots/factory.png" width="760" alt="Step 2 of the Firmware page with Looks, Other firmware and Factory firmware, showing Baofeng's own V0.22">
+</div>
+
 Then select **Continue to step 3**.
 
 ### 4. Put the radio in flash mode
@@ -136,7 +140,7 @@ cable until it's done.** If it stops partway, repeat steps 4 and 5.
 ### 6. Add the apps
 
 Flashing doesn't put any apps on the radio. When it shows its normal screen, open **Apps** and select **Read slots**. Choose an app for each slot, or **Standard nine** on an AR-5RM,
-YP07 or UV-21R, then select **Write apps**. For other radios, open the `.app` files from their own project.
+YP07, UV-21R or UV-25 with 30 UIs, then select **Write apps**. For other radios, open the `.app` files from their own project.
 
 <div align="center">
 <img src="docs/screenshots/apps.png" width="760" alt="Choosing an app for each of the nine slots">
@@ -145,7 +149,8 @@ YP07 or UV-21R, then select **Write apps**. For other radios, open the `.app` fi
 ### 7. Before you transmit
 
 - **Fit an antenna or a dummy load.** On a UV-21R, also unplug the cable first.
-- **Turn transmit on:** on the AR-5RM, YP07 and UV-21R it starts switched off. Set `TXINH` to `OFF` in the **SETTINGS** app.
+- **Transmit is on from the first start** on the AR-5RM, YP07, UV-21R and UV-25 with 30 UIs. If PTT shows `TX PROHIBITED`, set `TXINH` to `OFF`
+  in the **SETTINGS** app. It can still be on from an AR-5RM version before v0.2.2 or a UV-21R version before v1.0.3.
 - **You're responsible for what you transmit.** Most frequencies need a license.
 
 **Updating later:** repeat steps 3 to 5. Your channels, settings and apps stay on the radio.

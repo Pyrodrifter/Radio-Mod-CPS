@@ -135,7 +135,7 @@
           <p data-for="plus"><strong><code>5RHNRF</code> on a UV-5RM PLUS:</strong> choose <b>UV-5RM PLUS</b> in BaoForge. Its firmware comes from jakegarrett13-afk. The AR-5RM shows the same ID but needs different firmware.</p>
           <p data-for="yp07"><strong><code>5RHNRFB-YP07</code>:</strong> choose <b>UV-5RM</b> in BaoForge. <b>AR-5RM YP07 (test)</b> is also for this radio, but it has only run in a simulator. Nobody has tried it on a real radio yet, and if you come from Kestrel, empty app slots 10 to 16 first. <a href="https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/YP07%20Firmware">Read about the test version</a>.</p>
           <p data-for="uv21r"><strong><code>UV21NRF</code>:</strong> choose <b>UV-21R NRF</b> in BaoForge, but only if the circuit board is marked <code>BF_UV21_HD_V1.1</code>. The UV-21R is sold with different boards inside, and the others don't fit. Tested on one radio, with factory firmware v0.07.</p>
-          <p data-for="uv25"><strong><code>UV25NRF</code>:</strong> choose <b>UV-25</b> in BaoForge. Its firmware comes from jakegarrett13-afk.</p>
+          <p data-for="uv25"><strong><code>UV25NRF</code>:</strong> choose <b>UV-25</b> in BaoForge. Its firmware comes from jakegarrett13-afk. <b>UV-25 with 30 UIs (test)</b> is also for this radio. It is a test version of the AR-5RM's firmware, and has run on one real UV-25. <a href="https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware">Read about the test version</a>.</p>
           <p data-for="other"><strong>Something else:</strong> open BaoForge and answer <b>Which radio do you have?</b> It knows more radios than this list. If it doesn't know yours, don't flash it.</p>
         </div>
       </li>
@@ -147,7 +147,7 @@
       <li data-flash>
         <h3>Choose the firmware</h3>
         <p data-for="ar5rm uv21r">Select <b>Use this UI</b> under the look you like. You can change it later by flashing again.</p>
-        <p data-for="plus yp07 uv25">Select <b>Use</b> next to the firmware. For the YP07 test version, select <b>Use this UI</b> under the look you like.</p>
+        <p data-for="plus yp07 uv25">Select <b>Use</b> next to the firmware. For the YP07 and UV-25 test versions, select <b>Use this UI</b> under the look you like.</p>
       </li>
       <li data-flash>
         <h3>Put the radio in flash mode</h3>
@@ -163,13 +163,13 @@
       <li data-flash>
         <h3>Add the apps</h3>
         <p>Flashing doesn't put any apps on the radio. When it shows its normal screen, open <b>Apps</b> and select <b>Read slots</b>. Choose an app for each slot, then select <b>Write apps</b>.</p>
-        <p data-for="ar5rm uv21r yp07">On the AR-5RM, YP07 test version and UV-21R, <b>Standard nine</b> fills all the slots for you.</p>
-        <p data-for="plus yp07 uv25">For the UV-5RM, PLUS and UV-25, open the <code>.app</code> files from their own project.</p>
+        <p data-for="ar5rm uv21r yp07 uv25">On the AR-5RM, the UV-21R and the YP07 and UV-25 test versions, <b>Standard nine</b> fills all the slots for you.</p>
+        <p data-for="plus yp07 uv25">For the UV-5RM, PLUS and UV-25 firmware from jakegarrett13-afk, open the <code>.app</code> files from its own project.</p>
       </li>
       <li data-flash>
         <h3>Before you transmit</h3>
         <p>Fit an antenna or a dummy load. <span data-for="uv21r">On a UV-21R, also unplug the cable first.</span></p>
-        <p data-for="ar5rm uv21r yp07">On the AR-5RM, YP07 test version and UV-21R, transmit starts switched off. Set <code>TXINH</code> to <code>OFF</code> in the <b>SETTINGS</b> app.</p>
+        <p data-for="ar5rm uv21r yp07 uv25">On the AR-5RM, the UV-21R and the YP07 and UV-25 test versions, transmit is on from the first start. If the radio says <code>TX PROHIBITED</code>, set <code>TXINH</code> to <code>OFF</code> in the <b>SETTINGS</b> app.</p>
         <p>You're responsible for what you transmit. Most frequencies need a license.</p>
       </li>
     </ol>
@@ -186,6 +186,7 @@
         <tr><th scope="row"><a href="https://github.com/Pyrodrifter/AR-5RM-Radio-Mod">AR-5RM</a></th><td>Everything</td></tr>
         <tr><th scope="row"><a href="https://github.com/Pyrodrifter/UV-21R-Radio-Mod">UV-21R, NRF board</a></th><td>Everything, with its own apps</td></tr>
         <tr><th scope="row"><a href="https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/YP07%20Firmware">AR-5RM YP07</a></th><td>Everything. A test version that nobody has tried on a real radio yet</td></tr>
+        <tr><th scope="row"><a href="https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware">UV-25 with 30 UIs</a></th><td>Everything. A test version that has run on one real UV-25</td></tr>
         <tr><th scope="row"><a href="https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod">UV-5RM</a>, <a href="https://github.com/jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod">UV-5RM PLUS</a>, <a href="https://github.com/jakegarrett13-afk/UV-25-Radio-Mod">UV-25</a></th><td>Channels, bands, settings, side keys, startup picture and tone, messages, apps and firmware</td></tr>
         <tr><th scope="row"><a href="https://github.com/bryceroyal/Yetifeng5RM">Yetifeng5RM</a>, <a href="https://github.com/polystirenman/UV-5RM-Kestrel">Kestrel</a></th><td>Most of the same</td></tr>
         <tr><th scope="row"><a href="https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD">UV-5RH PRO</a>, <a href="https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD">UV-5R Mini</a></th><td>Channels, bands, messages and firmware. Nobody has flashed a real one with it yet</td></tr>
@@ -193,7 +194,7 @@
       </tbody>
     </table>
   </div>
-  <p><strong>What has been tried on real radios:</strong> reading and installing apps on an AR-5RM, and flashing and programming a UV-21R that already ran custom firmware. Everything else, the factory backup included, has only been tested against simulated radios. Read the radio and save a backup first.</p>
+  <p><strong>What has been tried on real radios:</strong> reading and installing apps on an AR-5RM, and flashing and programming a UV-21R that already ran custom firmware. The UV-25 version with 30 UIs has run on one real UV-25. Everything else, the factory backup included, has only been tested against simulated radios. Read the radio and save a backup first.</p>
 </section>
 
 <section class="wide get" id="get">
@@ -203,7 +204,7 @@
     <div><dt><a href="https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest/download/BaoForge.html">Download the file</a></dt><dd>One HTML file that works offline. Open it in Chrome or Edge.</dd></div>
     <div><dt><a href="https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest">Get the Windows app</a></dt><dd>Extract the ZIP and start BaoForge.exe. It isn't signed, so Windows may warn you the first time.</dd></div>
   </dl>
-  <p>The newest version is {{VERSION}}, from {{DATE}}.</p>
+  <p>The file and the Windows app are version {{VERSION}}, from {{DATE}}. This site can be ahead of them: use it for anything here that they don't have yet.</p>
 </section>
 
 <footer>

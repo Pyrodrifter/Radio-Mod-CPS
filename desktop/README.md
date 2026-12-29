@@ -2,6 +2,8 @@
 
 One Windows app for the AR-5RM, the UV-21R and the [other radios](../README.md#radios). It's the same program as `BaoForge.html`, runs locally, and includes its own Electron runtime.
 
+> **The app to download is version 0.3.4.** The three flashing steps, factory firmware, Beowulf and the UV-25 with 30 UIs are newer. Until the next release, use [BaoForge on its website](https://pyrodrifter.github.io/Radio-Mod-CPS/app/) for those.
+
 ## Open the app
 
 Download the Windows x64 ZIP from the [newest release](https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest), extract all of it and run `BaoForge.exe` from the extracted folder. Connect the programming cable with the radio on its normal screen. Choose your radio at the top, then **Read radio**, select the programming cable, then choose **Connect**. Use **Change port** when swapping cables.
