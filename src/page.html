@@ -1478,7 +1478,7 @@ dialog .grid { margin-top: 14px; }
       </section>
       </div>
       <p id="firmwareMissing" class="strip" hidden>Firmware is not included in this build.</p>
-      <input type="file" id="fwFile" accept=".bf,.BF" class="hidden" aria-label="Choose firmware">
+      <input type="file" id="fwFile" accept=".bf,.BF,.kdhx,.bin,.ufw,.dat,.zip" class="hidden" aria-label="Choose firmware">
     </section>
 
     <section class="page" id="page-updates" aria-labelledby="updatesTitle" hidden>
@@ -5128,7 +5128,7 @@ else {
   render();
 }
 refreshControls();
-showPage("channels");
+showPage(profile().pages[0]);
 
 /* New versions of BaoForge. Nothing is contacted unless this was switched on. */
 $("selfAuto").addEventListener("change", () => {

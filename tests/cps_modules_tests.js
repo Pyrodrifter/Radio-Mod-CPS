@@ -834,9 +834,9 @@ test("every listed firmware is a fixed file the CPS knows the radio and checksum
   assert.ok(FIRMWARE_FILES.length >= 7);
   for (const f of FIRMWARE_FILES) {
     assert.equal(KNOWN_FIRMWARE[f.sha]?.[0], f.id, f.name);
-    assert.match(firmwareUrl(f), /^https:\\/\\/raw\\.githubusercontent\\.com\\/[\\w.-]+\\/[\\w.-]+\\/[0-9a-f]{40}\\/[^ ]+\\.BF$/, f.name);
-    assert.match(f.file, /^[a-z0-9][\\w-]*(\\.[\\w-]+)*\\.BF$/i, "the desktop app must accept the file name");
-    assert.ok(f.size > 50000 && f.size <= UP_MAX.firmware, f.name);
+    assert.match(firmwareUrl(f), /^https:\\/\\/raw\\.githubusercontent\\.com\\/[\\w.-]+\\/[\\w.-]+\\/[0-9a-f]{40}\\/[^ ]+\\.(BF|bin|ufw|dat)$/, f.name);
+    assert.match(f.file, /^[a-z0-9][\\w-]*(\\.[\\w-]+)*\\.(BF|bin|ufw|dat)$/i, "the desktop app must accept the file name");
+    assert.ok(f.size > 50000 && f.size <= 600000, f.name);
   }
 `));
 

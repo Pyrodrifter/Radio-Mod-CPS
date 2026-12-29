@@ -65,7 +65,7 @@ const SLOT_BACKUP_MAGIC = "SLOTBAK1";
 let slotState = null;          // what the radio held at the last read: [{ name, size, hash, empty, unknown }]
 let slotPlan = Array(SLOT_COUNT).fill("keep");   // "keep" | "empty" | "app:NAME" | "backup"
 let slotBackups = {};          // slot -> 32 KB image loaded from a backup file
-let firmwareChoice = null;     // { label, bytes, sha, region }
+let firmwareChoice = null;     // { label, bytes, sha, image, madeFor, known, factory, then }
 let stagedApps = [];           // downloaded apps waiting for a slot read to know where they go
 
 const fromBase64 = text => Uint8Array.from(atob(text), ch => ch.charCodeAt(0));
@@ -451,18 +451,49 @@ function firmwareFacts(facts) {
     Object.assign(document.createElement("dd"), { textContent: value, className: name === "SHA-256" ? "mono" : "" })]));
 }
 
+/* The kind of file the radio takes, by what its files end in. */
+const imageKind = () => profile().image ?? "bf";
+/* Where one project publishes a file for each board, its name says which one. */
+const namedFor = name => Object.keys(RADIOS).find(id => RADIOS[id].fileName?.test(name));
+
+/* A download may be a ZIP: finds the one file in it that is for this radio. */
+async function openFirmwareFile(bytes, name) {
+  if (!isZip(bytes)) return { bytes, name };
+  const short = path => path.split(/[\\/]/).at(-1), { ext } = IMAGES[imageKind()], own = profile().fileName;
+  const inside = zipEntries(bytes).filter(e => e.size <= 1 << 20 && e.name.toLowerCase().endsWith("." + ext.toLowerCase()) && !/^__MACOSX/.test(e.name));
+  const files = [];
+  for (const entry of inside) files.push({ name: short(entry.name), bytes: await entry.read() });
+  for (const file of files) file.madeFor = madeForRadio(await sha256Hex(file.bytes));
+  const known = files.filter(file => file.madeFor && fitsRadio(file.madeFor));
+  const fit = known.length ? known : files.filter(file => !file.madeFor && (!own || own.test(file.name)));
+  if (!fit.length) throw new Error(`There is no firmware for the ${profile().name} in ${name}.`);
+  if (fit.length > 1) throw new Error(`${name} holds more than one file for this radio: ${fit.map(file => file.name).join(", ")}. Unpack it and open the one you want.`);
+  return fit[0];
+}
+
 async function chooseFirmware(bytes, label) {
-  const region = parseBf(bytes);
+  const image = parseFirmware(bytes, imageKind());
   const sha = await sha256Hex(bytes);
-  const [madeFor, name] = KNOWN_FIRMWARE[sha] ?? [];
+  const [, name, more = {}] = KNOWN_FIRMWARE[sha] ?? [], madeFor = madeForRadio(sha), named = name ? undefined : namedFor(label);
   if (madeFor && !fitsRadio(madeFor)) {
     throw new Error(`${label} is ${name}, made for the ${RADIOS[madeFor].name}. The CPS is set to ${profile().name}. The wrong firmware can stop a radio from working, so it wasn't kept.`);
   }
-  firmwareChoice = { label, bytes, sha, region, madeFor };
+  if (named && named !== radioId()) {
+    throw new Error(`By its name, ${label} is for the ${RADIOS[named].name}. The CPS is set to ${profile().name}. The wrong firmware can stop a radio from working, so it wasn't kept.`);
+  }
+  firmwareChoice = { label, bytes, sha, image, madeFor, known: Boolean(name), factory: Boolean(more.factory), then: more.then ?? "" };
   $("fwReady").checked = false;          // the check is for this file, not the one before it
   renderFirmwareList();
-  firmwareFacts({ "Ready to flash": label, ...(name ? { Recognized: `${name[0].toUpperCase()}${name.slice(1)}` } : {}), Size: `${bytes.length.toLocaleString()} bytes in ${Math.ceil(region.length / BOOT_CHUNK)} packets`, "SHA-256": sha });
+  firmwareFacts({ "Ready to flash": label, ...(name ? { Recognized: `${name[0].toUpperCase()}${name.slice(1)}` } : {}), Size: `${bytes.length.toLocaleString()} bytes in ${firmwareBlocks(image)} packets`, "SHA-256": sha });
   refreshAppsControls();
+}
+/* A file the user chose, on its own or in a ZIP. */
+async function openFirmware(bytes, name) {
+  const file = await openFirmwareFile(bytes, name);
+  await chooseFirmware(file.bytes, file.name);
+  const { known } = firmwareChoice;
+  appsStatus(known ? `${file.name} is ready to flash.`
+    : `BaoForge doesn't know this file, so it can't tell which radio it's for. Flash ${file.name} only if its project says it's for the ${profile().name}.`, known ? "ok" : "warn");
 }
 
 const bundledFirmware = () => BUNDLED_FIRMWARE[radioId()] ? JSON.parse(BUNDLED_FIRMWARE[radioId()]) : null;
@@ -598,7 +629,7 @@ function showBundledFirmware() {
 /* ---------- firmware to download ---------- */
 async function getFirmwareFile(item, status) {
   status(`Downloading ${item.name} from GitHub…`);
-  const bytes = await upFetch(firmwareUrl(item), { limit: UP_MAX.firmware, onProgress: size => progress(size / item.size) });
+  const bytes = await upFetch(firmwareUrl(item), { limit: item.size, onProgress: size => progress(size / item.size) });
   if (bytes.length !== item.size || await sha256Hex(bytes) !== item.sha) throw new Error(`${item.name} doesn't match the file this CPS knows, so it wasn't kept.`);
   return bytes;
 }
@@ -657,17 +688,19 @@ async function runAppsAction(kind) {
     $("flashedNext").hidden = true;
     try {
       needCertain();
-      appsStatus(`Flashing ${firmwareChoice.label}. Don't touch the radio or the cable.`);
-      const packets = await flashFirmware(await getPort(), firmwareChoice.region, f => { started = true; progress(f); });
+      const { image, then, factory } = firmwareChoice, now = profile(), apps = now.pages.includes("apps") && !factory;
+      appsStatus(now.wakes ? "Looking for the radio…" : `Flashing ${firmwareChoice.label}. Don't touch the radio or the cable.`);
+      const packets = await flashFirmware(await getPort(), image, f => { started = true; progress(f); },
+        { keys: now.boot, wake: now.wakes ? { look: 8000, find: 150000, every: 30 } : null, onStatus: text => appsStatus(text) });
       $("fwReady").checked = false;
       firmwareChoice.note = "";
       const { madeFor } = firmwareChoice, other = madeFor && madeFor !== radioId();
       if (other) { chooseRadio(madeFor); savedRadio(madeFor); }
-      appsStatus(`Firmware written (${packets} packets) and the radio is restarting. ${other ? `The CPS is now set to ${profile().name}. ` : ""}When it shows its normal screen, open the Apps page and read the slots.`, "ok");
-      $("flashedNext").hidden = false;
-      $("flashedNext").scrollIntoView?.({ block: "center" });
+      appsStatus(`Firmware written (${packets} packets) and the radio is restarting. ${other ? `The CPS is now set to ${profile().name}. ` : ""}${then || (apps ? "When it shows its normal screen, open the Apps page and read the slots." : "Wait for its normal screen.")}`, "ok");
+      $("flashedNext").hidden = !apps;
+      if (apps) $("flashedNext").scrollIntoView?.({ block: "center" });
     } catch (error) {
-      appsStatus(describeError(error) + (started ? " The firmware is incomplete. The radio is still in its bootloader, so flash it again." : ""), "err");
+      appsStatus(describeError(error) + (started ? " The firmware is incomplete, so the radio won't start normally yet. It can still be flashed: do the steps again." : ""), "err");
     } finally { setBusy(false); }
     return;
   }
@@ -806,8 +839,7 @@ function wireApps() {
   $("uiColors").addEventListener("change", e => { uiColors = e.target.value; renderUiChoices(); });
   $("fwPick").addEventListener("click", () => $("fwFile").click());
   onFile("fwFile", appsStatus, async file => {
-    await chooseFirmware(new Uint8Array(await file.arrayBuffer()), file.name);
-    appsStatus(`Using ${file.name}. Compare its SHA-256 with the one published for it before flashing.`, "warn");
+    await openFirmware(new Uint8Array(await file.arrayBuffer()), file.name);
   });
   $("slotsNone").addEventListener("click", () => presetSlots([]));
   $("slotsStandard").addEventListener("click", () => presetSlots(standardApps()));

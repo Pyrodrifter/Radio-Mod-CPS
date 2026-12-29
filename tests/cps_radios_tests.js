@@ -178,7 +178,7 @@ test("a lost or garbled reply is never taken for an answer", () => run(`
 /* ---------- what each one can do ---------- */
 test("each radio offers only the pages its firmware has", () => run(`
   const pages = Object.fromEntries(Object.entries(RADIOS).map(([id, r]) => [id, r.pages]));
-  for (const id in pages) { assert.ok(pages[id].includes("channels") && pages[id].includes("updates")); for (const p of pages[id]) assert.ok(PAGES[p], p); }
+  for (const id in pages) { assert.ok(pages[id].includes(RADIOS[id].flashOnly ? "firmware" : "channels") && pages[id].includes("updates")); for (const p of pages[id]) assert.ok(PAGES[p], p); }
   assert.equal(pages.ar5rm.length, Object.keys(PAGES).length);
   for (const id of ["uv5rm", "plus", "uv25"]) {
     for (const p of ["settings", "keys", "appearance", "tone", "drafts", "apps"]) assert.ok(pages[id].includes(p), id + " " + p);
@@ -196,7 +196,7 @@ test("each radio offers only the pages its firmware has", () => run(`
 `));
 
 test("apps and firmware have a page each, on the same radios", () => run(`
-  for (const [id, r] of Object.entries(RADIOS)) assert.equal(r.pages.includes("apps"), r.pages.includes("firmware"), id);
+  for (const [id, r] of Object.entries(RADIOS)) if (!r.flashOnly && !["rhpro", "mini"].includes(id)) assert.equal(r.pages.includes("apps"), r.pages.includes("firmware"), id);
   showPage("apps");
   assert.equal($("page-apps").hidden, false); assert.equal($("page-firmware").hidden, true);
   showPage("firmware");
@@ -381,7 +381,7 @@ test("apps aren't written while it's unsure which radio this is", () => run(`
 test("known firmware files are held to their radio, and flashing needs a chosen one", () => run(`
   const bundled = bundledFirmware(), bytes = fromBase64(bundled.b64);
   assert.equal(KNOWN_FIRMWARE[bundled.sha256][0], "ar5rm", "the bundled baseline is in the list");
-  for (const [sha, [id, name]] of Object.entries(KNOWN_FIRMWARE)) assert.ok(/^[0-9a-f]{64}$/.test(sha) && RADIOS[id].flash && name);
+  for (const [sha, [id, name]] of Object.entries(KNOWN_FIRMWARE)) assert.ok(/^[0-9a-f]{64}$/.test(sha) && (RADIOS[id].flash || RADIOS[id].check) && name);
   chooseRadio("uv25");
   await assert.rejects(() => chooseFirmware(bytes, "baseline.BF"), /AR-5RM.*UV-25/s);
   assert.equal(firmwareChoice, null);

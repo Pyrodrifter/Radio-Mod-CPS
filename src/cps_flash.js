@@ -66,6 +66,47 @@ async function sha256Hex(bytes) {
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+/* ---------- ZIP files ---------- */
+/* What a ZIP's own list says is in it: [{ name, size, read }]. read() unpacks one file and checks it. */
+const isZip = bytes => bytes.length > 22 && bytes[0] === 0x50 && bytes[1] === 0x4B && (bytes[2] === 3 || bytes[2] === 5);
+const crcTable = Uint32Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? n >>> 1 ^ 0xEDB88320 : n >>> 1; return n >>> 0; });
+const crc32 = bytes => { let c = 0xFFFFFFFF; for (const b of bytes) c = crcTable[(c ^ b) & 255] ^ c >>> 8; return ~c >>> 0; };
+function zipEntries(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), hurt = () => new Error("That ZIP is damaged. Download it again.");
+  let end = bytes.length - 22;
+  while (end >= Math.max(0, bytes.length - 22 - 0xFFFF) && view.getUint32(end, true) !== 0x06054B50) end--;
+  if (end < 0 || view.getUint32(end, true) !== 0x06054B50) throw hurt();
+  const entries = [];
+  let at = view.getUint32(end + 16, true);
+  for (let n = view.getUint16(end + 10, true); n > 0; n--) {
+    if (at + 46 > end || view.getUint32(at, true) !== 0x02014B50) throw hurt();
+    const [flags, method] = [view.getUint16(at + 8, true), view.getUint16(at + 10, true)];
+    const [crc, packed, size] = [16, 20, 24].map(o => view.getUint32(at + o, true));
+    const [nameLength, extra, comment] = [28, 30, 32].map(o => view.getUint16(at + o, true)), local = view.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength));
+    entries.push({ name, size, async read() {
+      if (flags & 1) throw new Error(`${name} is locked with a password.`);
+      if (local + 30 > bytes.length || view.getUint32(local, true) !== 0x04034B50) throw hurt();
+      const from = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true), data = bytes.subarray(from, from + packed);
+      let out;
+      if (method === 0) out = data.slice();
+      else if (method === 8) {
+        out = new Uint8Array(size);
+        const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+        let filled = 0;
+        try {
+          for (let part; !(part = await reader.read()).done; filled += part.value.length) out.set(part.value, filled);
+        } catch { throw hurt(); }                   // broken, or longer than the list says
+        if (filled !== size) throw hurt();
+      } else throw new Error(`${name} is packed in a way BaoForge can't open. Unpack the ZIP and open the file itself.`);
+      if (out.length !== size || crc32(out) !== crc) throw hurt();
+      return out;
+    } });
+    at += 46 + nameLength + extra + comment;
+  }
+  return entries;
+}
+
 /* ---------- the KDH loader (same protocol as flash_bf.py) ---------- */
 function bootFrame(cmd, args, data = new Uint8Array(0)) {
   const body = new Uint8Array(4 + data.length);

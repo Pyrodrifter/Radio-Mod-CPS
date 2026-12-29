@@ -49,7 +49,11 @@ const KESTREL_SETTINGS = settingsLike({
 
 const TWO_KEYS = "Hold both small side buttons next to PTT, not PTT itself, and turn the radio on. Keep holding until the screen is black.";
 const UV25_KEYS = "Hold both side buttons below PTT and turn the radio on. Keep holding until the screen is black.";
-/* has: what the page shows for it (see data-has in the page). flash: the hardware ID its firmware is made for. */
+const F8HP_KEYS = "Turn the volume up fully. Hold the top and bottom side buttons, not PTT itself, and turn the radio on. The screen stays black. Push the cable's plug in firmly.";
+const FLASH_ONLY = { layout: "uv5rm", pages: ["firmware", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: [], flashOnly: true };
+/* has: what the page shows for it (see data-has in the page). flash: the hardware ID its firmware is made for.
+   image: the kind of file it takes, see IMAGES (a .BF if not given). fileName: how its files are named, where a project publishes
+   files for several boards together. */
 const RADIOS = {
   ar5rm: { name: "AR-5RM", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
     flash: "5RHNRF", boot: TWO_KEYS,
@@ -81,6 +85,16 @@ const RADIOS = {
     flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, has: ["bands", "quick", "yetiThemes", "sideKey2", "bandShort", "drawing"] },
   kestrel: { name: "Kestrel", layout: "kestrel", pages: pagesWithout("appearance", "tone", "drafts", "watch", "satellite", "picture"), keys: KESTREL_KEYS,
     settings: KESTREL_SETTINGS, slots: 16, abi: APP_ABI, flash: "5RHNRF B or 5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, has: ["bands", "sideKey2", "drawing"] },
+  /* Radios this CPS only flashes. Channels and settings are for the tools of the firmware's own project. */
+  uv5rmnrf: { ...FLASH_ONLY, name: "UV-5RM NRF (test)", flash: "5RHNRF", boot: TWO_KEYS },
+  rhbk: { ...FLASH_ONLY, name: "UV-5RM or UV-5RH BK (test)", flash: "5RHBK", boot: TWO_KEYS },
+  gm5rh: { ...FLASH_ONLY, name: "GM-5RH (test)", flash: "5RHL", boot: "Hold the two small side buttons below PTT, not PTT itself, and turn the radio on. Keep holding for about 3 seconds. The screen stays black." },
+  f8hp: { ...FLASH_ONLY, name: "BF-F8HP Pro NRF (test)", flash: "NRF, without a B after it", image: "kdhx", fileName: /NRF_ONLY/i, boot: F8HP_KEYS },
+  f8hpb: { ...FLASH_ONLY, name: "BF-F8HP Pro NRFB (test)", flash: "NRFB", image: "kdhx", fileName: /NRFB_ONLY/i, boot: F8HP_KEYS },
+  uv25plus: { ...FLASH_ONLY, name: "UV-25 Plus (test)", image: "kdhx", fileName: /UV.?25.?(PRO|PLUS)/i,
+    check: "Check that it is a UV-25 Plus or UV-25 Pro, the one with GPS. A UV-25 without GPS needs other firmware.",
+    boot: "Hold the two small buttons below PTT and turn the radio on. It is ready when the bar above the speaker is green and the screen is black." },
+  uv32: { ...FLASH_ONLY, name: "UV-32 (test)", image: "bin", wakes: true, check: "Check the label: it must say UV-32." },
   rhpro: { name: "UV-5RH PRO", layout: "rhpro", pages: ["channels", "drafts", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"] },
   mini: { name: "UV-5R Mini", layout: "mini", pages: ["channels", "drafts", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"] },
 };
@@ -164,7 +178,7 @@ function forgetRadio() {
     showBundledFirmware();
   }
   modules.updates?.radioChanged?.();
-  if (!profile().pages.includes(page)) showPage("channels");
+  if (!profile().pages.includes(page)) showPage(profile().pages[0]);
 }
 
 function chooseRadio(id) {
@@ -479,7 +493,8 @@ function renderYetiThemes() {
 }
 
 /* ---------- firmware this CPS recognizes ---------- */
-/* SHA-256 of the .BF files the projects publish, so one for another radio is caught before it is flashed. */
+/* SHA-256 of the files the projects publish, so one for another radio is caught before it is flashed. After the radio and the
+   name: factory, for Baofeng's own; also, other radios it fits; then, what to do once it is on the radio. */
 const KNOWN_FIRMWARE = {
   /* __UV21R_KNOWN__ */
   /* __YP07_KNOWN__ */
@@ -501,6 +516,21 @@ const KNOWN_FIRMWARE = {
   "a93d1648a4d577f7b903ae4a7f5113e963056c07aa0b0c45b48daf412fcaa1b8": ["uv25", "UV-25 Radio Mod v0.10"],
   "c394974b099bdd9e02d6ff4a3226243778720e1b4314ecf53b0e2ef79556ae25": ["yeti", "Yetifeng5RM"],
   "fca8dae24b6978426ba507f0572046f00d693115588345446037317fa0ee70da": ["kestrel", "Kestrel"],
+  "628d194c66d4ba94fca012968664dfbe09331d48d0d2552140d134de35663eac": ["ar5rm", "Baofeng's factory firmware V0.22", { factory: true, also: ["uv5rmnrf"] }],
+  "2b9aa883196cbc57c12e1ec5b62ccd062dc589253d5cfacb50eef6faec171441": ["rhbk", "Baofeng's factory firmware V0.14", { factory: true }],
+  "db58ac9be488032ee7c3e0ea9283f17239df1e018a1095c2514541c38bb8602b": ["rhbk", "Baofeng's factory firmware V0.13", { factory: true }],
+  "575a1a4deb551d242f88aad597196c8b84bc336e799ff14ef62190ae7d9ba61c": ["rhbk", "Baofeng's factory firmware V0.12", { factory: true }],
+  "d46830b56cfba51100f7ad91b5ec9895dca5ccce13320565476e8a063bd1b4bc": ["rhbk", "Baofeng's factory firmware V0.11", { factory: true }],
+  "376c93ee3ae1462a77c3a2c84ada3a780a6e9dee551f2f1aca4e15714b545664": ["uv5rmnrf", "Baofeng's UV-5RH factory firmware V0.14", { factory: true }],
+  "e9680597d870ebf71ff823c99f7080f10388b089a3be69a01a2adf2ffa920759": ["uv5rmnrf", "Baofeng's UV-5RH factory firmware V0.13", { factory: true }],
+  "ecc0eb191b2303a04bb2a9217e9cbe3fe83f525c0110be8a6b01c7a088253129": ["gm5rh", "Baofeng's UV-5RH L factory firmware V0.07, which turns a GM-5RH into a UV-5RH", { factory: true }],
+  "803be8b35b25e4cd736928e6973a13251a4d2a4ad34e90f1f4d6a23dd47041a4": ["rhbk", "CYBER-5RH v4.9"],
+  "0345d729fa78198ff2105b9621efb1c3405f16b7428d67129ea6210863034075": ["uv32", "WaveX 9.4"],
+  "5effed18379c734a166c970737acbffc26e2559307ee59068165aef8dbe77170": ["uv32", "Baofeng's factory firmware Ver0.30",
+    { factory: true, then: "Unplug the cable and take the battery out for 10 seconds before you use it." }],
+  "4a9277a57bf148a18900d4dd245ed774232f9bdd8cd58984792b86b974753a43": ["uv25plus", "SHTF 1.5, step 1 of 2",
+    { then: "That was step 1 of 2. Wait until the radio shows DONE, put it in flash mode again, and flash the step 2 file. It doesn't work without it." }],
+  "50beef47b17bfdb9eb649e614aa0aa400491a4866d32f29bca350306d1899578": ["uv25plus", "SHTF 1.5, step 2 of 2"],
 };
 /* Firmware the CPS can download. Each is one exact file: the commit fixes which, and size and SHA-256 are checked, so
    a project's later change can't slip in unseen. To offer a newer one, update its line here and in KNOWN_FIRMWARE. */
@@ -529,15 +559,81 @@ const FIRMWARE_FILES = [
   { id: "uv25", name: "UV-25 Radio Mod v0.14", by: "jakegarrett13-afk", date: "2026-12-20", about: "The UV-5RM firmware, built for the UV-25.",
     file: "UV-25_firmware_v0.14.BF", size: 60152, sha: "f79b8b11313eaf4532dc3154c3d847443dd19b6b30d4749b2f18631723e29bba",
     repo: "jakegarrett13-afk/UV-25-Radio-Mod", commit: "52e66a4fa4a3b4f3d4599f020243260f0b258727", path: "builds/UV-25_firmware_v0.14.BF" },
+  { id: "uv32", name: "WaveX 9.4", by: "uv32-wavex", about: "New screens, repeaters, satellites, a waterfall and more. It transmits on the US ham bands and GMRS only. Its own site puts channels on the radio.",
+    file: "wavex-uv32-9.4.bin", size: 122768, sha: "0345d729fa78198ff2105b9621efb1c3405f16b7428d67129ea6210863034075",
+    repo: "uv32-wavex/wavex-uv32", commit: "0463390506746fd77958dd9b52572046c4eb5f50", path: "firmware/wavex-uv32-9.4.bin" },
+  /* Baofeng's own. None of it is in this CPS: it comes from where it is published. */
+  { id: "ar5rm", factory: true, name: "Factory firmware V0.22", by: "Baofeng", about: "Makes the radio what it was when new, for one that shows 5RHNRF without a B. Read out of a UV-5RM.",
+    file: "Baofeng_UV-5RM_5RHNRF_V0.22.BF", size: 65552, sha: "628d194c66d4ba94fca012968664dfbe09331d48d0d2552140d134de35663eac",
+    repo: "KaraZajac/baofeng-5rhnrf-stock", commit: "00fb12a0e8f9103b2bf0a918954355213dedf583", path: "Baofeng_UV-5RM_5RHNRF_V0.22.BF" },
+  { id: "rhbk", factory: true, name: "Factory firmware V0.14", by: "Baofeng", date: "2023-11-23", about: "Baofeng's update file for radios that show 5RHBK.",
+    file: "5RH_BK_V0.14_231123.BF", size: 61276, sha: "2b9aa883196cbc57c12e1ec5b62ccd062dc589253d5cfacb50eef6faec171441",
+    repo: "amoxu/Baofeng-UV-5RM-5RH-RE", commit: "cc03870e0e29d9ded34a55d907d00167e8e0bb6f", path: "factory_firmware/BK_BK4819/5RH_BK_V0.14_231123.BF" },
+  { id: "uv32", factory: true, name: "Factory firmware Ver0.30", by: "Baofeng", about: "Read out of one UV-32. Afterwards, unplug the cable and take the battery out for 10 seconds.",
+    file: "Baofeng-UV-32-stock-Ver0.30.bin", size: 101376, sha: "5effed18379c734a166c970737acbffc26e2559307ee59068165aef8dbe77170",
+    repo: "areoseek/baofeng-uv32-stock-firmware", commit: "956e6b8f1f04420fc9312d8d8f562b1aae6fe784", path: "Baofeng-UV-32-stock-Ver0.30.bin" },
+];
+/* Files a web page isn't allowed to fetch: the user downloads them and opens them here, ZIP and all. */
+const FIRMWARE_PAGES = [
+  { id: "rhbk", name: "CYBER-5RH v4.9", by: "Remus322", about: "New screens and tools. Only for the yellow circuit board marked FK.", page: "https://github.com/Remus322/CYBER-5RH/releases",
+    file: "CYBER5RH_BK_V4.9.BF", sha: "803be8b35b25e4cd736928e6973a13251a4d2a4ad34e90f1f4d6a23dd47041a4" },
+  { id: "gm5rh", name: "GM-5RH firmware v0.3.0", by: "Donbow2007", about: "The UV-5RM firmware for the GM-5RH. Its author says to use it for receiving only.", page: "https://github.com/Donbow2007/gm5rh-at1846s-firmware/releases",
+    file: "gm5rh-firmware-v0.3.0.zip" },
+  { id: "f8hp", name: "Factory firmware V0.53", factory: true, by: "BTECH", about: "Holds a file for each board. BaoForge takes the one for NRF.", page: "https://baofengtech.com/product/bf-f8hp-pro/",
+    file: "F8HPPRO-V53-Update-Bundle.zip" },
+  { id: "f8hpb", name: "Factory firmware V0.53", factory: true, by: "BTECH", about: "Holds a file for each board. BaoForge takes the one for NRFB.", page: "https://baofengtech.com/product/bf-f8hp-pro/",
+    file: "F8HPPRO-V53-Update-Bundle.zip" },
+  { id: "uv25plus", name: "SHTF 1.5", by: "dekiller82", about: "New screens and tools. It comes in two files: flash step 1, wait until the radio shows DONE, then flash step 2.",
+    page: "https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware/releases", file: "the STEP1 file" },
+  { id: "uv25plus", name: "Factory firmware V0.23", factory: true, by: "Baofeng", date: "2025-05-22", about: "Baofeng's own update for the UV-25 Plus and UV-25 Pro.",
+    page: "https://www.baofengradio.com/blogs/news/how-to-update-uv-25-plus-firmware", file: "Baofeng_UV-25_Plus_Firware_Update_Guide_20250526.zip" },
 ];
 const firmwareUrl = f => `https://raw.githubusercontent.com/${f.repo}/${f.commit}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
 /* Different firmware for the same radio may be exchanged. Firmware for another radio never fits. */
 const fitsRadio = id => (RADIOS[id].board ?? id) === (profile().board ?? radioId());
+/* The radio a known file is for: the chosen one if it fits, else the one it was made for. */
+function madeForRadio(sha) {
+  const [id, , more] = KNOWN_FIRMWARE[sha] ?? [];
+  return id && !fitsRadio(id) && more?.also?.some(fitsRadio) ? radioId() : id;
+}
 function firmwareChoices() {
   const mine = [], others = [];
-  for (const f of FIRMWARE_FILES) (fitsRadio(f.id) ? mine : others).push(f);
-  mine.sort((a, b) => (b.id === radioId()) - (a.id === radioId()));         // what the radio is set to comes first
-  return { mine, others };
+  for (const f of FIRMWARE_FILES) (fitsRadio(madeForRadio(f.sha) ?? f.id) ? mine : others).push(f);
+  const rank = f => f.factory ? 2 : f.id === radioId() ? 0 : 1;             // what the radio is set to comes first, Baofeng's own last
+  mine.sort((a, b) => rank(a) - rank(b));
+  return { mine, others, pages: FIRMWARE_PAGES.filter(f => fitsRadio(f.id)) };
+}
+
+/* ---------- which radio is it? ---------- */
+/* What it says on the radio, then what it shows with 8 held while it is turned on. One ID can be on radios that need
+   different firmware, so the model comes first. */
+const RH_IDS = [{ id: "5RHNRFB-YP07 or 5RHNRF B", radio: "uv5rm" }, { id: "5RHNRF", radio: "uv5rmnrf" }, { id: "5RHBK", radio: "rhbk" }];
+const NOTHING_YET = "Nobody has published firmware for this radio, so there is nothing to flash.";
+const MODELS = [
+  { name: "AR-5RM", ids: [{ id: "5RHNRF", radio: "ar5rm" }, { id: "5RHNRFB-YP07", radio: "yp07" }] },
+  { name: "UV-5RM", ids: RH_IDS },
+  { name: "UV-5RM PLUS", ids: [{ id: "5RHNRF", radio: "plus" }] },
+  { name: "UV-5RH", ids: RH_IDS },
+  { name: "GM-5RH", ids: [{ id: "5RHL", radio: "gm5rh" }] },
+  { name: "UV-21R", ids: [{ id: "The NRF board", radio: "uv21r" }, { id: "Another board", no: "Only the UV-21R with the NRF board has firmware so far. Don't flash another board with it: the radio wouldn't work." }] },
+  { name: "UV-25", ids: [{ id: "UV25NRF", radio: "uv25mod" }] },
+  { name: "UV-25 Plus or UV-25 Pro", ids: [{ id: "It has GPS", radio: "uv25plus" }] },
+  { name: "UV-32", ids: [{ id: "The label says UV-32", radio: "uv32" }] },
+  { name: "BF-F8HP Pro", ids: [{ id: "NRF", radio: "f8hp" }, { id: "NRFB", radio: "f8hpb" }] },
+  { name: "UV-5R", no: "This radio can't be flashed. Its chip was written once, in the factory." },
+  { name: "UV-82", no: "This radio can't be flashed. Its chip was written once, in the factory." },
+  { name: "UV-17 Pro", no: NOTHING_YET },
+  { name: "UV-17 Pro GPS", no: `${NOTHING_YET} Don't use the BF-F8HP Pro's: BTECH warns that it stops this radio from working.` },
+  { name: "UV-21 Pro", no: NOTHING_YET },
+];
+const NO_MATCH = "Don't flash it. BaoForge knows no firmware for a radio that shows that, and the wrong one can stop it from working.";
+function findRadio(name, id = "") {
+  const model = MODELS.find(m => m.name === name);
+  if (!model) return { no: NO_MATCH };
+  if (model.no) return { no: model.no };
+  if (!id) return { ask: "Turn the radio off, hold 8, and turn it on. Then choose what the screen shows." };
+  const { radio, no } = model.ids.find(choice => choice.id === id) ?? { no: NO_MATCH };
+  return radio ? { radio } : { no };
 }
 
 /* For the list on the Updates page. id: the profile this CPS uses for it. */
