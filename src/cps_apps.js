@@ -668,7 +668,7 @@ function firmwareSteps() {
   const check = now.check ?? (id === "uv21r" ? "Check that this is the UV-21R with the NRF board. Other UV-21R boards need different firmware."
     : `Check the radio: hold 8 while turning it on. For ${now.board ?? now.name.replace(" (test)", "")} firmware the ID must read ${now.flash}.`);
   return {
-    fwCheck: check + (has("comesWithCps") ? ` This is a test version${now.unproven ? " that nobody has run on a real radio yet" : ""}, so flash it at your own risk.` : now.untried ? " Nobody has flashed this radio with BaoForge yet, so it's at your own risk." : ""),
+    fwCheck: check + (has("comesWithCps") ? ` This is a test version that ${now.triedOn ? `has only run on ${now.triedOn}` : "nobody has run on a real radio yet"}, so flash it at your own risk.` : now.untried ? " Nobody has flashed this radio with BaoForge yet, so it's at your own risk." : ""),
     fwOff: now.off ?? "Turn the radio off.", bootStep: now.boot ?? "",
     fwGo: now.go ?? `Tick the box and flash.${has("bundled") && firmwareChoice?.known && !firmwareChoice.factory ? " Channels, settings and apps stay as they are." : ""}`,
     fwReadyText: now.ready ?? "It's the right radio, it's on and its screen is dark",
@@ -694,7 +694,7 @@ function renderFirmwareList() {
       make("div", { className: "actions" }, ...actions));
   };
   const { mine, others, pages } = firmwareChoices(), own = bundledFirmware(), now = profile(), certain = radioCertain();
-  const included = own ? [{ id: radioId(), name: own.title, by: "this project", about: `${has("comesWithCps") ? `Included in this CPS. ${now.unproven ? "Not tried on a real radio yet." : "A test version."}` : "The newest, included in this CPS."} Comes without apps.`, sha: own.sha256, use: showBundledFirmware }] : [];
+  const included = own ? [{ id: radioId(), name: own.title, by: "this project", about: `${has("comesWithCps") ? `Included in this CPS. ${now.triedOn ? `So far it has run on ${now.triedOn}.` : "Not tried on a real radio yet."}` : "The newest, included in this CPS."} Comes without apps.`, sha: own.sha256, use: showBundledFirmware }] : [];
   const all = [...included, ...mine.filter(item => item.sha !== own?.sha256), ...pages];
   const rows = all.filter(item => !item.factory).map(item => row(item, true)), factory = all.filter(item => item.factory).map(item => row(item, true));
   list.replaceChildren(...rows);

@@ -4,13 +4,13 @@
 
 **One program for Baofeng radios with custom firmware. Free, open source and works offline.**
 
-[![Download BaoForge](https://img.shields.io/badge/DOWNLOAD_BAOFORGE-46dcc4?style=for-the-badge)](https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest/download/BaoForge.html) [![Windows app](https://img.shields.io/badge/WINDOWS_APP-20262b?style=for-the-badge)](https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest) [![Set up your radio](https://img.shields.io/badge/SET_UP_YOUR_RADIO-20262b?style=for-the-badge)](#set-up-your-radio) [![Radios](https://img.shields.io/badge/RADIOS-20262b?style=for-the-badge)](#radios) [![Guide](https://img.shields.io/badge/GUIDE-20262b?style=for-the-badge)](docs/GUIDE.md)
+[![Open BaoForge](https://img.shields.io/badge/OPEN_BAOFORGE-46dcc4?style=for-the-badge)](https://pyrodrifter.github.io/Radio-Mod-CPS/app/) [![Download](https://img.shields.io/badge/DOWNLOAD-20262b?style=for-the-badge)](https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest/download/BaoForge.html) [![Windows app](https://img.shields.io/badge/WINDOWS_APP-20262b?style=for-the-badge)](https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest) [![Set up your radio](https://img.shields.io/badge/SET_UP_YOUR_RADIO-20262b?style=for-the-badge)](#set-up-your-radio) [![Radios](https://img.shields.io/badge/RADIOS-20262b?style=for-the-badge)](#radios) [![Guide](https://img.shields.io/badge/GUIDE-20262b?style=for-the-badge)](docs/GUIDE.md)
 
 <table>
 <tr>
 <td align="center" width="25%"><h3>Program</h3><sub>Channels, settings, side keys, startup tones and CHIRP CSV files</sub></td>
 <td align="center" width="25%"><h3>Style</h3><sub>30 UIs with four color schemes each, startup pictures and animations</sub></td>
-<td align="center" width="25%"><h3>Flash</h3><sub>Firmware, apps and games, all included</sub></td>
+<td align="center" width="25%"><h3>Flash</h3><sub>Custom firmware, factory firmware, apps and games</sub></td>
 <td align="center" width="25%"><h3>Back up</h3><sub>Channels and calibration, even from factory firmware</sub></td>
 </tr>
 </table>
@@ -27,10 +27,16 @@ There is one BaoForge for every radio. Choose how you want to run it:
 
 | | How to start it |
 |---|---|
-| **In a browser** | [Download BaoForge.html](https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest/download/BaoForge.html) and open it in **Chrome** or **Edge**. Other browsers can't reach the cable |
+| **On the website** | [Open BaoForge](https://pyrodrifter.github.io/Radio-Mod-CPS/app/) in **Chrome** or **Edge**. Nothing to install, and always the newest version |
+| **As a file** | [Download BaoForge.html](https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest/download/BaoForge.html) and open it in **Chrome** or **Edge**. Works without internet |
 | **Windows app** | Download the ZIP from the [newest release](https://github.com/Pyrodrifter/Radio-Mod-CPS/releases/latest), extract all of it and start `BaoForge.exe`. It isn't signed, so Windows may warn you the first time |
 
-Both do the same things and include the firmware, apps and startup art. You also need a Baofeng programming cable.
+Other browsers can't reach the cable. All three include this project's firmware, apps and startup art. You also need a Baofeng
+programming cable.
+
+> [!NOTE]
+> **For now, use the website to flash.** The steps below, factory firmware, Beowulf and the UV-25 with 30 UIs are newer than the
+> download and the Windows app, which are still version 0.3.4. The next release brings them there too.
 
 ## Set up your radio
 
@@ -70,7 +76,7 @@ The classic UV-5R and UV-82 can't be flashed at all. Their chip was written once
 - **AR-5RM:** v0.21 and v0.22 have been tested. A user reports that v0.17 works too.
 - **AR-5RM YP07 (test):** the AR-5RM firmware for the other radio chip. It has only run in a simulator, so **nobody has tried it
   on a real radio yet**. Coming from Kestrel? Empty its app slots 10 to 16 first. [Read more](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/YP07%20Firmware).
-- **UV-25 with 30 UIs (test):** the AR-5RM firmware for the UV-25. It's a test version, so flash it at your own risk. [Read more](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware).
+- **UV-25 with 30 UIs (test):** the AR-5RM firmware for the UV-25. So far it has run on **one real UV-25**. [Read more](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware).
 - **UV-21R:** this name is sold with different boards inside. Only the one marked `BF_UV21_HD_V1.1` fits, with factory
   firmware `UV21NRF`. It has been tested on one radio, with `v0.07`.
 - **UV-5RM, PLUS and UV-25:** their firmware comes from [jakegarrett13-afk](https://github.com/jakegarrett13-afk). Yetifeng5RM
@@ -171,7 +177,7 @@ The **[guide](docs/GUIDE.md)** explains every page.
 | [AR-5RM](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod) | Everything, with 39 apps |
 | [UV-21R, NRF board](https://github.com/Pyrodrifter/UV-21R-Radio-Mod) | Everything, with its own 21 apps |
 | [AR-5RM YP07](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/YP07%20Firmware) | Everything, with 37 apps. **Test version, not tried on a real radio yet** |
-| [UV-25 with 30 UIs](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware) | Everything, with 39 apps. **Test version** |
+| [UV-25 with 30 UIs](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware) | Everything, with 39 apps. **Test version, has run on one real UV-25** |
 | [UV-5RM](https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod), [PLUS](https://github.com/jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod), [UV-25](https://github.com/jakegarrett13-afk/UV-25-Radio-Mod) | Channels, bands, settings, keys, startup picture and tone, messages, apps, firmware |
 | [Yetifeng5RM](https://github.com/bryceroyal/Yetifeng5RM), [Kestrel](https://github.com/polystirenman/UV-5RM-Kestrel) | Most of the same |
 | [UV-5RH PRO](https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD), [UV-5R Mini](https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD) | Channels, bands, messages, and firmware (**not tried on a real radio yet**) |
@@ -182,8 +188,8 @@ BF-F8HP Pro, and UV-5R Mini. It doesn't contain those files. It downloads them f
 file you downloaded yourself.
 
 **Tried on real radios:** reading and installing apps on an AR-5RM, and flashing and programming a UV-21R that already
-ran custom firmware. Everything else, the factory backup included, has only been tested against simulated radios. Read
-the radio and save a backup first.
+ran custom firmware. The UV-25 version with 30 UIs has run on one real UV-25. Everything else, the factory backup included,
+has only been tested against simulated radios. Read the radio and save a backup first.
 
 ## Updates
 

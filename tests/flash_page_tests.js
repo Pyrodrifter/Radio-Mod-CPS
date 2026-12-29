@@ -119,7 +119,7 @@ test("step 3 fits every radio, and says when nobody has tried it", () => run(`
   chooseRadio("uv32"); renderFirmwareList();
   assert.match($("fwReadyText").textContent, /it's off/); assert.match($("fwGo").textContent, /Turn the radio on normally/);
   chooseRadio("uv25mod"); renderFirmwareList();
-  assert.match($("fwCheck").textContent, /This is a test version, so flash it/);
+  assert.match($("fwCheck").textContent, /only run on one real UV-25/);
   chooseRadio("yp07"); renderFirmwareList();
   assert.match($("fwCheck").textContent, /test version that nobody has run on a real radio yet/);
 `));

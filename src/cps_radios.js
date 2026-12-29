@@ -53,7 +53,7 @@ const F8HP_KEYS = "Turn the volume up fully. Hold the top and bottom side button
 const FLASH_ONLY = { layout: "uv5rm", pages: ["firmware", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: [], flashOnly: true, untried: true };
 /* has: what the page shows for it (see data-has in the page). flash: the hardware ID its firmware is made for.
    check, off, boot, go, ready: the words of the flashing steps where they differ from the usual, see firmwareSteps. untried: nobody
-   has flashed one with this CPS yet. unproven: a test version of this project that nobody has run on a real radio. image: the kind of file it takes, see IMAGES (a .BF if not given). fileName: how its files are named, where a project publishes
+   has flashed one with this CPS yet. triedOn: where a test version of this project has run. image: the kind of file it takes, see IMAGES (a .BF if not given). fileName: how its files are named, where a project publishes
    files for several boards together. */
 const RADIOS = {
   ar5rm: { name: "AR-5RM", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
@@ -62,12 +62,12 @@ const RADIOS = {
   /* The AR-5RM's firmware for the radios with the other RF chip (ID 0x4829). It keeps everything in the same places, runs the
      same apps and shows the same screens, so it uses the AR-5RM's set. without: apps that need the AR-5RM's chip. */
   yp07: { name: "AR-5RM YP07 (test)", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
-    flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, sameAs: "ar5rm", without: ["SIGNAL", "APRS RX"], unproven: true,
+    flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, sameAs: "ar5rm", without: ["SIGNAL", "APRS RX"],
     has: ["bundled", "textApp", "background", "fourThemes", "animation", "sideKey2", "drawing", "factoryBackup", "readyArt", "uiChoices", "swapsApps", "comesWithCps"] },
   /* The AR-5RM's firmware on a UV-25, which has the AR-5RM's RF chip but other keys, and its power switch on another pin.
      Apps that send by themselves watch that switch, so it has its own version of those, in place of the AR-5RM's. */
   uv25mod: { name: "UV-25 with 30 UIs (test)", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
-    flash: "UV25NRF", board: "UV-25", boot: UV25_KEYS, sameAs: "ar5rm", stock: "UV25",
+    flash: "UV25NRF", board: "UV-25", boot: UV25_KEYS, sameAs: "ar5rm", triedOn: "one real UV-25", stock: "UV25",
     bandKey: "The lower side button", bandNothing: "On this radio, holding it turns the flashlight on or off.",
     has: ["bundled", "textApp", "background", "fourThemes", "animation", "factoryBackup", "readyArt", "uiChoices", "swapsApps", "comesWithCps"] },
   uv21r: { name: "UV-21R NRF", layout: "uv21r", pages: EVERY_PAGE, slots: 9, abi: APP_ABI,
