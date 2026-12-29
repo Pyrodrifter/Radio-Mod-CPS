@@ -1,9 +1,9 @@
 {
   "format": "baoforge-latest-v1",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "date": "2026-12-29",
-  "notes": "One flasher for Baofeng radios, now in three steps. New: factory firmware, Beowulf, a UV-25 version with 30 UIs, and more radios. 25 UIs have new screens, and all 30 have bug fixes: flash your UI again to get them. Most of this has only run on simulated radios, so save a backup first. Windows app: download it again to save message backups.",
-  "size": 22490967,
-  "sha256": "c806293da06228cf248a3e89814d096decf0f8f5471a433ae21254c3d58dc7ff",
+  "notes": "New standard firmware for the AR-5RM (v0.4.0) and UV-21R (v1.2.0), now selected first: new screens for 25 UIs, 16 bug fixes and a faster squelch. Flash your radio again to get it. Channels, settings and apps stay. These files have only run on simulated radios, so save a backup first.",
+  "size": 22482619,
+  "sha256": "631a6e1d2d826fca96e2654d0b9fa337bef80763448c5a491739ebfdc479a063",
   "app": "0.3.0"
 }

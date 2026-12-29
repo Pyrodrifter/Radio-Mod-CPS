@@ -15,10 +15,10 @@
     "fm"
   ],
   "release": {
-    "version": "v1.1.1",
-    "date": "2026-12-24",
-    "file": "UV-21R_NRF_v1.1.1.BF",
-    "commit": "ecb25836fa4dc60f46fcc30e4ac5509db01c8bcf",
+    "version": "v1.2.0",
+    "date": "2026-12-29",
+    "file": "UV-21R_NRF_v1.2.0.BF",
+    "commit": "f43561d67b36e51a2e99d1dde7b31f0f1d5fb5ce",
     "repo": "Pyrodrifter/UV-21R-Radio-Mod"
   },
   "old_firmware": {
