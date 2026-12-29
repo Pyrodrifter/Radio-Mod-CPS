@@ -121,8 +121,8 @@ checks it.
 
 ### Beowulf
 
-[Beowulf](https://github.com/KaraZajac/Beowulf) is another firmware from scratch, by KaraZajac, with US repeaters, airports, weather
-and FM stations built in. BaoForge offers version 0.4.0 under **Other firmware**:
+[Beowulf](https://github.com/KaraZajac/Beowulf) is another firmware, by KaraZajac, with US repeaters, airports, weather and FM
+stations built in. Its radio part is built on [Kestrel](https://github.com/polystirenman/UV-5RM-Kestrel). BaoForge offers version 0.4.0 under **Other firmware**:
 
 | Radio | Has it run there? |
 |---|---|
