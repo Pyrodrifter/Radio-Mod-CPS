@@ -8,6 +8,8 @@ const pageUrl = "cps://desktop/";
 const externalLinks = new Set([
   "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE",
   "https://www.ariss.org/current-status-of-iss-stations.html",
+  "https://baofengtech.com/product/bf-f8hp-pro/",
+  "https://www.baofengradio.com/blogs/news/how-to-update-uv-25-plus-firmware",
 ]);
 const repoPage = "https://github.com/";       // the projects and releases the page links to
 // What the page exports for the user gets a save dialog; everything else is a backup.
@@ -16,6 +18,9 @@ const userFiles = [
   { name: /^theme-.*\.json$/i, title: "Export theme", filter: { name: "Theme", extensions: ["json"] } },
   { name: /^startup-animation-(?!backup-).*\.json$/i, title: "Save startup animation", filter: { name: "Startup animation", extensions: ["json"] } },
   { name: /\.bf$/i, title: "Save firmware", filter: { name: "Radio firmware", extensions: ["BF"] } },
+  { name: /\.ufw$/i, title: "Save firmware", filter: { name: "Radio firmware", extensions: ["ufw"] } },
+  { name: /\.dat$/i, title: "Save firmware", filter: { name: "Radio firmware", extensions: ["dat"] } },
+  { name: /^(?!.*-\d{8}-\d{6}\.bin$).*\.bin$/i, title: "Save firmware", filter: { name: "Radio firmware", extensions: ["bin"] } },   // backups end in the time
   { name: /\.html$/i, title: "Save the CPS page", filter: { name: "Web page", extensions: ["html"] } },
 ];
 const csp = [
@@ -194,7 +199,7 @@ function installBridge(win) {
   });
   ipcMain.handle("cps:save-file", async (event, name, data) => {
     if (!allowed(event)) throw new Error("The CPS window is required to save files.");
-    if (typeof name !== "string" || !/^[a-z0-9][\w-]*(\.[\w-]+)*\.(csv|bin|json|app|html|bf)$/i.test(name)) {
+    if (typeof name !== "string" || !/^[a-z0-9][\w-]*(\.[\w-]+)*\.(csv|bin|json|app|html|bf|ufw|dat)$/i.test(name)) {
       throw new Error("Invalid CPS file name.");
     }
     if (typeof data !== "string" && !ArrayBuffer.isView(data)) {

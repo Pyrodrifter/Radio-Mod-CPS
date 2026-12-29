@@ -305,3 +305,11 @@ test("a write that didn't stick, or changed factory data, leaves transmitting of
   await movePro(lost, { stock: null, files, keep, times: { step: 80 } });
   assert.equal(lost.live, true); assert.equal(lost.writes.filter(c => c === 0x59).length, 1);
 `));
+
+test("the Flash button sends a PRO the program without the file's header", () => run(`
+  chooseRadio("rhpro"); await chooseFirmware(dat(), "own.dat");
+  const radio = new FakeV2(); radio.size = 5000; getPort = async () => radio;
+  await runAppsAction("flash");
+  assert.match($("appsStatus").textContent, /Firmware written/);
+  assert.ok(sameBytes(radio.whole(), dat().subarray(80))); assert.equal(radio.state, "done");
+`));

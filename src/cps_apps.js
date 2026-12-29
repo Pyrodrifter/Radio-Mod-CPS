@@ -366,7 +366,6 @@ function renderSlots() {
   const map = $("slotMap");
   if (!map.replaceChildren || !document.createElement || !globalThis.Option) return;   // test harness stand-in
   const focused = map.contains(document.activeElement) ? document.activeElement.id : "";
-  const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
   const { errors, notes } = checkSlotPlan();
   const names = Array.from({ length: slotCount() }, (_, slot) => plannedSlot(slot).name);
   const rows = [], tiles = [];
@@ -441,6 +440,7 @@ function refreshAppsControls() {
   renderFirmwareList();
   renderUiChoices();
   for (const id of ["slotsAdd", "slotsNone", "slotsStandard", "slotsReset", "slotsRestore", "fwPick", "fwReady"]) $(id).disabled = busy;
+  refreshPro();
 }
 
 function firmwareFacts(facts) {
@@ -511,13 +511,14 @@ function bundledBaseline() {
 async function loadBundledFirmware() {
   const id = radioId(), bundled = bundledFirmware();
   if (!bundled) {
-    firmwareFacts({ Firmware: "None in this build. Choose a .BF file." });
+    firmwareFacts({ Firmware: "None in this build. Open a file." });
     return;
   }
   const bytes = fromBase64(bundled.b64);
-  if (await sha256Hex(bytes) !== bundled.sha256) throw new Error("The bundled firmware is damaged. Choose a .BF file.");
+  if (await sha256Hex(bytes) !== bundled.sha256) throw new Error("The bundled firmware is damaged. Open a file.");
   if (radioId() !== id) return;           // another radio was chosen meanwhile
   await chooseFirmware(bytes, bundled.name);
+  firmwareChoice.included = true;         // nobody picked it
 }
 
 /* ---------- choosing a UI ---------- */
@@ -569,7 +570,7 @@ async function chooseUi(id) {
   const bytes = fromBase64(ui.b64);
   if (await sha256Hex(bytes) !== ui.sha256) throw new Error(`The ${ui.name} UI in this CPS is damaged, so it wasn't chosen.`);
   await chooseFirmware(bytes, `${ui.name} UI`);
-  appsStatus(`${ui.name} UI chosen. Follow the flashing steps below. Your channels, settings and apps stay as they are.`, "ok");
+  appsStatus(`${ui.name} UI chosen. Go on with step 3. Your channels, settings and apps stay as they are.`, "ok");
 }
 /* Puts a UI's four color schemes in the radio's four theme places and makes the one shown the theme in use.
    Any other theme the UIs are shown in goes in the first place alone. */
@@ -583,14 +584,13 @@ function useUiColors(ui) {
 }
 function renderUiChoices() {
   const list = $("uiList"), choices = has("uiChoices") ? uiChoices() : [];
-  $("uiPanel").hidden = !choices.length;
+  if (!choices.length) $("uiPanel").hidden = true;
   if (!choices.length || !list.replaceChildren || !document.createElement || !globalThis.Option) return;   // test harness stand-in
   const colors = $("uiColors"), focused = document.activeElement?.dataset?.ui;
   colors.innerHTML = `<option value="">Each UI's own colors</option>${themeOptions()}`;
   colors.value = uiColors;
   if (colors.selectedIndex < 0) colors.value = uiColors = "";
   colors.disabled = busy;
-  const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
   const button = (ui, kind, text, run, off) => {
     const b = make("button", { type: "button", textContent: text, disabled: busy || off });
     b.dataset.ui = `${kind} ${ui.id}`;
@@ -629,7 +629,7 @@ function renderUiChoices() {
 
 function showBundledFirmware() {
   if (has("bundled")) loadBundledFirmware().catch(error => { if (has("bundled")) firmwareFacts({ Firmware: describeError(error) }); });
-  else firmwareFacts({ Firmware: `None included for the ${profile().name}. Choose the .BF file from its project.` });
+  else firmwareFacts({ Firmware: "Nothing chosen yet. Choose it in step 2." });
 }
 
 /* ---------- firmware to download ---------- */
@@ -650,17 +650,31 @@ async function firmwareDownload(item, then) {
 const hasOwnApps = id => RADIOS[id].has.includes("bundled");
 const useFirmware = item => firmwareDownload(item, async bytes => {
   await chooseFirmware(bytes, item.file);
-  appsStatus(`${item.name} is downloaded, checked and ready to flash. Follow the steps under Flash the firmware.${item.id === radioId() ? "" : hasOwnApps(item.id) ? " Afterwards the CPS switches to it and has its apps." : ` Afterwards, install the apps from the ${item.name} project.`}`, "ok");
+  appsStatus(`${item.name} is downloaded, checked and ready to flash. Go on with step 3.${item.id === radioId() ? "" : hasOwnApps(item.id) ? " Afterwards the CPS switches to it and has its apps." : ` Afterwards, install the apps from the ${item.name} project.`}`, "ok");
 });
 const saveFirmware = item => firmwareDownload(item, async bytes => {
   const saved = await saveFile(item.file, bytes, "application/octet-stream");
   appsStatus(saved === false ? "The file wasn't saved." : `Saved ${item.file}. It's for the ${item.id === "yeti" || item.id === "kestrel" ? "UV-5RM" : RADIOS[item.id].name} only.`, saved === false ? "" : "ok");
 });
 
+/* ---------- the three steps of the Firmware page ---------- */
+const FW_VIEWS = { looks: ["fwViewLooks", "uiPanel"], other: ["fwViewOther", "fwPane"], factory: ["fwViewFactory", "fwFactoryPane"] };
+let fwView = "";                  // the kind of firmware shown in step 2, or "" for the first there is
+/* What step 3 says for this radio. */
+function firmwareSteps() {
+  const now = profile(), id = radioId();
+  const check = now.check ?? (id === "uv21r" ? "Check that this is the UV-21R with the NRF board. Other UV-21R boards need different firmware."
+    : `Check the radio: hold 8 while turning it on. For ${now.board ?? now.name.replace(" (test)", "")} firmware the ID must read ${now.flash}.`);
+  return {
+    fwCheck: check + (has("comesWithCps") ? ` This is a test version${now.unproven ? " that nobody has run on a real radio yet" : ""}, so flash it at your own risk.` : now.untried ? " Nobody has flashed this radio with BaoForge yet, so it's at your own risk." : ""),
+    fwOff: now.off ?? "Turn the radio off.", bootStep: now.boot ?? "",
+    fwGo: now.go ?? `Tick the box and flash.${has("bundled") && firmwareChoice?.known && !firmwareChoice.factory ? " Channels, settings and apps stay as they are." : ""}`,
+    fwReadyText: now.ready ?? "It's the right radio, it's on and its screen is dark",
+  };
+}
 function renderFirmwareList() {
   const list = $("fwList");
   if (!list.replaceChildren || !document.createElement || !globalThis.Option) return;   // test harness stand-in
-  const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
   const button = (text, name, run, off = false) => {
     const b = make("button", { type: "button", textContent: text, disabled: busy || off });
     b.setAttribute("aria-label", `${text}: ${name}`);
@@ -668,21 +682,51 @@ function renderFirmwareList() {
     return b;
   };
   const row = (item, fits) => {
-    const chosen = firmwareChoice?.sha === item.sha;
+    const chosen = firmwareChoice !== null && firmwareChoice?.sha === item.sha, by = make("small", { textContent: `by ${item.by}${item.date ? `, ${item.date}` : ""}` });
+    const about = item.about + (item.page ? ` Download ${item.file} there, then open it here.` : "") + (fits ? "" : ` ${RADIOS[item.id].flash ? `Hardware ID ${RADIOS[item.id].flash}.` : `For the ${RADIOS[item.id].name}.`}`);
+    const address = item.page ?? (item.repo && `https://github.com/${item.repo}`);
+    const actions = item.page ? [webLink(item.page, "Go to the download", "button"), button("Open the file", item.name, () => $("fwFile").click())]
+      : [...(fits ? [button(chosen ? "Chosen" : "Use", item.name, item.use ?? (() => useFirmware(item)), chosen)] : []), ...(item.repo ? [button("Save file", item.name, () => saveFirmware(item))] : [])];
     return make("li", { className: chosen ? "chosen" : "" },
-      make("div", {}, make("h3", {}, item.repo ? make("a", { href: `https://github.com/${item.repo}`, target: "_blank", rel: "noopener", textContent: item.name }) : item.name,
-        make("small", { textContent: `by ${item.by}${item.date ? `, ${item.date}` : ""}` })),
-      make("p", { className: "muted", textContent: item.about + (fits ? "" : ` Hardware ID ${RADIOS[item.id].flash}.`) })),
-      make("div", { className: "actions" }, ...(fits ? [button(chosen ? "Chosen" : "Use", item.name, item.use ?? (() => useFirmware(item)), chosen)] : []),
-        ...(item.repo ? [button("Save file", item.name, () => saveFirmware(item))] : [])));
+      make("div", {}, make("h3", {}, address ? webLink(address, item.name) : item.name, by), make("p", { className: "muted", textContent: about })),
+      make("div", { className: "actions" }, ...actions));
   };
-  const { mine, others } = firmwareChoices(), own = bundledFirmware();
-  const included = own ? [{ id: radioId(), name: own.title, by: "this project", about: `${has("comesWithCps") ? "Included in this CPS. Not tried on a real radio yet." : "The newest, included in this CPS."} Comes without apps.`, sha: own.sha256, use: showBundledFirmware }] : [];
-  const rows = [...included, ...mine.filter(item => item.sha !== own?.sha256)].map(item => row(item, true));
+  const { mine, others, pages } = firmwareChoices(), own = bundledFirmware(), now = profile(), certain = radioCertain();
+  const included = own ? [{ id: radioId(), name: own.title, by: "this project", about: `${has("comesWithCps") ? `Included in this CPS. ${now.unproven ? "Not tried on a real radio yet." : "A test version."}` : "The newest, included in this CPS."} Comes without apps.`, sha: own.sha256, use: showBundledFirmware }] : [];
+  const all = [...included, ...mine.filter(item => item.sha !== own?.sha256), ...pages];
+  const rows = all.filter(item => !item.factory).map(item => row(item, true)), factory = all.filter(item => item.factory).map(item => row(item, true));
   list.replaceChildren(...rows);
-  $("fwListNote").textContent = !rows.length ? `There is no published firmware for the ${profile().name} yet. You can open a .BF file.`
-    : `Firmware for the ${profile().board ?? profile().name}.${radioCertain() ? "" : " If that isn't your radio, choose yours at the top first."} Downloads come from each project on GitHub and are checked before use.`;
+  $("fwFactory").replaceChildren(...factory);
   $("fwOthers").replaceChildren(...others.map(item => row(item, false)));
+  $("fwListNote").textContent = rows.length ? "Each file is checked before it can be used." : `Nobody has published other firmware for the ${now.name} yet. You can open a file yourself.`;
+
+  /* Step 1 */
+  $("fwRadioName").textContent = certain ? now.name : "Not chosen yet";
+  $("fwRadioAbout").textContent = !certain ? "Different radios need different firmware. The wrong one can stop a radio from working."
+    : now.untried ? `BaoForge can flash this radio, but nobody has tried it on a real one yet.${now.flashOnly ? " For its channels, use CHIRP or its firmware's own project." : ""}` : `Its firmware is for radios with the ID ${now.flash}.`;
+  $("fwRadioChange").textContent = certain ? "Change radio" : "Find my radio";
+  $("fwRadioChange").className = certain ? "" : "primary";
+  $("fwBackup").hidden = !certain || !has("factoryBackup");
+  $("proMove").hidden = !certain || radioId() !== "rhpro";
+  for (const id of ["fwChoose", "fwPut"]) $(id).hidden = !certain;
+
+  /* Step 2 */
+  const there = { looks: has("uiChoices"), other: rows.length > 0 || !factory.length, factory: factory.length > 0 };
+  const view = there[fwView] ? fwView : Object.keys(there).find(name => there[name]);
+  for (const [name, [tab, pane]] of Object.entries(FW_VIEWS)) {
+    $(tab).hidden = !there[name];
+    $(tab).setAttribute("aria-pressed", String(name === view));
+    $(pane).hidden = name !== view;
+  }
+  $("fwViews").hidden = Object.values(there).filter(Boolean).length < 2;
+  $("fwChosen").hidden = !firmwareChoice;
+  $("fwChosenName").textContent = firmwareChoice ? `Chosen: ${firmwareChoice.label}` : "";
+
+  /* Step 3 */
+  for (const [id, text] of Object.entries(firmwareSteps())) $(id).textContent = text;
+  $("fwUnknown").hidden = !firmwareChoice || firmwareChoice.known;
+  $("fwUnknown").textContent = firmwareChoice && !firmwareChoice.known ? `BaoForge doesn't know ${firmwareChoice.label}. Only flash it if you're sure it was made for the ${now.name}. The wrong firmware can stop a radio from working.` : "";
+  $("fwBack").textContent = factory.length ? "To go back to the factory firmware later, choose it in step 2." : "Nobody has published the factory firmware for this radio, so there is no way back to it.";
 }
 
 async function runAppsAction(kind) {
@@ -698,7 +742,7 @@ async function runAppsAction(kind) {
       appsStatus(now.wakes ? "Looking for the radio…" : `Flashing ${firmwareChoice.label}. Don't touch the radio or the cable.`);
       const send = { ufw: (port, { region }, ...more) => flashMini(port, region, ...more), dat: (port, { region }, ...more) => flashV2(port, region, ...more) }[imageKind()] ?? flashFirmware;
       await send(await getPort(), image, f => { started = true; progress(f); },
-        { keys: now.boot, wake: now.wakes ? { look: 8000, find: 150000, every: 30 } : null, onStatus: text => appsStatus(text) });
+        { keys: now.wakes ? now.go : now.boot, wake: now.wakes ? { look: 8000, find: 150000, every: 30 } : null, onStatus: text => appsStatus(text) });
       $("fwReady").checked = false;
       firmwareChoice.note = "";
       const { madeFor } = firmwareChoice, other = madeFor && madeFor !== radioId();
@@ -828,7 +872,6 @@ async function stageFirmware({ name, bytes, sha256, source }) {
 }
 
 /* Called once by the page's wiring. */
-const SETUP_CLOSED = "cps-setup-closed";     // the first-time steps, once folded away, stay that way
 function wireApps() {
   slotPlan = Array(slotCount()).fill("keep");
   $("slotsRead").addEventListener("click", () => runAppsAction("read"));
@@ -836,13 +879,10 @@ function wireApps() {
   $("fwFlash").addEventListener("click", () => runAppsAction("flash"));
   $("fwReady").addEventListener("change", refreshAppsControls);
   $("factoryBackup").addEventListener("click", backUpFactoryRadio);
-  for (const [button, title] of [["setupLook", "uiTitle"], ["setupFlash", "fwTitle"]]) {
-    $(button).addEventListener("click", () => $(title).scrollIntoView({ block: "start", behavior: "smooth" }));
-  }
-  for (const button of ["setupApps", "flashedApps"]) $(button).addEventListener("click", () => { $("flashedNext").hidden = true; showPage("apps"); $("appsTitle").focus?.(); });
-  const setup = $("setup");
-  try { if (localStorage.getItem(SETUP_CLOSED) === "yes") setup.open = false; } catch { /* private windows may not keep it */ }
-  setup.addEventListener("toggle", () => { try { localStorage.setItem(SETUP_CLOSED, setup.open ? "no" : "yes"); } catch { /* the same */ } });
+  $("fwContinue").addEventListener("click", () => $("fwPut").scrollIntoView({ block: "start", behavior: "smooth" }));
+  $("flashedApps").addEventListener("click", () => { $("flashedNext").hidden = true; showPage("apps"); $("appsTitle").focus?.(); });
+  for (const [name, [tab]] of Object.entries(FW_VIEWS)) $(tab).addEventListener("click", () => { fwView = name; renderFirmwareList(); });
+  wirePro();
   $("uiColors").addEventListener("change", e => { uiColors = e.target.value; renderUiChoices(); });
   $("fwPick").addEventListener("click", () => $("fwFile").click());
   onFile("fwFile", appsStatus, async file => {

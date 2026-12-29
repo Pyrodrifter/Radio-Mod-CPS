@@ -201,3 +201,12 @@ test("the factory V0.05 file is rebuilt into the one that works before it is kep
   await openFirmware(stock, "stock.ufw");
   assert.equal(calls, 2); assert.ok(sameBytes(firmwareChoice.bytes, made)); assert.equal(firmwareChoice.factory, true);
 `));
+
+test("the Flash button sends a Mini the whole file", () => run(`
+  Object.assign(MINI_TIMES, T); chooseRadio("mini"); KNOWN_FIRMWARE[await sha256Hex(image)] = ["mini", "a made-up file"];
+  await chooseFirmware(image, "own.ufw");
+  const radio = new FakeMini(image); getPort = async () => radio;
+  await runAppsAction("flash");
+  assert.match($("appsStatus").textContent, /Firmware written/);
+  assert.ok(sameBytes(radio.whole(), image)); assert.equal(radio.stage, "over");
+`));

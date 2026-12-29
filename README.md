@@ -35,22 +35,33 @@ Both do the same things and include the firmware, apps and startup art. You also
 ## Set up your radio
 
 > [!WARNING]
-> **Flashing can't be undone.** There is no known way back to the factory firmware, and the backup doesn't include it. A bad
-> flash can brick the radio.
+> **Flash at your own risk.** The wrong firmware can stop a radio from working. For some radios the factory firmware has been
+> published, so BaoForge can put it back. For the others there is no way back. The [table of radios](#radios) says which is which.
 
 ### 1. Check which radio you have
 
 Radios that look the same can have different chips. Turn the radio off, then hold **8** while turning it on, and read the
 screen. Turn it off again without pressing anything else.
 
+BaoForge asks **Which radio do you have?** Choose the name on the radio and what the screen shows. It then offers only firmware
+that fits, or says why your radio can't be flashed. These are the ones it can flash:
+
 | The screen says | Choose this in BaoForge |
 |---|---|
 | `5RHNRF`, on an AR-5RM | **AR-5RM** |
 | `5RHNRF`, on a UV-5RM PLUS | **UV-5RM PLUS** |
+| `5RHNRF`, on a UV-5RM or UV-5RH | **UV-5RM NRF (test)**, only to put the factory firmware back |
 | `5RHNRFB-YP07` | **UV-5RM**, or **AR-5RM YP07 (test)** to be one of the first to try that version |
 | `UV21NRF`, on a board marked `BF_UV21_HD_V1.1` | **UV-21R NRF** |
 | `UV25NRF` | **UV-25**, or **UV-25 with 30 UIs (test)** to be one of the first to try that version |
+| `5RHBK`, on a UV-5RM or UV-5RH | **UV-5RM or UV-5RH BK (test)** |
+| `5RHL`, on a GM-5RH | **GM-5RH (test)** |
+| `NRF` or `NRFB`, on a BF-F8HP Pro | **BF-F8HP Pro NRF (test)** or **NRFB (test)** |
+| `5RMINI NRFB` or `5MINI NRFB` | **UV-5R Mini**, if its menu also says firmware V0.05 and hardware V1.7 |
+| Not needed: check the label | **UV-25 Plus (test)**, **UV-32 (test)** or **UV-5RH PRO** |
 | Anything else | Don't flash it |
+
+The classic UV-5R and UV-82 can't be flashed at all. Their chip was written once, in the factory.
 
 <details>
 <summary><b>More about each one</b></summary>
@@ -59,47 +70,57 @@ screen. Turn it off again without pressing anything else.
 - **AR-5RM:** v0.21 and v0.22 have been tested. A user reports that v0.17 works too.
 - **AR-5RM YP07 (test):** the AR-5RM firmware for the other radio chip. It has only run in a simulator, so **nobody has tried it
   on a real radio yet**. Coming from Kestrel? Empty its app slots 10 to 16 first. [Read more](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/YP07%20Firmware).
-- **UV-25 with 30 UIs (test):** the AR-5RM firmware for the UV-25. It has only run in a simulator, so **nobody has tried it on
-  a real radio yet**. [Read more](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware).
+- **UV-25 with 30 UIs (test):** the AR-5RM firmware for the UV-25. It's a test version, so flash it at your own risk. [Read more](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware).
 - **UV-21R:** this name is sold with different boards inside. Only the one marked `BF_UV21_HD_V1.1` fits, with factory
   firmware `UV21NRF`. It has been tested on one radio, with `v0.07`.
 - **UV-5RM, PLUS and UV-25:** their firmware comes from [jakegarrett13-afk](https://github.com/jakegarrett13-afk). Yetifeng5RM
   and Kestrel also run on a UV-5RM.
+- **The other radios:** BaoForge flashes them, but it has only been tested against simulated ones. **Nobody has flashed a real
+  one with it yet.** For their channels, use CHIRP or the firmware's own project.
+- **UV-5RH PRO with Baofeng's firmware:** BaoForge moves it to the Radio Mod in four steps, and checks first that it is the
+  kind that works: firmware `v1_0_09` with hardware `v1_0_0`. There is no way back.
 
 </details>
 
 ### 2. Back it up
 
 1. Plug in the cable and turn the radio on normally.
-2. Open BaoForge and choose your radio at the top.
-3. Open **Firmware** and select **Back up factory radio**. It saves the channels, settings and calibration to a file,
+2. Open BaoForge, choose your radio and open **Firmware**.
+3. In step 1 there, select **Back up factory radio**. It saves the channels, settings and calibration to a file,
    and changes nothing on the radio.
 
 Does it already run custom firmware? Use **Read radio** and **Save CSV** on the **Channels** page instead. The factory backup
 isn't offered for every radio.
 
 <div align="center">
-<img src="docs/screenshots/setup.png" width="760" alt="The Firmware page with the four first-time steps">
+<img src="docs/screenshots/setup.png" width="760" alt="The Firmware page with your radio in step 1 and the firmware in step 2">
 </div>
 
 ### 3. Choose the firmware
 
-On the AR-5RM, YP07 and UV-21R, select **Use this UI** under the look you like. You can change it later. On other radios, select
-**Use** next to the firmware.
+Step 2 shows what fits your radio:
+
+- **Looks:** on the AR-5RM, YP07, UV-21R and UV-25 with 30 UIs. Select **Use this UI** under the one you like. You can change it later.
+- **Other firmware:** from other projects. Select **Use**. Some can't be downloaded by BaoForge: get those with **Go to the download**,
+  then select **Open the file**. A ZIP doesn't need to be unpacked.
+- **Factory firmware:** puts back what the radio came with, where that has been published.
+
+Then select **Continue to step 3**.
 
 ### 4. Put the radio in flash mode
 
-Keep the cable plugged in.
+Keep the cable plugged in. Step 3 on the page shows how for your radio. The most common ones:
 
 | Radio | How |
 |---|---|
 | **AR-5RM, YP07, UV-5RM, PLUS** | Turn it off. Hold **both small side buttons next to PTT**, not PTT itself, and turn it on. Keep holding until the screen is black |
 | **UV-21R** | Take the battery out for 10 seconds and put it back. Hold **both side keys below PTT** and turn it on. The screen stays dark and the light comes on |
 | **UV-25** | Turn it off. Hold **both side buttons below PTT** and turn it on. Keep holding until the screen is black |
+| **UV-32** | No keys. Turn it off, select **Flash firmware**, and then turn it on |
 
 ### 5. Flash it
 
-Tick the box, select **Flash firmware** and choose the cable's port. It takes about a minute. **Don't touch the radio or the
+Tick the box, select **Flash firmware** and choose the cable's port. It takes about a minute, or four on a UV-5R Mini. **Don't touch the radio or the
 cable until it's done.** If it stops partway, repeat steps 4 and 5.
 
 <div align="center">
@@ -150,10 +171,15 @@ The **[guide](docs/GUIDE.md)** explains every page.
 | [AR-5RM](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod) | Everything, with 39 apps |
 | [UV-21R, NRF board](https://github.com/Pyrodrifter/UV-21R-Radio-Mod) | Everything, with its own 21 apps |
 | [AR-5RM YP07](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/YP07%20Firmware) | Everything, with 37 apps. **Test version, not tried on a real radio yet** |
-| [UV-25 with 30 UIs](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware) | Everything, with 39 apps. **Test version, not tried on a real radio yet** |
+| [UV-25 with 30 UIs](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware) | Everything, with 39 apps. **Test version** |
 | [UV-5RM](https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod), [PLUS](https://github.com/jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod), [UV-25](https://github.com/jakegarrett13-afk/UV-25-Radio-Mod) | Channels, bands, settings, keys, startup picture and tone, messages, apps, firmware |
 | [Yetifeng5RM](https://github.com/bryceroyal/Yetifeng5RM), [Kestrel](https://github.com/polystirenman/UV-5RM-Kestrel) | Most of the same |
-| [UV-5RH PRO](https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD), [UV-5R Mini](https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD) | Channels, bands and messages |
+| [UV-5RH PRO](https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD), [UV-5R Mini](https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD) | Channels, bands, messages, and firmware (**not tried on a real radio yet**) |
+| [UV-32](https://github.com/uv32-wavex/wavex-uv32), [UV-25 Plus](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware), [GM-5RH](https://github.com/Donbow2007/gm5rh-at1846s-firmware), [UV-5RM and UV-5RH with 5RHBK](https://github.com/Remus322/CYBER-5RH), UV-5RM with 5RHNRF, BF-F8HP Pro | Firmware only (**not tried on a real radio yet**) |
+
+**BaoForge can put the factory firmware back on:** AR-5RM, UV-5RM and UV-5RH with `5RHNRF` or `5RHBK`, UV-32, UV-25 Plus,
+BF-F8HP Pro, and UV-5R Mini. It doesn't contain those files. It downloads them from where they have been published, or you open a
+file you downloaded yourself.
 
 **Tried on real radios:** reading and installing apps on an AR-5RM, and flashing and programming a UV-21R that already
 ran custom firmware. Everything else, the factory backup included, has only been tested against simulated radios. Read
@@ -177,7 +203,7 @@ You need Python 3, and Node.js for the tests.
 
 ```
 python build.py
-node --test tests/cps_tests.js tests/cps_modules_tests.js tests/cps_radios_tests.js tests/cps_factory_tests.js tests/uv21r_tests.js tests/self_tests.js
+node --test tests/cps_tests.js tests/cps_modules_tests.js tests/cps_radios_tests.js tests/cps_factory_tests.js tests/uv21r_tests.js tests/self_tests.js tests/flash_tests.js tests/flash_radio_tests.js tests/flash_mini_tests.js tests/flash_pro_tests.js tests/flash_page_tests.js
 ```
 
 `build.py` makes `BaoForge.html`.

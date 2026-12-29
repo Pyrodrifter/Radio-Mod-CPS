@@ -79,7 +79,7 @@ body::before {
 /* ---------- controls ---------- */
 button, input, select, textarea { font: inherit; color: inherit; }
 button, input, select, textarea, label { min-width: 0; }
-button, .filebtn {
+button, .filebtn, a.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -97,7 +97,7 @@ button, .filebtn {
   white-space: nowrap;
   transition: background .14s var(--ease), border-color .14s var(--ease), color .14s var(--ease);
 }
-button:hover:not(:disabled), .filebtn:hover:not(:has(:disabled)) { color: var(--ink); border-color: #64727f; background: var(--hover); }
+button:hover:not(:disabled), .filebtn:hover:not(:has(:disabled)), a.button:hover { color: var(--ink); border-color: #64727f; background: var(--hover); }
 button:active:not(:disabled) { background: #2d3740; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .4); }
 button:disabled, .filebtn:has(:disabled) { opacity: .45; cursor: default; }
 button.primary { color: var(--accent-ink); border-color: var(--accent); background: var(--accent); }
@@ -560,7 +560,7 @@ tbody td.note { color: var(--muted); }
 .ui-schemes [aria-pressed=true], .ui-schemes [aria-pressed=true]:hover:not(:disabled) { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
 .ui-schemes + p { min-height: 1.4em; }
 .ui-colors { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
-.fw-more { margin: 6px 0 20px; border-top: 1px solid var(--line); padding-top: 12px; }
+.fw-more { margin: 6px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
 .fw-more summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 16px; margin: 0; font-size: 13px; }
 .facts dt { color: var(--muted); }
@@ -568,20 +568,33 @@ tbody td.note { color: var(--muted); }
 .mono { font-family: var(--mono); font-size: 12.5px; }
 .steps { margin: 0 0 14px; padding-left: 20px; color: var(--ink-2); font-size: 13px; line-height: 1.6; }
 .steps li + li { margin-top: 4px; }
-.setup summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
-.setup summary::-webkit-details-marker { display: none; }
-.setup summary::before { content: ""; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
-.setup[open] summary::before { transform: rotate(45deg); }
-.setup h2 { margin: 0; }
-#uiTitle, #fwTitle { scroll-margin-top: 20px; }
-.setup > .strip { margin: 14px 0 0; }
-.setup[open] > summary { margin-bottom: 12px; }
+.finder { justify-content: space-between; align-items: end; }
+.finder h2 { margin: 0; font-size: 17px; color: var(--ink); }
+.finder .toolbar { align-items: end; }
+.finder .toolbar button { min-height: 34px; }
+.finder > div:first-child { flex: 1 1 340px; }
+.finder label { display: grid; gap: 3px; color: var(--muted); font-size: 12.5px; }
+.finder select { min-width: 190px; }
+.fw-step h2 b { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 6px; border-radius: 50%; color: var(--accent-ink); background: var(--accent); font-size: 14px; }
+.fw-step { scroll-margin-top: 16px; }
+#fwPut > h2 { margin-bottom: 14px; }
+#fwViews { margin-bottom: 2px; }
+.fw-name { margin: 0; font: 600 19px/1.3 var(--font-display); }
+.fw-name + p { margin: 2px 0 0; }
+.fw-aside { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.fw-aside p { flex: 1 1 340px; margin: 0; color: var(--ink-2); font-size: 13px; }
+.fw-chosen { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 16px -18px -18px; padding: 10px 18px; border-top: 1px solid var(--line-2); border-radius: 0 0 var(--r) var(--r); background: var(--raised); }
+.fw-chosen span { flex: 1 1 200px; overflow-wrap: anywhere; font-weight: 600; }
+.strip.warn { border-color: rgba(255, 138, 115, .38); background: var(--err-wash); }
+.strip.warn, .finder p.warn { color: var(--err); }
+.letters .toolbar { margin-top: auto; }
 .setup-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px 24px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: setup; }
 .setup-steps li:not([hidden]) { display: flex; flex-direction: column; align-items: flex-start; counter-increment: setup; }
 .setup-steps h3 { font-size: 14.5px; }
 .setup-steps h3::before { content: counter(setup) ". "; color: var(--accent); }
 .setup-steps p { margin: 4px 0 12px; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
-.setup-steps button { margin-top: auto; }
+.setup-steps li > button { margin-top: auto; }
+.setup-steps.letters h3::before { content: counter(setup, upper-alpha) ". "; }
 .fw-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 18px 32px; }
 .flash-map { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; margin: 14px 0 8px; }
 .flash-map button { box-shadow: none; position: relative; display: block; min-height: 0; height: 58px; padding: 6px 7px; overflow: hidden; border-color: var(--line-2); border-radius: 2px; background: var(--bg); text-align: left; font-size: 11.5px; line-height: 1.25; }
@@ -719,6 +732,7 @@ dialog .grid { margin-top: 14px; }
   .set-row:not(:has(.switch)) { grid-template-columns: minmax(0, 1fr); }
   .set-row:has(.switch) { grid-template-columns: minmax(0, 1fr) auto; }
   .artwork, .panel.pad { padding-inline: 14px; }
+  .fw-chosen { margin-inline: -14px; padding-inline: 14px; }
   .slot-map { margin-inline: -14px; }
   .app-steps { grid-template-columns: 1fr; }
   .slots-write { margin: 0 -14px -14px; padding-inline: 14px; }
@@ -802,6 +816,7 @@ dialog .grid { margin-top: 14px; }
       <div class="dock-lines">
       <div role="status">
         <p id="notice">Connect the programming cable and leave the radio on its normal screen.</p>
+        <p id="firmwareHint" hidden>Follow the three steps below. Keep the cable plugged in.</p>
         <p id="settingsStatus" hidden></p>
         <p id="appearanceStatus" hidden></p>
         <p id="draftsStatus" hidden></p>
@@ -875,13 +890,18 @@ dialog .grid { margin-top: 14px; }
   <div id="navShade" class="nav-shade"></div>
 
   <main id="main">
-    <div id="firstRadio" class="strip" hidden>
-      <svg class="icon" aria-hidden="true"><use href="#icon-radio"/></svg>
-      <p>Which radio do you have? The CPS then shows its screens, apps and startup art. For another one, use the list at the top.</p>
-      <button type="button" data-radio="ar5rm">AR-5RM</button>
-      <button type="button" data-radio="uv21r">UV-21R</button>
-      <button type="button" data-radio="yp07">Shows 5RHNRFB-YP07</button>
-    </div>
+    <section id="firstRadio" class="strip finder" aria-labelledby="findTitle" hidden>
+      <div>
+        <h2 id="findTitle">Which radio do you have?</h2>
+        <p id="findAbout" role="status"></p>
+      </div>
+      <div class="toolbar">
+        <label>Name on the radio <select id="findModel"></select></label>
+        <label id="findIdField" hidden>What it shows <select id="findId"></select></label>
+        <button type="button" id="findUse" class="primary" hidden>Use this radio</button>
+        <button type="button" id="findClose" class="quiet">Close</button>
+      </div>
+    </section>
     <div id="selfStrip" class="strip" hidden>
       <svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>
       <p id="selfNews" role="status"></p>
@@ -1430,57 +1450,87 @@ dialog .grid { margin-top: 14px; }
     <section class="page" id="page-firmware" aria-labelledby="firmwareTitle" hidden>
       <header class="page-head"><div>
         <h1 id="firmwareTitle" tabindex="-1">Firmware</h1>
-        <p>The firmware runs the radio and draws its screens. Flashing it doesn't add or remove apps. Those are on the Apps page.</p>
+        <p>The firmware runs the radio and draws its screens. Putting other firmware on takes three steps.</p>
       </div></header>
       <div id="firmwarePanels">
       <p id="flashedNext" class="strip" role="status" hidden><span>The firmware is on the radio. Next, wait for its normal screen and check its apps.</span><button id="flashedApps">Go to Apps</button></p>
-      <details id="setup" class="panel pad setup" data-has="factoryBackup" open>
-        <summary><h2 id="setupTitle">Setting up a radio for the first time</h2></summary>
-        <p id="setupRadio" class="strip" hidden><span>First choose your radio at the top of the page. Different radios need different firmware.</span></p>
-        <ol class="setup-steps">
-          <li><h3>Back it up</h3><p>Plug in the cable and turn the radio on normally. This saves the factory channels, settings and calibration to a file, and changes nothing on the radio.</p><button id="factoryBackup">Back up factory radio</button></li>
-          <li data-has="uiChoices"><h3>Choose a look</h3><p>Select <b>Use this UI</b> under the one you like. You can change it later.</p><button id="setupLook">Go to the UIs</button></li>
-          <li><h3>Flash it</h3><p>Follow the steps under Flash the firmware. The factory firmware can't be saved, so there is no way back to it.</p><button id="setupFlash">Go to flashing</button></li>
-          <li><h3>Add the apps</h3><p>New firmware comes without apps. When the radio shows its normal screen, put them on from the <b>Apps</b> page.</p><button id="setupApps">Go to Apps</button></li>
-        </ol>
-      </details>
-      <section id="uiPanel" class="panel pad" aria-labelledby="uiTitle" hidden>
+      <section class="panel pad fw-step" aria-labelledby="fwRadioTitle">
         <div class="panel-head">
-          <h2 id="uiTitle">Choose your UI</h2>
-          <label class="ui-colors">Show in <select id="uiColors"></select></label>
+          <h2 id="fwRadioTitle"><b>1</b> Your radio</h2>
+          <button id="fwRadioChange" type="button">Change radio</button>
         </div>
-        <p class="muted">Each is this CPS's firmware with a different set of screens. Apps keep their own look, in the same colors. Changing the UI means flashing. Each has four color schemes, one for each theme place on the radio. Press a color to see it. <span id="uiKeys"></span>: hold <b>7</b> for dual watch and hold <b>9</b> for brightness.</p>
-        <ul id="uiList" class="ui-list"></ul>
+        <p id="fwRadioName" class="fw-name"></p>
+        <p id="fwRadioAbout" class="muted"></p>
+        <div id="fwBackup" class="fw-aside" hidden>
+          <p><b>Does it still have Baofeng's firmware?</b> Then save its channels, settings and calibration to a file first. Turn it on normally with the cable in. Nothing on the radio changes.</p>
+          <button id="factoryBackup">Back up factory radio</button>
+        </div>
       </section>
-      <section class="panel pad" aria-labelledby="fwTitle">
+      <section id="proMove" class="panel pad" aria-labelledby="proTitle" hidden>
+        <h2 id="proTitle">Move a PRO from Baofeng's firmware</h2>
+        <p class="muted">Skip this if your PRO runs the Radio Mod already. <b>It can't be undone</b>: nobody has published Baofeng's firmware for the PRO, and CHIRP stops working with it. Step A checks that your PRO is the kind it has worked on.</p>
+        <ol class="setup-steps letters">
+          <li><h3>Check and save</h3><p>Turn the radio on normally with the cable in. This checks its version and saves its channels and settings to a file. Nothing on the radio changes.</p><div class="toolbar"><button id="proCheck">Check the radio</button><label class="filebtn">Open an earlier file<input id="proFile" type="file" accept=".bin"></label></div></li>
+          <li><h3>Setup firmware</h3><p>Turn the radio off. Hold PTT and both side keys, and turn it on.</p><button id="proSetup">Flash the setup firmware</button></li>
+          <li><h3>Move everything over</h3><p>Turn the radio off and on normally. This saves a full copy to a file, brings your channels over and adds the apps. It takes about 8 minutes. Zones and other settings don't come along.</p><button id="proMoveOver">Move it over</button></li>
+          <li><h3>Finish</h3><p>Hold the keys as in step B again. Afterwards, check the transmit bands in the radio's SETTINGS app: they start unlocked.</p><button id="proFinish">Flash the Radio Mod</button></li>
+        </ol>
+      </section>
+      <section id="fwChoose" class="panel pad fw-step" aria-labelledby="fwChooseTitle" hidden>
         <div class="panel-head">
-          <h2 id="fwTitle">Flash the firmware</h2>
-          <button id="fwPick">Open a .BF file</button>
+          <h2 id="fwChooseTitle"><b>2</b> Choose the firmware</h2>
+          <button id="fwPick">Open a file</button>
         </div>
-        <p id="fwListNote" class="muted"></p>
-        <ul id="fwList" class="fw-list"></ul>
-        <details class="fw-more">
-          <summary>Firmware for other radios</summary>
-          <p class="muted">To flash one of these here, choose that radio at the top. You can also save the file.</p>
-          <ul id="fwOthers" class="fw-list"></ul>
-        </details>
+        <div id="fwViews" class="segments" role="group" aria-label="Kinds of firmware">
+          <button id="fwViewLooks" type="button" aria-controls="uiPanel">Looks</button>
+          <button id="fwViewOther" type="button" aria-controls="fwPane">Other firmware</button>
+          <button id="fwViewFactory" type="button" aria-controls="fwFactoryPane">Factory firmware</button>
+        </div>
+        <div id="uiPanel" hidden>
+          <div class="panel-head">
+            <p class="muted">This project's firmware with different screens. Each has four color schemes: press one to see it. <span id="uiKeys"></span>: hold <b>7</b> for dual watch and hold <b>9</b> for brightness.</p>
+            <label class="ui-colors">Show in <select id="uiColors"></select></label>
+          </div>
+          <ul id="uiList" class="ui-list"></ul>
+        </div>
+        <div id="fwPane" hidden>
+          <p id="fwListNote" class="muted"></p>
+          <ul id="fwList" class="fw-list"></ul>
+          <details class="fw-more">
+            <summary>Firmware for other radios</summary>
+            <p class="muted">To flash one of these, change your radio in step 1. You can also save the file.</p>
+            <ul id="fwOthers" class="fw-list"></ul>
+          </details>
+        </div>
+        <div id="fwFactoryPane" hidden>
+          <p class="muted">This puts back the firmware the radio came with. It removes the apps and screens of other firmware. BaoForge doesn't contain these files: it takes them from where they are published.</p>
+          <ul id="fwFactory" class="fw-list"></ul>
+        </div>
+        <div id="fwChosen" class="fw-chosen" hidden><span id="fwChosenName"></span><button id="fwContinue" type="button" class="primary">Continue to step 3</button></div>
+      </section>
+      <section id="fwPut" class="panel pad fw-step" aria-labelledby="fwTitle" hidden>
+        <h2 id="fwTitle"><b>3</b> Put it on the radio</h2>
+        <p id="fwUnknown" class="strip warn" hidden></p>
         <div class="fw-layout">
-          <div><dl id="fwInfo" class="facts"></dl></div>
           <div>
             <ol class="steps">
               <li id="fwCheck"></li>
-              <li>Turn the radio off.</li>
+              <li id="fwOff"></li>
               <li id="bootStep"></li>
-              <li>Tick the box and flash. Channels, settings and apps stay as they are.</li>
+              <li id="fwGo"></li>
             </ol>
-            <label class="check"><input id="fwReady" type="checkbox"> It's the right radio, it's on and its screen is dark</label>
+            <label class="check"><input id="fwReady" type="checkbox"> <span id="fwReadyText"></span></label>
             <div class="actions"><button id="fwFlash" class="primary">Flash firmware</button></div>
+          </div>
+          <div>
+            <dl id="fwInfo" class="facts"></dl>
+            <p id="fwBack" class="muted"></p>
           </div>
         </div>
       </section>
       </div>
       <p id="firmwareMissing" class="strip" hidden>Firmware is not included in this build.</p>
-      <input type="file" id="fwFile" accept=".bf,.BF" class="hidden" aria-label="Choose firmware">
+      <input type="file" id="fwFile" accept=".bf,.BF,.kdhx,.bin,.ufw,.dat,.zip" class="hidden" aria-label="Choose firmware">
     </section>
 
     <section class="page" id="page-updates" aria-labelledby="updatesTitle" hidden>
@@ -2040,7 +2090,7 @@ const modules = {};               // what mountUpdates and mountAnimation return
 const hasApps = () => typeof appCatalog === "function";
 
 /* One line in the radio bar shows the last thing any page said. */
-const STATUS_LINES = ["notice", "settingsStatus", "appearanceStatus", "draftsStatus", "watchStatus", "satStatus", "pictureStatus", "appsStatus"];
+const STATUS_LINES = ["notice", "firmwareHint", "settingsStatus", "appearanceStatus", "draftsStatus", "watchStatus", "satStatus", "pictureStatus", "appsStatus"];
 function say(id, message, kind = "") {
   $(id).textContent = message;
   $(id).className = kind;
@@ -4713,7 +4763,12 @@ const KESTREL_SETTINGS = settingsLike({
 
 const TWO_KEYS = "Hold both small side buttons next to PTT, not PTT itself, and turn the radio on. Keep holding until the screen is black.";
 const UV25_KEYS = "Hold both side buttons below PTT and turn the radio on. Keep holding until the screen is black.";
-/* has: what the page shows for it (see data-has in the page). flash: the hardware ID its firmware is made for. */
+const F8HP_KEYS = "Turn the volume up fully. Hold the top and bottom side buttons, not PTT itself, and turn the radio on. The screen stays black. Push the cable's plug in firmly.";
+const FLASH_ONLY = { layout: "uv5rm", pages: ["firmware", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: [], flashOnly: true, untried: true };
+/* has: what the page shows for it (see data-has in the page). flash: the hardware ID its firmware is made for.
+   check, off, boot, go, ready: the words of the flashing steps where they differ from the usual, see firmwareSteps. untried: nobody
+   has flashed one with this CPS yet. unproven: a test version of this project that nobody has run on a real radio. image: the kind of file it takes, see IMAGES (a .BF if not given). fileName: how its files are named, where a project publishes
+   files for several boards together. */
 const RADIOS = {
   ar5rm: { name: "AR-5RM", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
     flash: "5RHNRF", boot: TWO_KEYS,
@@ -4721,7 +4776,7 @@ const RADIOS = {
   /* The AR-5RM's firmware for the radios with the other RF chip (ID 0x4829). It keeps everything in the same places, runs the
      same apps and shows the same screens, so it uses the AR-5RM's set. without: apps that need the AR-5RM's chip. */
   yp07: { name: "AR-5RM YP07 (test)", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
-    flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, sameAs: "ar5rm", without: ["SIGNAL", "APRS RX"],
+    flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, sameAs: "ar5rm", without: ["SIGNAL", "APRS RX"], unproven: true,
     has: ["bundled", "textApp", "background", "fourThemes", "animation", "sideKey2", "drawing", "factoryBackup", "readyArt", "uiChoices", "swapsApps", "comesWithCps"] },
   /* The AR-5RM's firmware on a UV-25, which has the AR-5RM's RF chip but other keys, and its power switch on another pin.
      Apps that send by themselves watch that switch, so it has its own version of those, in place of the AR-5RM's. */
@@ -4745,8 +4800,28 @@ const RADIOS = {
     flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, has: ["bands", "quick", "yetiThemes", "sideKey2", "bandShort", "drawing"] },
   kestrel: { name: "Kestrel", layout: "kestrel", pages: pagesWithout("appearance", "tone", "drafts", "watch", "satellite", "picture"), keys: KESTREL_KEYS,
     settings: KESTREL_SETTINGS, slots: 16, abi: APP_ABI, flash: "5RHNRF B or 5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, has: ["bands", "sideKey2", "drawing"] },
-  rhpro: { name: "UV-5RH PRO", layout: "rhpro", pages: ["channels", "drafts", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"] },
-  mini: { name: "UV-5R Mini", layout: "mini", pages: ["channels", "drafts", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"] },
+  /* Radios this CPS only flashes. Channels and settings are for the tools of the firmware's own project. */
+  uv5rmnrf: { ...FLASH_ONLY, name: "UV-5RM NRF (test)", flash: "5RHNRF", boot: TWO_KEYS },
+  rhbk: { ...FLASH_ONLY, name: "UV-5RM or UV-5RH BK (test)", flash: "5RHBK", boot: TWO_KEYS },
+  gm5rh: { ...FLASH_ONLY, name: "GM-5RH (test)", flash: "5RHL", boot: "Hold the two small side buttons below PTT, not PTT itself, and turn the radio on. Keep holding for about 3 seconds. The screen stays black." },
+  f8hp: { ...FLASH_ONLY, name: "BF-F8HP Pro NRF (test)", flash: "NRF, without a B after it", image: "kdhx", fileName: /NRF_ONLY/i, boot: F8HP_KEYS },
+  f8hpb: { ...FLASH_ONLY, name: "BF-F8HP Pro NRFB (test)", flash: "NRFB", image: "kdhx", fileName: /NRFB_ONLY/i, boot: F8HP_KEYS },
+  uv25plus: { ...FLASH_ONLY, name: "UV-25 Plus (test)", image: "kdhx", fileName: /UV.?25.?(PRO|PLUS)/i,
+    check: "Check that it is a UV-25 Plus or UV-25 Pro, the one with GPS. A UV-25 without GPS needs other firmware.",
+    boot: "Hold the two small buttons below PTT and turn the radio on. It is ready when the bar above the speaker is green and the screen is black." },
+  uv32: { ...FLASH_ONLY, name: "UV-32 (test)", image: "bin", wakes: true, check: "Check the label: it must say UV-32.",
+    off: "Turn the radio off and push the cable fully in.", boot: "Tick the box and press Flash firmware.", ready: "It's a UV-32 and it's off",
+    go: "Turn the radio on normally. BaoForge looks for it for two and a half minutes." },
+  rhpro: { name: "UV-5RH PRO", layout: "rhpro", pages: ["channels", "drafts", "firmware", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"],
+    flash: "v1_0_09, hardware v1_0_0", image: "dat",
+    check: "Check the radio: it must be a UV-5RH PRO that runs the Radio Mod already. One with Baofeng's own firmware goes through the steps under Move a PRO from Baofeng's firmware.",
+    boot: "Hold PTT and both side keys, and turn the radio on.", ready: "It's the right radio and it's in its update mode", untried: true },
+  mini: { name: "UV-5R Mini", layout: "mini", pages: ["channels", "drafts", "firmware", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"],
+    flash: "5RMINI NRFB or 5MINI NRFB", image: "ufw", knownOnly: true,
+    check: "Check the radio: hold 8 while turning it on. It must show 5RMINI NRFB or 5MINI NRFB. Then look in its menu under Radio Info: it must say firmware V0.05 and hardware V1.7. Any other Mini can be left dead by this file. Skip Radio Info if the Radio Mod is on it already.",
+    off: "Charge the battery fully, and turn the radio off.", untried: true, ready: "It's the right radio, and it shows its update screen or runs the Radio Mod",
+    boot: "Hold PTT-A and the side key marked =, and turn the radio on. Let go when it shows its update screen. A radio with the Radio Mod on it needs no keys: leave it on its main screen.",
+    go: "Tick the box and flash. It takes about 4 minutes." },
 };
 /* What a radio's answers can mean. Some firmwares can't be told apart, so their owner has to say which it is. */
 const RADIO_ANSWERS = { themes: ["ar5rm", "uv21r", "yp07", "uv25mod"], background: ["ar5rm"], plain: ["uv5rm", "plus", "uv25"],
@@ -4823,12 +4898,14 @@ function forgetRadio() {
   radioTable = null; pendingTarget = pendingCurrent = null;
   if (hasApps()) {
     slotState = null; slotPlan = Array(slotCount()).fill("keep"); slotBackups = {}; stagedApps = [];
-    if (firmwareChoice) appsStatus(`${firmwareChoice.label} is no longer chosen, as it was for another radio.`);
+    if (firmwareChoice && !firmwareChoice.included) appsStatus(`${firmwareChoice.label} is no longer chosen, as it was for another radio.`);
     firmwareChoice = null; $("fwReady").checked = false;
     showBundledFirmware();
   }
+  proStock = null;
+  fwView = "";
   modules.updates?.radioChanged?.();
-  if (!profile().pages.includes(page)) showPage("channels");
+  if (!profile().pages.includes(page)) showPage(profile().pages[0]);
 }
 
 function chooseRadio(id) {
@@ -4847,7 +4924,7 @@ function needPage(name) {
 function needCertain() {
   if (radioCertain()) return;
   const which = RADIO_ANSWERS[radioAnswer] ?? [];
-  throw new Error("Choose your radio at the top first. " + (which.length > 1
+  throw new Error("Choose your radio first, at the top of the page. " + (which.length > 1
     ? `${which.map(id => RADIOS[id].name).join(", ")} answer the same way, and software made for one doesn't fit the others. ` : "") + "Nothing was written.");
 }
 
@@ -4940,7 +5017,6 @@ function openBands() {
   $("bandsDlg").showModal();
 }
 function renderBandDraft() {
-  const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
   $("bandRows").replaceChildren(...bandDraft.map((band, i) => {
     const members = band.was === undefined ? 0 : chans.filter(c => (c.bands ?? 0) >> band.was & 1).length;
     const name = make("input", { type: "text", maxLength: BAND_NAME, value: band.name, placeholder: "Name" });
@@ -5143,7 +5219,8 @@ function renderYetiThemes() {
 }
 
 /* ---------- firmware this CPS recognizes ---------- */
-/* SHA-256 of the .BF files the projects publish, so one for another radio is caught before it is flashed. */
+/* SHA-256 of the files the projects publish, so one for another radio is caught before it is flashed. After the radio and the
+   name: factory, for Baofeng's own; also, other radios it fits; then, what to do once it is on the radio. */
 const KNOWN_FIRMWARE = {
   "3bfafcc205ca9912b0892c855bf3aef1eab3c6da4708b4f3af69028e6d95f2d5": ["uv21r", "UV-21R Radio Mod v1.1.1 with the Reticle UI"],
   "49a100d6519f0268a0abbdee079dc716f6f92ea551e2e4b96de6193dc8edfd42": ["uv21r", "UV-21R Radio Mod v1.1.1 with the Reticle UI"],
@@ -5434,9 +5511,30 @@ const KNOWN_FIRMWARE = {
   "a93d1648a4d577f7b903ae4a7f5113e963056c07aa0b0c45b48daf412fcaa1b8": ["uv25", "UV-25 Radio Mod v0.10"],
   "c394974b099bdd9e02d6ff4a3226243778720e1b4314ecf53b0e2ef79556ae25": ["yeti", "Yetifeng5RM"],
   "fca8dae24b6978426ba507f0572046f00d693115588345446037317fa0ee70da": ["kestrel", "Kestrel"],
+  "628d194c66d4ba94fca012968664dfbe09331d48d0d2552140d134de35663eac": ["ar5rm", "Baofeng's factory firmware V0.22", { factory: true, also: ["uv5rmnrf"] }],
+  "2b9aa883196cbc57c12e1ec5b62ccd062dc589253d5cfacb50eef6faec171441": ["rhbk", "Baofeng's factory firmware V0.14", { factory: true }],
+  "db58ac9be488032ee7c3e0ea9283f17239df1e018a1095c2514541c38bb8602b": ["rhbk", "Baofeng's factory firmware V0.13", { factory: true }],
+  "575a1a4deb551d242f88aad597196c8b84bc336e799ff14ef62190ae7d9ba61c": ["rhbk", "Baofeng's factory firmware V0.12", { factory: true }],
+  "d46830b56cfba51100f7ad91b5ec9895dca5ccce13320565476e8a063bd1b4bc": ["rhbk", "Baofeng's factory firmware V0.11", { factory: true }],
+  "376c93ee3ae1462a77c3a2c84ada3a780a6e9dee551f2f1aca4e15714b545664": ["uv5rmnrf", "Baofeng's UV-5RH factory firmware V0.14", { factory: true }],
+  "e9680597d870ebf71ff823c99f7080f10388b089a3be69a01a2adf2ffa920759": ["uv5rmnrf", "Baofeng's UV-5RH factory firmware V0.13", { factory: true }],
+  "ecc0eb191b2303a04bb2a9217e9cbe3fe83f525c0110be8a6b01c7a088253129": ["gm5rh", "Baofeng's UV-5RH L factory firmware V0.07, which turns a GM-5RH into a UV-5RH", { factory: true }],
+  "803be8b35b25e4cd736928e6973a13251a4d2a4ad34e90f1f4d6a23dd47041a4": ["rhbk", "CYBER-5RH v4.9"],
+  "0345d729fa78198ff2105b9621efb1c3405f16b7428d67129ea6210863034075": ["uv32", "WaveX 9.4"],
+  "5effed18379c734a166c970737acbffc26e2559307ee59068165aef8dbe77170": ["uv32", "Baofeng's factory firmware Ver0.30",
+    { factory: true, then: "Unplug the cable and take the battery out for 10 seconds before you use it." }],
+  "4a9277a57bf148a18900d4dd245ed774232f9bdd8cd58984792b86b974753a43": ["uv25plus", "SHTF 1.5, step 1 of 2",
+    { then: "That was step 1 of 2. Wait until the radio shows DONE, put it in flash mode again, and flash the step 2 file. It doesn't work without it." }],
+  "c24e9bf5dde808b7ddb27acab115605c1b29d9047b0bff31f2b94ee7217bb661": ["mini", "UV-5R Mini Radio Mod N45"],
+  "054bddccd181b615b6f367179fada95f67b4f1b8611153e4f3d2836b86222772": ["mini", "Baofeng's factory firmware V0.05", { factory: true, rebuild: true }],
+  "6d5e478d4aa6ff80324d766289d5f9ba4e1377404cfc8665abf13d5f1fad0322": ["mini", "Baofeng's factory firmware V0.05, made ready for the cable", { factory: true }],
+  "61f08c51db5dd89e8991e2825876c7635fb50d9aab0f61923ba5f3b5edc746a8": ["rhpro", "UV-5RH PRO Radio Mod 0.14.5"],
+  "a3fe0c66ff2baab3d3371a58ec55d2dfebc5bd7f7852c758c195d3a9fd985fec": ["rhpro", "the UV-5RH PRO Radio Mod's setup firmware 0.14.2"],
+  "50beef47b17bfdb9eb649e614aa0aa400491a4866d32f29bca350306d1899578": ["uv25plus", "SHTF 1.5, step 2 of 2"],
 };
 /* Firmware the CPS can download. Each is one exact file: the commit fixes which, and size and SHA-256 are checked, so
    a project's later change can't slip in unseen. To offer a newer one, update its line here and in KNOWN_FIRMWARE. */
+const PRO_REPO = "jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD", PRO_AT = "eb76a39be4de54f02144c1213ef8595f065d171c";
 const FIRMWARE_FILES = [
   {"id": "uv21r", "name": "UV-21R Radio Mod v1.1.1", "by": "Pyrodrifter", "date": "2026-12-24", "about": "For the NRF board only. Its apps are included in this CPS.", "file": "UV-21R_NRF_v1.1.1.BF", "size": 60948, "sha": "3bfafcc205ca9912b0892c855bf3aef1eab3c6da4708b4f3af69028e6d95f2d5", "repo": "Pyrodrifter/UV-21R-Radio-Mod", "commit": "ecb25836fa4dc60f46fcc30e4ac5509db01c8bcf", "path": "firmware/UV-21R_NRF_v1.1.1.BF"},
   {"id": "yp07", "name": "AR-5RM Radio Mod for YP07 (test)", "by": "Pyrodrifter", "date": "2026-12-28", "about": "The AR-5RM firmware with its 30 UIs, for radios that show 5RHNRFB-YP07. Not tried on a real radio yet.", "file": "YP07_UI_RETICLE.BF", "size": 57332, "sha": "ab6df0f8700a9ac83c0a623e6655746088ccb11b597e1b1ee4037ba23fc66bf3", "repo": "Pyrodrifter/AR-5RM-Radio-Mod", "commit": "6a8477d93d9e15073b476955fd32c1511dc47f4d", "path": "YP07 Firmware/YP07_UI_RETICLE.BF"},
@@ -5462,15 +5560,143 @@ const FIRMWARE_FILES = [
   { id: "uv25", name: "UV-25 Radio Mod v0.14", by: "jakegarrett13-afk", date: "2026-12-20", about: "The UV-5RM firmware, built for the UV-25.",
     file: "UV-25_firmware_v0.14.BF", size: 60152, sha: "f79b8b11313eaf4532dc3154c3d847443dd19b6b30d4749b2f18631723e29bba",
     repo: "jakegarrett13-afk/UV-25-Radio-Mod", commit: "52e66a4fa4a3b4f3d4599f020243260f0b258727", path: "builds/UV-25_firmware_v0.14.BF" },
+  { id: "uv32", name: "WaveX 9.4", by: "uv32-wavex", about: "New screens, repeaters, satellites, a waterfall and more. It transmits on the US ham bands and GMRS only. Its own site puts channels on the radio.",
+    file: "wavex-uv32-9.4.bin", size: 122768, sha: "0345d729fa78198ff2105b9621efb1c3405f16b7428d67129ea6210863034075",
+    repo: "uv32-wavex/wavex-uv32", commit: "0463390506746fd77958dd9b52572046c4eb5f50", path: "firmware/wavex-uv32-9.4.bin" },
+  { id: "mini", name: "UV-5R Mini Radio Mod N45", by: "jakegarrett13-afk", about: "A rewrite for the Mini, with apps. Only for a Mini that shows NRFB and has factory firmware V0.05.",
+    file: "mini-native-n45.ufw", size: 520704, sha: "c24e9bf5dde808b7ddb27acab115605c1b29d9047b0bff31f2b94ee7217bb661",
+    repo: "jakegarrett13-afk/UV-5R_MINI_RADIO_MOD", commit: "2a2f2b43090385995b0ba4a2ecf98ab0dd9c462a", path: "firmware/mini-native-n45.ufw" },
+  { id: "rhpro", name: "UV-5RH PRO Radio Mod 0.14.5", by: "jakegarrett13-afk", about: "For a PRO that runs the Radio Mod already. It keeps your channels and settings.",
+    file: "UV-5RH_PRO_0.14.5_CHANNEL_MEMORY.dat", size: 98384, sha: "61f08c51db5dd89e8991e2825876c7635fb50d9aab0f61923ba5f3b5edc746a8",
+    repo: PRO_REPO, commit: PRO_AT, path: "artifacts/radio-0.14.5/UV-5RH_PRO_0.14.5_CHANNEL_MEMORY.dat" },
+  /* Baofeng's own. None of it is in this CPS: it comes from where it is published. */
+  { id: "ar5rm", factory: true, name: "Factory firmware V0.22", by: "Baofeng", about: "Makes the radio what it was when new, for one that shows 5RHNRF without a B. Read out of a UV-5RM.",
+    file: "Baofeng_UV-5RM_5RHNRF_V0.22.BF", size: 65552, sha: "628d194c66d4ba94fca012968664dfbe09331d48d0d2552140d134de35663eac",
+    repo: "KaraZajac/baofeng-5rhnrf-stock", commit: "00fb12a0e8f9103b2bf0a918954355213dedf583", path: "Baofeng_UV-5RM_5RHNRF_V0.22.BF" },
+  { id: "rhbk", factory: true, name: "Factory firmware V0.14", by: "Baofeng", date: "2023-11-23", about: "Baofeng's update file for radios that show 5RHBK.",
+    file: "5RH_BK_V0.14_231123.BF", size: 61276, sha: "2b9aa883196cbc57c12e1ec5b62ccd062dc589253d5cfacb50eef6faec171441",
+    repo: "amoxu/Baofeng-UV-5RM-5RH-RE", commit: "cc03870e0e29d9ded34a55d907d00167e8e0bb6f", path: "factory_firmware/BK_BK4819/5RH_BK_V0.14_231123.BF" },
+  { id: "uv32", factory: true, name: "Factory firmware Ver0.30", by: "Baofeng", about: "Read out of one UV-32. Afterwards, unplug the cable and take the battery out for 10 seconds.",
+    file: "Baofeng-UV-32-stock-Ver0.30.bin", size: 101376, sha: "5effed18379c734a166c970737acbffc26e2559307ee59068165aef8dbe77170",
+    repo: "areoseek/baofeng-uv32-stock-firmware", commit: "956e6b8f1f04420fc9312d8d8f562b1aae6fe784", path: "Baofeng-UV-32-stock-Ver0.30.bin" },
+];
+/* Files a web page isn't allowed to fetch: the user downloads them and opens them here, ZIP and all. */
+const FIRMWARE_PAGES = [
+  { id: "rhbk", name: "CYBER-5RH v4.9", by: "Remus322", about: "New screens and tools. Only for the yellow circuit board marked FK.", page: "https://github.com/Remus322/CYBER-5RH/releases",
+    file: "CYBER5RH_BK_V4.9.BF", sha: "803be8b35b25e4cd736928e6973a13251a4d2a4ad34e90f1f4d6a23dd47041a4" },
+  { id: "gm5rh", name: "GM-5RH firmware v0.3.0", by: "Donbow2007", about: "The UV-5RM firmware for the GM-5RH. Its author says to use it for receiving only.", page: "https://github.com/Donbow2007/gm5rh-at1846s-firmware/releases",
+    file: "gm5rh-firmware-v0.3.0.zip" },
+  { id: "f8hp", name: "Factory firmware V0.53", factory: true, by: "BTECH", about: "Holds a file for each board. BaoForge takes the one for NRF.", page: "https://baofengtech.com/product/bf-f8hp-pro/",
+    file: "F8HPPRO-V53-Update-Bundle.zip" },
+  { id: "f8hpb", name: "Factory firmware V0.53", factory: true, by: "BTECH", about: "Holds a file for each board. BaoForge takes the one for NRFB.", page: "https://baofengtech.com/product/bf-f8hp-pro/",
+    file: "F8HPPRO-V53-Update-Bundle.zip" },
+  { id: "uv25plus", name: "SHTF 1.5", by: "dekiller82", about: "New screens and tools. It comes in two files: flash step 1, wait until the radio shows DONE, then flash step 2.",
+    page: "https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware/releases", file: "the STEP1 file" },
+  { id: "uv25plus", name: "Factory firmware V0.23", factory: true, by: "Baofeng", date: "2025-05-22", about: "Baofeng's own update for the UV-25 Plus and UV-25 Pro.",
+    page: "https://www.baofengradio.com/blogs/news/how-to-update-uv-25-plus-firmware", file: "Baofeng_UV-25_Plus_Firware_Update_Guide_20250526.zip" },
+  { id: "mini", name: "Factory firmware V0.05", factory: true, by: "Baofeng", about: "For a radio that runs the Radio Mod. BaoForge takes Baofeng's file and makes it ready for the cable. Don't use it on a radio whose update ended with a failed final check.",
+    page: "https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD/issues/8", file: "stock-nrfb-v0.05-hw1.7.ufw", sha: "054bddccd181b615b6f367179fada95f67b4f1b8611153e4f3d2836b86222772" },
 ];
 const firmwareUrl = f => `https://raw.githubusercontent.com/${f.repo}/${f.commit}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
 /* Different firmware for the same radio may be exchanged. Firmware for another radio never fits. */
 const fitsRadio = id => (RADIOS[id].board ?? id) === (profile().board ?? radioId());
+/* The radio a known file is for: the chosen one if it fits, else the one it was made for. */
+function madeForRadio(sha) {
+  const [id, , more] = KNOWN_FIRMWARE[sha] ?? [];
+  return id && !fitsRadio(id) && more?.also?.some(fitsRadio) ? radioId() : id;
+}
 function firmwareChoices() {
   const mine = [], others = [];
-  for (const f of FIRMWARE_FILES) (fitsRadio(f.id) ? mine : others).push(f);
-  mine.sort((a, b) => (b.id === radioId()) - (a.id === radioId()));         // what the radio is set to comes first
-  return { mine, others };
+  for (const f of FIRMWARE_FILES) (fitsRadio(madeForRadio(f.sha) ?? f.id) ? mine : others).push(f);
+  const rank = f => f.factory ? 2 : f.id === radioId() ? 0 : 1;             // what the radio is set to comes first, Baofeng's own last
+  mine.sort((a, b) => rank(a) - rank(b));
+  return { mine, others, pages: FIRMWARE_PAGES.filter(f => fitsRadio(f.id)) };
+}
+
+/* ---------- which radio is it? ---------- */
+/* What it says on the radio, then what it shows with 8 held while it is turned on. One ID can be on radios that need
+   different firmware, so the model comes first. */
+const RH_IDS = [{ id: "5RHNRFB-YP07 or 5RHNRF B", radio: "uv5rm" }, { id: "5RHNRF", radio: "uv5rmnrf" }, { id: "5RHBK", radio: "rhbk" }];
+const NOTHING_YET = "Nobody has published firmware for this radio, so there is nothing to flash.";
+const MODELS = [
+  { name: "AR-5RM", ids: [{ id: "5RHNRF", radio: "ar5rm" }, { id: "5RHNRFB-YP07", radio: "yp07" }] },
+  { name: "UV-5RM", ids: RH_IDS },
+  { name: "UV-5RM PLUS", ids: [{ id: "5RHNRF", radio: "plus" }] },
+  { name: "UV-5RH", ids: RH_IDS },
+  { name: "GM-5RH", ids: [{ id: "5RHL", radio: "gm5rh" }] },
+  { name: "UV-21R", ask: "UV-21Rs come with different boards. On the right one, Baofeng's firmware shows the version UV21NRF, and the main board is marked BF_UV21_HD_V1.1.", ids: [{ id: "The NRF board", radio: "uv21r" }, { id: "Another board", no: "Only the UV-21R with the NRF board has firmware so far. Don't flash another board with it: the radio wouldn't work." }] },
+  { name: "UV-25", ids: [{ id: "UV25NRF", radio: "uv25mod" }] },
+  { name: "UV-25 Plus or UV-25 Pro", ask: "Check that it has GPS. A UV-25 without GPS is another radio.", ids: [{ id: "It has GPS", radio: "uv25plus" }] },
+  { name: "UV-32", ask: "Check the label on the radio.", ids: [{ id: "The label says UV-32", radio: "uv32" }] },
+  { name: "BF-F8HP Pro", ids: [{ id: "NRF", radio: "f8hp" }, { id: "NRFB", radio: "f8hpb" }] },
+  { name: "UV-5RH PRO", ask: "Check that it says PRO and has GPS. Its firmware version is checked before anything is flashed.", ids: [{ id: "It has GPS", radio: "rhpro" }] },
+  { name: "UV-5R Mini", ids: [{ id: "5RMINI NRFB or 5MINI NRFB", radio: "mini" },
+    { id: "5RMINI NRF", no: "The firmware BaoForge knows is for the NRFB kind and can leave this one dead. Open UV-5R Mini has firmware for yours, with its own flasher: github.com/MegaTheLEGEND/Open-UV5R-Mini" }] },
+  { name: "UV-5R", no: "This radio can't be flashed. Its chip was written once, in the factory." },
+  { name: "UV-82", no: "This radio can't be flashed. Its chip was written once, in the factory." },
+  { name: "UV-17 Pro", no: NOTHING_YET },
+  { name: "UV-17 Pro GPS", no: `${NOTHING_YET} Don't use the BF-F8HP Pro's: BTECH warns that it stops this radio from working.` },
+  { name: "UV-21 Pro", no: NOTHING_YET },
+];
+const NO_MATCH = "Don't flash it. BaoForge knows no firmware for a radio that shows that, and the wrong one can stop it from working.";
+function findRadio(name, id = "") {
+  const model = MODELS.find(m => m.name === name);
+  if (!model) return { no: NO_MATCH };
+  if (model.no) return { no: model.no };
+  if (!id) return { ask: model.ask ?? "Turn the radio off, hold 8, and turn it on. Then choose what the screen shows." };
+  const { radio, no } = model.ids.find(choice => choice.id === id) ?? { no: NO_MATCH };
+  return radio ? { radio } : { no };
+}
+
+/* The question at the top of the page. It shows until a radio is chosen, and when the Firmware page asks for it. */
+let finderOpen = null;            // null: only while the radio isn't known
+const OTHER_MODEL = "Another one", OTHER_ID = "Something else";
+const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
+const webLink = (href, text, className = "") => make("a", { href, className, target: "_blank", rel: "noopener", textContent: text });
+/* Text with the addresses in it as links. */
+const withLinks = text => text.split(/(github\.com\/[\w./-]*[\w/])/).map((part, i) => i % 2 ? webLink(`https://${part}`, part) : part);
+function renderFinder() {
+  $("firstRadio").hidden = !(finderOpen ?? (radioChoice === "auto" && !radioCertain()));
+  $("fwRadioChange").hidden = !$("firstRadio").hidden;
+  const models = $("findModel"), ids = $("findId");
+  if (!models.options?.length) models.append(new Option("Choose…", ""), ...MODELS.map(m => new Option(m.name, m.name)), new Option(OTHER_MODEL, OTHER_MODEL));
+  const model = MODELS.find(m => m.name === models.value), choices = model?.ids ? ["", ...model.ids.map(c => c.id), OTHER_ID] : [];
+  if ([...ids.options].map(o => o.value).join("|") !== choices.join("|")) ids.replaceChildren(...choices.map(id => new Option(id || "Choose…", id)));
+  $("findIdField").hidden = !choices.length;
+  const found = models.value ? findRadio(models.value, ids.value) : {}, about = $("findAbout");
+  about.className = found.no ? "warn" : "muted";
+  about.replaceChildren(...withLinks(found.no ?? found.ask ?? (found.radio
+    ? `BaoForge can flash this one.${RADIOS[found.radio].flashOnly ? "" : " It can set up its channels too."}${RADIOS[found.radio].untried ? " Nobody has tried that on a real one yet." : ""}`
+    : "The name is on the front or on the label under the battery. BaoForge then shows the firmware that fits.")));
+  $("findUse").hidden = !found.radio;
+  for (const id of ["findModel", "findId", "findUse"]) $(id).disabled = busy;
+}
+function wireFinder() {
+  $("findModel").addEventListener("change", () => { $("findId").value = ""; renderFinder(); });
+  $("findId").addEventListener("change", renderFinder);
+  $("findUse").addEventListener("click", async () => {
+    if (!await switchRadio(findRadio($("findModel").value, $("findId").value).radio)) return;
+    finderOpen = null;
+    renderFinder();
+    $(page + "Title").focus?.();
+  });
+  $("findClose").addEventListener("click", () => { finderOpen = false; renderFinder(); });
+  $("fwRadioChange").addEventListener("click", () => {
+    finderOpen = true;
+    renderFinder();
+    $("firstRadio").scrollIntoView({ block: "center" });
+    $("findModel").focus();
+  });
+}
+/* false if the person changed their mind. */
+async function switchRadio(id) {
+  const staged = pendingSettings().length + pendingAppearance().length + pendingSlots().length;
+  if (staged && !await ask(`Switch to ${RADIOS[id]?.name ?? "automatic"}?`, "Changes you haven't written to the radio yet may be dropped. Your channel list stays.", "Switch")) { renderRadio(); return false; }
+  chooseRadio(id);
+  savedRadio(id);
+  render();
+  countDrafts();
+  return true;
 }
 
 /* For the list on the Updates page. id: the profile this CPS uses for it. */
@@ -5488,16 +5714,16 @@ const OTHER_FIRMWARE = [
   { id: "kestrel", name: "Kestrel", by: "polystirenman", fits: "UV-5RM with ID 5RHNRF B or 5RHNRFB-YP07", url: "https://github.com/polystirenman/UV-5RM-Kestrel",
     about: "A redesigned main screen and menus, a clock, and 16 app slots." },
   { id: "rhpro", name: "UV-5RH PRO Radio Mod", by: "jakegarrett13-afk", fits: "UV-5RH PRO", url: "https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD",
-    about: "For the PRO with GPS. Flash it with that project's own tool." },
+    about: "For the PRO with GPS. Only proven on firmware v1_0_09 with hardware v1_0_0." },
   { id: "mini", name: "UV-5R Mini Radio Mod", by: "jakegarrett13-afk", fits: "UV-5R Mini with ID 5RMINI NRFB or 5MINI NRFB", url: "https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD",
-    about: "A rewrite for the Mini's own chip. Flash it with that project's own tool." },
+    about: "A rewrite for the Mini's own chip." },
   { id: "ar5rm", name: "AR-5RM MDC1200", by: "tpsmonitoruoche2024-web", fits: "AR-5RM with ID 5RHNRF", url: "https://github.com/tpsmonitoruoche2024-web/AR-5RM-MDC1200",
     about: "An AR-5RM version with MDC1200 signaling." },
 ];
 /* What the CPS does on each, in the words of its own menu. */
 function supportText(id) {
   const { pages, name } = RADIOS[id];
-  const labels = { channels: "channels", settings: "settings", keys: "side keys", appearance: id === "yeti" ? "startup picture and themes" : "startup picture", tone: "startup tone", drafts: "text messages", apps: "apps and firmware" };
+  const labels = { channels: "channels", settings: "settings", keys: "side keys", appearance: id === "yeti" ? "startup picture and themes" : "startup picture", tone: "startup tone", drafts: "text messages", apps: "apps", firmware: "firmware" };
   const list = pages.filter(p => labels[p]).map(p => labels[p]);
   return `Set the CPS to ${name} for ${list.slice(0, -1).join(", ")} and ${list.at(-1)}.`;
 }
@@ -5517,14 +5743,14 @@ function renderRadio() {
   if (!pick.replaceChildren || !document.createElement || !globalThis.Option) return;   // test harness stand-in
   const now = profile(), which = RADIO_ANSWERS[radioAnswer] ?? [];
   if (!pick.options.length) {
+    const kind = r => r.flashOnly ? "flash" : r.board !== undefined && r.board !== r.name ? "other" : "mine";
     const group = (label, wanted) => {
       const e = Object.assign(document.createElement("optgroup"), { label });
-      e.append(...Object.entries(RADIOS).filter(([id, r]) => (r.board !== undefined && r.board !== r.name) === wanted).map(([id, r]) => new Option(r.name, id)));
+      e.append(...Object.entries(RADIOS).filter(([, r]) => kind(r) === wanted).map(([id, r]) => new Option(r.name, id)));
       return e;
     };
-    pick.append(new Option("", "auto"), group("My radio", false), group("UV-5RM or YP07 with other firmware", true));
+    pick.append(new Option("", "auto"), group("My radio", "mine"), group("With other firmware", "other"), group("Only to flash", "flash"));
     $("otherFirmware").replaceChildren(...OTHER_FIRMWARE.map(f => {
-      const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
       return make("li", {}, make("h3", {}, make("a", { href: f.url, target: "_blank", rel: "noopener", textContent: f.name }), make("small", { textContent: `by ${f.by}` })),
         make("p", { textContent: f.about }), make("p", { className: "muted", textContent: `Fits ${f.fits}. ${supportText(f.id)}` }));
     }));
@@ -5538,8 +5764,7 @@ function renderRadio() {
   for (const part of document.querySelectorAll("[data-has]")) part.hidden = !part.dataset.has.split(" ").some(has);
   for (const part of document.querySelectorAll("[data-lacks]")) part.hidden = has(part.dataset.lacks);
   if (document.querySelector("#page-appearance [aria-pressed=true]")?.hidden) showAppearance("viewPictures");
-  $("setupRadio").hidden = radioChoice !== "auto";
-  $("firstRadio").hidden = radioChoice !== "auto" || radioCertain();
+  renderFinder();
   const short = radioId() === "uv21r" ? "UV-21R" : "AR-5RM";
   $("readyTitle").textContent = `Or use one made for the ${short}`;
   $("readyAnimationsTitle").textContent = `Made for the ${short}`;
@@ -5549,13 +5774,741 @@ function renderRadio() {
   $("bandKeyAbout").textContent = now.bandKey ?? "On the front keypad";
   $("flashMap").classList.toggle("sixteen", now.slots === 16);
   $("slotsAbout").textContent = `The radio holds up to ${now.slots === 16 ? "16" : "nine"} apps, each in its own 32 KB slot. SETTINGS is permanent. The rest are up to you. They need custom firmware, so flash that first on the Firmware page.`;
-  $("bootStep").textContent = now.boot ?? "";
-  $("fwCheck").textContent = now.flash ? `Check the radio: hold 8 while turning it on. For ${now.board ?? now.name} firmware the ID must read ${now.flash}.` : "";
-  if (has("comesWithCps")) $("fwCheck").textContent = `Check the radio: hold 8 while turning it on. The ID must read ${now.flash}. This is a test version that nobody has run on a real radio yet, so flash it at your own risk.`;
-  if (radioId() === "uv21r") $("fwCheck").textContent = "Check that this is the UV-21R with the NRF board. Other UV-21R boards need different firmware.";
   const { width, height } = artSize();
   for (const id of ["startupPreview", "backgroundPreview"]) if ($(id).width !== width) { $(id).width = width; $(id).height = height; }
   $("imageFitAbout").textContent = `The screen is ${width} by ${height} pixels. Any image your browser opens works, and so do .rgb565 files made for this radio.`;
+}
+
+/* ---------- firmware files, and the loaders that take them ---------- */
+/* build.py puts this file into the CPS page. It knows files and serial protocols, not the page: cps_apps.js is the Firmware
+   page and cps_radios.js says which radio uses what. flash_tests.js plays each radio's side. */
+
+const BOOT_HEADER = 0xAA, BOOT_FOOTER = 0xEF, BOOT_ACK = 0x06, BOOT_CHUNK = 1024;
+const BOOT_HANDSHAKE = 0x01, BOOT_UPDATE = 0x03, BOOT_PACKAGES = 0x04, BOOT_SYSTEM = 0x05, BOOT_WAKE = 0x42, BOOT_END = 0x45;
+const BOOT_APP_START = 0x08001000, BOOT_SYSTEM_MOST = 0x1000;
+const BOOT_ERRORS = {
+  0xE1: "The bootloader reported a handshake, command or frame error.",
+  0xE2: "The bootloader reported a sequence or length mismatch.",
+  0xE3: "The bootloader couldn't write its flash.",
+  0xE5: "The bootloader didn't recognise a command.",
+};
+/* The files a KDH loader takes. most: what fits above the loader. ram: the highest stack a program may start with.
+   A .kdhx is for chips nobody has mapped here, so its limits are only those of the protocol. */
+const IMAGES = {
+  bf: { ext: "BF", most: 0xF000, ram: 0x20004000 },
+  kdhx: { ext: "kdhx", most: 255 * BOOT_CHUNK, ram: 0x20100000 },
+  bin: { ext: "bin", most: 0x1E000, ram: 0x20020000 },
+  ufw: { ext: "ufw" },                      // the UV-5R Mini's container, which only known files are taken of
+  dat: { ext: "dat" },                      // the UV-5RH PRO's, see parseDat
+};
+
+/* The loader unscrambles the blocks between the first two and the last two. Doing it twice undoes it. */
+const KDH_KEYS = [null, [0x4B, 0x44, 0x48, 0x54], [0x52, 0x42, 0x47, 0x49]];
+function scrambleKdh(bytes) {
+  const out = bytes.slice(), blocks = Math.ceil(bytes.length / BOOT_CHUNK);
+  for (let at = 2 * BOOT_CHUNK; at < Math.min(out.length, (blocks - 2) * BOOT_CHUNK); at++) {
+    const key = KDH_KEYS[Math.floor(at / BOOT_CHUNK) % 3]?.[at & 3], b = out[at];
+    if (key !== undefined && b !== 0 && b !== 0xFF && b !== key && b !== (key ^ 0xFF)) out[at] = b ^ key;
+  }
+  return out;
+}
+
+/* { region, system }, both as the loader wants them. system is the second part of a factory .BF, or null.
+   Only the first two and last two blocks are plain in a file, and the program's start is in the first. */
+function parseFirmware(bytes, kind = "bf") {
+  const { most, ram } = IMAGES[kind];
+  if (bytes.length < 24) throw new Error("That file is too short to be firmware.");
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), start = kind === "bf" ? 16 : 0;
+  let length = bytes.length, system = null;
+  if (kind === "bf") {
+    const count = bytes[0], extra = view.getUint32(5);
+    length = view.getUint32(1);
+    if (count !== (extra ? 2 : 1) || bytes.length !== 16 + length + extra || length < 8 || length > most || extra > BOOT_SYSTEM_MOST) {
+      throw new Error("That .BF isn't a single application image, or one with its system part, for this bootloader.");
+    }
+    if (extra) system = bytes.subarray(16 + length);
+  } else if (length > most) throw new Error(`That file is too big for this radio. The most it takes is ${most / 1024} KB.`);
+  const stack = view.getUint32(start, true), reset = view.getUint32(start + 4, true);
+  if (!(stack > 0x20000000 && stack <= ram && stack % 4 === 0)) throw new Error("That isn't firmware for this radio: its stack pointer is outside the radio's RAM.");
+  if (!(reset & 1) || (reset & ~1) >>> 0 < BOOT_APP_START || (reset & ~1) >>> 0 >= BOOT_APP_START + length) {
+    throw new Error("That firmware's start address is outside the image.");
+  }
+  let region = bytes.subarray(start, start + length);
+  if (kind === "bin") {                     // a plain program: the loader expects its blocks scrambled
+    const whole = new Uint8Array(Math.ceil(length / BOOT_CHUNK) * BOOT_CHUNK).fill(0xFF);
+    whole.set(region);
+    region = scrambleKdh(whole);
+  }
+  return { region, system };
+}
+const parseBf = bytes => parseFirmware(bytes).region;
+const firmwareBlocks = ({ region, system }) => Math.ceil(region.length / BOOT_CHUNK) + Math.ceil((system?.length ?? 0) / BOOT_CHUNK);
+
+async function sha256Hex(bytes) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* ---------- ZIP files ---------- */
+/* What a ZIP's own list says is in it: [{ name, size, read }]. read() unpacks one file and checks it. */
+const isZip = bytes => bytes.length > 22 && bytes[0] === 0x50 && bytes[1] === 0x4B && (bytes[2] === 3 || bytes[2] === 5);
+const crcTable = Uint32Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? n >>> 1 ^ 0xEDB88320 : n >>> 1; return n >>> 0; });
+const crc32 = bytes => { let c = 0xFFFFFFFF; for (const b of bytes) c = crcTable[(c ^ b) & 255] ^ c >>> 8; return ~c >>> 0; };
+function zipEntries(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), hurt = () => new Error("That ZIP is damaged. Download it again.");
+  let end = bytes.length - 22;
+  while (end >= Math.max(0, bytes.length - 22 - 0xFFFF) && view.getUint32(end, true) !== 0x06054B50) end--;
+  if (end < 0 || view.getUint32(end, true) !== 0x06054B50) throw hurt();
+  const entries = [];
+  let at = view.getUint32(end + 16, true);
+  for (let n = view.getUint16(end + 10, true); n > 0; n--) {
+    if (at + 46 > end || view.getUint32(at, true) !== 0x02014B50) throw hurt();
+    const [flags, method] = [view.getUint16(at + 8, true), view.getUint16(at + 10, true)];
+    const [crc, packed, size] = [16, 20, 24].map(o => view.getUint32(at + o, true));
+    const [nameLength, extra, comment] = [28, 30, 32].map(o => view.getUint16(at + o, true)), local = view.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength));
+    entries.push({ name, size, async read() {
+      if (flags & 1) throw new Error(`${name} is locked with a password.`);
+      if (local + 30 > bytes.length || view.getUint32(local, true) !== 0x04034B50) throw hurt();
+      const from = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true), data = bytes.subarray(from, from + packed);
+      let out;
+      if (method === 0) out = data.slice();
+      else if (method === 8) {
+        out = new Uint8Array(size);
+        const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+        let filled = 0;
+        try {
+          for (let part; !(part = await reader.read()).done; filled += part.value.length) out.set(part.value, filled);
+        } catch { throw hurt(); }                   // broken, or longer than the list says
+        if (filled !== size) throw hurt();
+      } else throw new Error(`${name} is packed in a way BaoForge can't open. Unpack the ZIP and open the file itself.`);
+      if (out.length !== size || crc32(out) !== crc) throw hurt();
+      return out;
+    } });
+    at += 46 + nameLength + extra + comment;
+  }
+  return entries;
+}
+
+/* ---------- the KDH loader (same protocol as flash_bf.py) ---------- */
+function bootFrame(cmd, args, data = new Uint8Array(0)) {
+  const body = new Uint8Array(4 + data.length);
+  body[0] = cmd; body[1] = args; body[2] = data.length >> 8; body[3] = data.length & 255;
+  body.set(data, 4);
+  const crc = crc16(body);
+  const frame = new Uint8Array(body.length + 4);
+  frame[0] = BOOT_HEADER; frame.set(body, 1);
+  frame[frame.length - 3] = crc >> 8; frame[frame.length - 2] = crc & 255; frame[frame.length - 1] = BOOT_FOOTER;
+  return frame;
+}
+
+/* A radio being switched on or off can upset the line. That ends the stream it came in on but not the port, which then
+   offers a new one, so listening goes on. */
+const LINE_GLITCH = /^(BreakError|FramingError|ParityError|BufferOverrunError)$/;
+class SteadyLink extends Link {
+  async open(baudRate = 115200, signals = { dataTerminalReady: true, requestToSend: true }) {
+    this.closed = false; this.buf.length = 0;
+    await this.port.open({ baudRate });
+    if (this.port.setSignals) await this.port.setSignals(signals).catch(() => {});
+    this.writer = this.port.writable.getWriter();
+    this.reader = this.port.readable.getReader();
+    this.pump = (async () => {
+      for (let glitches = 0; ;) {
+        try {
+          const { value, done } = await this.reader.read();
+          if (done) break;
+          for (const b of value) this.buf.push(b);
+          this.waiter?.(); this.waiter = null;
+        } catch (e) {
+          if (!LINE_GLITCH.test(e?.name) || !this.port.readable || ++glitches > 2000) break;
+          try { this.reader.releaseLock(); } catch { /* it was released with the stream */ }
+          await new Promise(res => setTimeout(res, 20));
+          try { this.reader = this.port.readable.getReader(); } catch { break; }
+        }
+      }
+      this.closed = true;
+      this.waiter?.(); this.waiter = null;
+    })();
+  }
+}
+
+class BootLink extends SteadyLink {
+  patience = 2000;
+  /* Replies carry no data; the bootloader also echoes what it was sent, which is skipped. */
+  async bootReply(cmd, request, deadline) {
+    while (true) {
+      const h = await this.take(1, deadline);
+      if (!h) return false;
+      if (h[0] !== BOOT_HEADER) continue;
+      const head = await this.take(4, deadline);
+      if (!head) return false;
+      const length = head[2] << 8 | head[3];
+      if (length > BOOT_CHUNK) continue;
+      const rest = await this.take(length + 3, deadline);
+      if (!rest) return false;
+      if (length || rest[2] !== BOOT_FOOTER) continue;
+      const packet = [BOOT_HEADER, ...head, ...rest];
+      if (packet.length === request.length && packet.every((b, i) => b === request[i])) continue;
+      if ((rest[0] << 8 | rest[1]) !== crc16(head)) continue;
+      const [replyCmd, status] = head;
+      if (replyCmd === cmd) {
+        if (status === BOOT_ACK) return true;
+        throw new Error(BOOT_ERRORS[status] || `The bootloader answered with status ${status}.`);
+      }
+      if (BOOT_ERRORS[replyCmd]) throw new Error(BOOT_ERRORS[replyCmd]);
+    }
+  }
+
+  async bootSend(cmd, args = 0, data = undefined, retries = 1) {
+    const frame = bootFrame(cmd, args, data);
+    for (let i = 0; i < retries; i++) {
+      this.buf.length = 0;
+      await this.writer.write(frame);
+      if (await this.bootReply(cmd, frame, performance.now() + this.patience)) return;
+    }
+    throw new Error(cmd === BOOT_HANDSHAKE ? "The bootloader didn't answer." : `The bootloader stopped answering (command ${cmd}).`);
+  }
+
+  /* A loader without flash-mode keys listens only for a moment after the radio starts, so it is asked over and over.
+     True once it answers: 06 as the radio starts, E5 when it was waiting in its loader already. */
+  async wake(ms, every) {
+    const frame = bootFrame(BOOT_WAKE, 0), until = performance.now() + ms;
+    let heard = [];
+    this.buf.length = 0;
+    while (performance.now() < until && !this.closed) {
+      await this.writer.write(frame);
+      const next = performance.now() + every;
+      for (let b; (b = await this.take(1, next));) {
+        heard = [...heard.slice(-7), b[0]];
+        const [start, cmd, status, high, low, crcHigh, crcLow, end] = heard;
+        if (start !== BOOT_HEADER || cmd !== BOOT_WAKE || high || low || end !== BOOT_FOOTER || (crcHigh << 8 | crcLow) !== crc16(heard.slice(1, 5))) continue;
+        if (status === BOOT_ACK || status === 0xE5) { await new Promise(res => setTimeout(res, 120)); return true; }
+      }
+    }
+    return false;
+  }
+}
+
+/* image: what parseFirmware made, or one bare region. keys: how this radio gets into flash mode, for when it is silent.
+   wake: for a radio without such keys, how long to look for one that is on, then to wait for it to be turned on. */
+async function flashFirmware(serialPort, image, onProgress = () => {}, { keys = "", wake = null, onStatus = () => {} } = {}) {
+  const { region, system } = image.region ? image : { region: image, system: null };
+  const link = new BootLink(serialPort), total = firmwareBlocks({ region, system });
+  let done = 0;
+  const send = async (bytes, count) => {
+    const blocks = Math.ceil(bytes.length / BOOT_CHUNK);
+    await link.bootSend(count, 0, Uint8Array.of(blocks));
+    for (let seq = 0; seq < blocks; seq++) {
+      const chunk = new Uint8Array(BOOT_CHUNK);
+      chunk.set(bytes.subarray(seq * BOOT_CHUNK, (seq + 1) * BOOT_CHUNK));
+      // A lost reply may mean this page was written already: stop, and start over from page 0.
+      await link.bootSend(BOOT_UPDATE, seq, chunk);
+      onProgress(++done / total);
+    }
+  };
+  await link.open();
+  try {
+    if (wake) {
+      link.patience = 6000;                  // it erases more at a time
+      if (!await link.wake(wake.look, wake.every)) {
+        onStatus("Turn the radio off, wait two seconds, then turn it on normally, without holding any button. Then wait.");
+        if (!await link.wake(wake.find, wake.every)) throw new Error("The radio didn't answer as it started. Check that the cable is pushed fully in, then try again. Nothing was written.");
+      }
+      onStatus("Radio found. Don't touch it or the cable.");
+    }
+    try { await link.bootSend(BOOT_HANDSHAKE, 0, new TextEncoder().encode("BOOTLOADER"), 5); } catch (error) {
+      throw /didn't answer/.test(error.message) ? new Error(`The bootloader didn't answer, so nothing was written. ${keys || "Turn the radio off, hold both small side buttons, turn it on, and keep the screen black."}`) : error;
+    }
+    await send(region, BOOT_PACKAGES);
+    if (system) await send(system, BOOT_SYSTEM);
+    await link.bootSend(BOOT_END);
+    return total;
+  } finally {
+    await link.close();
+  }
+}
+
+/* ---------- the UV-5RH PRO ---------- */
+/* Its file is 80 bytes about the program and then the program. Its loader answers every step with an A. The facts are from
+   fw_updater.py, which the UV-5RH PRO Radio Mod uses. */
+const DAT_HEAD = 80, V2_ACK = 0x41, V2_ANSWER = "V2_00_00";
+const V2_TIMES = { find: 30000, answer: 3000, step: 5000, erase: 15000, end: 15000 };
+const V2_AGAIN = "Turn the radio off, get it back into its update mode and flash again.";
+const latin = text => [...text].map(c => c.charCodeAt(0));
+function parseDat(bytes) {
+  const says = (at, text) => latin(text).every((c, i) => bytes[at + i] === c);
+  if (bytes.length <= DAT_HEAD || !says(0, "BaoFeng") || !says(16, "BF_5RH") || !says(48, "V2")) throw new Error("That isn't firmware for a UV-5RH PRO.");
+  if (new DataView(bytes.buffer, bytes.byteOffset).getUint32(64) !== bytes.length - DAT_HEAD) throw new Error("That firmware file is incomplete. Get it again.");
+  return { region: bytes, system: null };
+}
+
+async function flashV2(serialPort, file, onProgress = () => {}, { keys = "", onStatus = () => {}, times } = {}) {
+  const link = new SteadyLink(serialPort), wait = { ...V2_TIMES, ...times }, program = file.subarray(DAT_HEAD);
+  /* Sends one step, and again if the radio didn't take it. */
+  const step = async (bytes, ms, tries, problem) => {
+    for (let i = 0; i < tries; i++) {
+      if (i) await new Promise(res => setTimeout(res, Math.min(500, ms / 10)));
+      link.buf.length = 0;
+      await link.writer.write(Uint8Array.from(bytes));
+      if ((await link.take(1, performance.now() + ms))?.[0] === V2_ACK) return;
+    }
+    throw new Error(problem);
+  };
+  await link.open();
+  try {
+    onStatus("Looking for the radio…");
+    let heard = "";
+    for (const until = performance.now() + wait.find; !heard.includes(V2_ANSWER);) {
+      if (heard.includes("#UPDATE?")) throw new Error("This radio has another loader than the PRO this is made for. Nothing was erased. Turn it off and on.");
+      if (performance.now() > until) throw new Error(`The radio didn't answer, so nothing was erased. ${keys}`.trim());
+      heard = ""; link.buf.length = 0;
+      await link.writer.write(Uint8Array.from(latin("DOWNLOAD")));
+      for (const end = performance.now() + wait.answer; heard.length < 64 && !/V2_00_00|#UPDATE\?/.test(heard);) {
+        const got = await link.take(1, end);
+        if (!got) break;
+        heard += String.fromCharCode(...got);
+      }
+    }
+    await step([V2_ACK], wait.step, 1, "The radio stopped answering before anything was erased. Turn it off and start again.");
+    onStatus("Radio found. Flashing. Don't touch the radio or the cable.");
+    onProgress(0);
+    await step([...latin("F-ERASE"), 0xFF, 40, 6, 136, 25, 19, 3, 24, 32], wait.erase, 3, `The radio didn't confirm the erase. ${V2_AGAIN}`);
+    await step(latin("PROGRAM1"), wait.step, 2, `The radio stopped after the erase. ${V2_AGAIN}`);
+    let sum = 0;
+    for (let at = 0; at < program.length; at += BOOT_CHUNK) {
+      const data = program.subarray(at, at + BOOT_CHUNK);
+      for (const b of data) sum += b;
+      await step([at >>> 24, at >>> 16 & 255, at >>> 8 & 255, at & 255, 0, ...data], wait.step, 3, `The radio stopped taking the program after ${Math.round(at / program.length * 100)}%. ${V2_AGAIN}`);
+      onProgress(Math.min(0.99, (at + data.length) / program.length));
+    }
+    await step([...latin("END"), 0xFF, 0xFF, sum >>> 24, sum >>> 16 & 255, sum >>> 8 & 255, sum & 255], wait.end, 3, `The radio's final check failed. ${V2_AGAIN}`);
+    onProgress(1);
+  } finally {
+    await link.close();
+  }
+}
+
+/* ---------- the UV-5R Mini ---------- */
+/* The radio drives: it asks for the bytes it wants and this only answers, first in its update mode and then, after it has
+   restarted, in its loader. Frame: AA 55, length (command and data), command, data, CRC. The facts are from the UV-5R Mini
+   Radio Mod's mini_fw_update.py. */
+const MINI_SLOW = 9600, MINI_FAST = 38400, MINI_MOST = 0x1000;
+const MINI_RATE = 1, MINI_DATA = 2, MINI_RESULT = 3, MINI_LENGTH = 4, MINI_PING = 6;
+const MINI_TIMES = { listen: 2000, ping: 1000, find: 60000, settle: 300, hello: 1500, quiet: 4000, restart: 3000, idle: 60000, reply: 10 };
+const MINI_AGAIN = "Leave the cable in, turn the radio off and on without holding any button (the screen stays dark), and flash again. It then goes on more slowly, for about 10 minutes.";
+const MINI_ERRORS = {
+  0x01: "The radio says this file isn't for it. Nothing was written. Turn it off and on.",
+  0x83: "The radio refused the file: it is for other firmware. Nothing was written.",
+  0x86: "The radio says it has this firmware already, or can't replace what it has with this file. Nothing was erased.",
+  0x87: `The radio took nothing. ${MINI_AGAIN}`,
+  0x88: `Everything was sent, but the radio's final check failed. ${MINI_AGAIN}`,
+  0x8A: "This file is for another factory version than the one on the radio. Nothing was written. Turn it off and on.",
+  0x8F: "The radio's memory is laid out for another file. Nothing was erased. Turn it off and on.",
+  0x90: "The file is too long for this radio. Nothing was erased.",
+};
+const readLe32 = (bytes, at) => (bytes[at] | bytes[at + 1] << 8 | bytes[at + 2] << 16 | bytes[at + 3] << 24) >>> 0;
+const le32 = value => [value & 255, value >>> 8 & 255, value >>> 16 & 255, value >>> 24];
+
+class MiniLink extends SteadyLink {
+  signals = false;
+  start(rate) { this.rate = rate; return this.open(rate, { dataTerminalReady: this.signals, requestToSend: this.signals }); }
+  async setSignals() {
+    this.signals = true;
+    if (this.port.setSignals) await this.port.setSignals({ dataTerminalReady: true, requestToSend: true }).catch(() => {});
+  }
+  /* A port only changes its speed by being opened again, and what was sent has to be out of the cable by then. */
+  async setRate(rate) {
+    if (rate === this.rate) return;
+    await new Promise(res => setTimeout(res, Math.max(0, (this.busyUntil ?? 0) - performance.now())));
+    await this.close();
+    await this.start(rate);
+  }
+  async send(cmd, data = []) {
+    const f = Uint8Array.from([0xAA, 0x55, data.length + 1 & 255, data.length + 1 >> 8, cmd, ...data, 0, 0]), crc = crc16(f.subarray(0, -2));
+    f[f.length - 2] = crc & 255; f[f.length - 1] = crc >> 8;
+    await this.writer.write(f);
+    this.busyUntil = performance.now() + f.length * 10000 / this.rate + 40;       // ten bits a byte, and a margin
+  }
+  async peek(n, until) { const got = await this.take(n, until); if (got) this.buf.unshift(...got); return got; }
+  /* The next whole frame, or null. The radio's own are short, so a long one is noise that looks like a start. */
+  async frame(ms) {
+    for (const until = performance.now() + ms; ;) {
+      const head = await this.peek(7, until);
+      if (!head) return null;
+      const length = head[2] | head[3] << 8;
+      if (head[0] === 0xAA && head[1] === 0x55 && length && length <= 256) {
+        const f = await this.peek(length + 6, until);
+        if (f && (f.at(-2) | f.at(-1) << 8) === crc16(f.slice(0, -2))) { this.buf.splice(0, f.length); return { cmd: f[4], data: f.slice(5, -2) }; }
+      }
+      this.buf.shift();
+    }
+  }
+}
+
+async function flashMini(serialPort, image, onProgress = () => {}, { keys = "", onStatus = () => {}, times = MINI_TIMES } = {}) {
+  const link = new MiniLink(serialPort);
+  let fast = MINI_FAST, inLoader = false, reads = 0, area = 0, furthest = 0, greeting = false, missed = 0;
+  /* Names the loader's speed and changes to it. It then greets again at that speed. */
+  const setLoaderRate = async () => {
+    inLoader = true;
+    await link.send(MINI_RATE, le32(fast));
+    greeting = link.rate !== fast;
+    await link.setRate(fast);
+  };
+  await link.start(MINI_SLOW);
+  try {
+    /* A radio that talks first was left in the middle of an update. It goes on at the slow, safe speed. */
+    onStatus("Looking for the radio…");
+    let first = null;
+    for (const until = performance.now() + times.listen; !first && performance.now() < until;) {
+      const f = await link.frame(until - performance.now());
+      if (f?.cmd === MINI_RATE) first = f;
+    }
+    if (first) {
+      onStatus("The radio is in the middle of an update. Going on slowly, which takes about 10 minutes. Don't touch the radio or the cable.");
+      fast = MINI_SLOW;
+      await setLoaderRate();
+    } else {
+      const from = performance.now();
+      for (let pong = false; !pong;) {
+        const spent = performance.now() - from;
+        if (spent > times.find) throw new Error(`The radio didn't answer, so nothing was written. ${keys}`.trim());
+        if (spent > times.find / 2 && !link.signals) await link.setSignals();      // some cables pass its answers only then
+        await link.send(MINI_PING);
+        for (let f = await link.frame(times.ping); f && !pong; f = pong ? null : await link.frame(times.settle)) pong = f.cmd === MINI_RATE && !f.data.length;
+      }
+      while (await link.frame(times.settle)) { /* answers to earlier pings */ }
+      onStatus("Radio found. This takes about 4 minutes, and the screen may go dark. Don't touch the radio or the cable.");
+      await link.send(MINI_RATE, le32(MINI_SLOW));
+    }
+
+    for (let heard = performance.now(); ;) {
+      const fastLoader = inLoader && link.rate === MINI_FAST && area && !greeting;
+      const f = await link.frame(greeting ? times.hello : fastLoader ? times.quiet : times.idle);
+      if (!f) {
+        if (greeting && missed++ < 5 || fastLoader && performance.now() - heard < times.idle) {
+          /* It missed the change of speed or started over, and greets once at the slow speed. Offer the speed again either way. */
+          await link.setRate(MINI_SLOW);
+          await link.frame(times.restart);
+          await setLoaderRate();
+          continue;
+        }
+        throw new Error(`The radio stopped answering. ${inLoader ? MINI_AGAIN : "Nothing was written yet. Turn it off and start again."}`);
+      }
+      heard = performance.now(); greeting = false;
+      const { cmd, data } = f;
+      if (cmd === MINI_RATE) {
+        if (inLoader || reads) await setLoaderRate();
+      } else if (cmd === MINI_LENGTH && inLoader && data.length >= 4) {
+        area = readLe32(data, 0);
+        await link.send(MINI_LENGTH, data);
+      } else if (cmd === MINI_RESULT && data.length) {
+        if (inLoader) await link.send(MINI_RESULT, data);
+        if (data[0] || !inLoader) throw new Error(MINI_ERRORS[data[0]] ?? `The radio ended the update with code ${data[0]}. ${inLoader ? MINI_AGAIN : "Nothing was written."}`);
+        onProgress(1);
+        await new Promise(res => setTimeout(res, times.settle));            // the answer has to leave the cable
+        return image.length;
+      } else if (cmd === MINI_DATA && data.length >= 8) {
+        const from = readLe32(data, 0), length = readLe32(data, 4);
+        if (!length || length > MINI_MOST || from + length > image.length) throw new Error("The radio asked for something that isn't in the file, so nothing more was sent. This file may be for another version of the radio.");
+        reads++;
+        if (inLoader) await new Promise(res => setTimeout(res, times.reply)); // it needs a moment to listen again
+        await link.send(MINI_DATA, [...data.slice(0, 8), ...image.subarray(from, from + length)]);
+        if (inLoader && area) onProgress(furthest = Math.max(furthest, Math.min(0.99, (from + length) / image.length)));
+      }
+    }
+  } finally {
+    await link.close();
+  }
+}
+
+/* The Mini refuses Baofeng's own file as it is. Its contents go into the container of the Radio Mod's file, whose loader
+   part takes them; only the three checksums over them change. After the project's make_back_to_stock.py, by lllSANTOSlll. */
+const MINI_CONTENTS = 0x200, MINI_CONTENTS_SIZE = 0x7B000;
+function miniContainer(bytes) {
+  const wrong = () => new Error("That isn't firmware for a UV-5R Mini.");
+  const cipher = part => { let key = 0xFFFF; return part.map(b => { const out = b ^ key & 255; key = (key << 1 ^ (key & 0x8000 ? 0x1021 : 0)) & 0xFFFF; return out; }); };
+  if (bytes.length < MINI_CONTENTS + MINI_CONTENTS_SIZE) throw wrong();
+  const head = cipher(bytes.slice(0, 0x40)), count = head[8] | head[9] << 8;
+  if (count < 1 || count > 5) throw wrong();
+  const entries = Array.from({ length: count }, (_, i) => cipher(bytes.slice(0x40 + i * 0x50, 0x90 + i * 0x50)));
+  const entry = entries.find(e => String.fromCharCode(...e.subarray(0x40, 0x49)) === "flash.bin");
+  if (!entry || readLe32(entry, 8) !== MINI_CONTENTS || readLe32(entry, 12) !== MINI_CONTENTS_SIZE) throw wrong();
+  const contents = bytes.subarray(MINI_CONTENTS, MINI_CONTENTS + MINI_CONTENTS_SIZE);
+  if ((entry[4] | entry[5] << 8) !== crc16(contents)) throw new Error("That firmware file is damaged. Get it again.");
+  return { head, entries, entry, contents, cipher };
+}
+function miniBackToStock(custom, stock) {
+  const { head, entries, entry, cipher } = miniContainer(custom), { contents } = miniContainer(stock), made = custom.slice();
+  const put = (into, at, crc) => { into[at] = crc & 255; into[at + 1] = crc >> 8; };
+  made.set(contents, MINI_CONTENTS);
+  put(entry, 4, crc16(contents));
+  entries.forEach((e, i) => made.set(cipher(e), 0x40 + i * 0x50));
+  put(head, 2, crc16(made.subarray(0x40, 0x40 + entries.length * 0x50)));
+  put(head, 0, crc16(head.subarray(2)));
+  made.set(cipher(head));
+  return made;
+}
+
+/* ---------- a UV-5RH PRO, from Baofeng's firmware to the Radio Mod ---------- */
+/* build.py puts this file into the CPS page. The steps, addresses and checks are those of the UV-5RH PRO Radio Mod's own
+   scripts (stock_backup.py and commission_new_radio.py, GPL-3.0). Baofeng's data, with this radio's own calibration, is
+   below PRO_OWN and from PRO_TAIL on. It is only read. The setup firmware itself refuses writes there. */
+const PRO_CONFIG = 0xC000, PRO_FLASH = 0x200000, PRO_OWN = 0x190000, PRO_TAIL = 0x1FE000;
+const PRO_MARK = 0x19B000, PRO_SLOTS = 0x1A0000, PRO_LOGO = 0x1E8000, PRO_LOGO_BYTES = 40960, PRO_BLOCK = 512;
+const PRO_CHANNELS = 1016, PRO_OLD_CHANNELS = 640, PRO_OLD_RECORD = 48;
+const PRO_STATUS = 0x49, PRO_READ = 0x64, PRO_START = 0x58, PRO_COMMIT = 0x59, PRO_LOGO_WRITE = 0x6C;
+/* The project's starting settings: its own look and keys, transmit bands unlocked, no saved position, the ID UV-5RH. */
+const PRO_SETTINGS = "030100000000000108010500020100000202000005e909050209000600090201ffffff7fffffff7f4944010655562d3552480000000000000000000000000000000000545a31e000";
+const PRO_TUNE = [41, 34, 34, 41, 34, 34, 41, 34, 42, 34];
+
+/* ---------- reading Baofeng's firmware ---------- */
+async function readProStock(serialPort, onProgress = () => {}, { answer = 1000, pause = 1000 } = {}) {
+  for (const rate of [115200, 19200]) {
+    const link = new SteadyLink(serialPort);
+    await link.open(rate);
+    try {
+      const ask = async (bytes, n, ms = 6000) => {
+        link.buf.length = 0;
+        await link.writer.write(Uint8Array.from(bytes));
+        return link.take(n, performance.now() + ms);
+      };
+      const stopped = () => new Error("The radio stopped answering. Nothing on it was changed. Turn it off and on, and try again.");
+      const accepted = async bytes => { if ((await ask(bytes, 1))?.[0] !== V2_ACK) throw stopped(); };
+      if ((await ask([...Array(12).fill(0), 0xFF, 0xFF, 0xFF, 0xFF], 1, answer))?.[0] !== V2_ACK) { await new Promise(res => setTimeout(res, pause)); continue; }
+      await accepted([...latin("PROGRAM"), 0]);
+      await accepted(Array(8).fill(0xFF));
+      if (!await ask(latin("INFORMATION"), 16)) throw stopped();
+      await accepted(latin("R"));
+      const image = new Uint8Array(PRO_CONFIG);
+      for (let at = 0; at < PRO_CONFIG; at += 4096) {
+        const got = await ask([0x52, at >> 8, at & 255, 0], 4100);
+        if (!got || (got[0] !== 0x52 && got[0] !== 0x57) || got[1] !== at >> 8 || got[2] !== (at & 255) || got[3]) throw stopped();
+        image.set(got.slice(4), at);
+        onProgress((at + 4096) / PRO_CONFIG);
+      }
+      await ask([...latin("END"), 0], 1);
+      return image;
+    } finally { await link.close(); }
+  }
+  throw new Error("The radio didn't answer. It has to be on, at its normal screen, with Baofeng's own firmware. A radio that runs the Radio Mod already doesn't need this step.");
+}
+const proVersion = (image, at) => String.fromCharCode(...image.subarray(at, at + 8)).split(/[\xff\0]/)[0];
+/* There is no way back, so the one kind of PRO this has worked on is checked before anything is flashed. */
+function checkProStock(image) {
+  const [firmware, hardware] = [proVersion(image, 0x50), proVersion(image, 0x58)];
+  if (image.length !== PRO_CONFIG || !/^v\d/.test(firmware)) throw new Error("That isn't a copy of a UV-5RH PRO with Baofeng's firmware.");
+  if (firmware !== "v1_0_09" || hardware !== "v1_0_0") {
+    throw new Error(`This PRO has firmware ${firmware} and hardware ${hardware || "unknown"}. The Radio Mod is only proven on v1_0_09 with v1_0_0. On another one the transmitter stays off, and there is no way back, so don't flash it.`);
+  }
+}
+
+/* ---------- what gets written ---------- */
+/* A factory tone is four digits, or 8 and a DCS code, or C and an inverted one. null: not a tone this knows. */
+function proTone(high, low) {
+  const value = high << 8 | low, dcs = value & 0x8000, digits = (value & 0x3FFF).toString(16).padStart(dcs ? 3 : 4, "0");
+  if (!value || value === 0xFFFF) return 0;
+  if (dcs) return DCS_CODES.includes(digits) ? dcsCode(digits, value & 0x4000 ? "R" : "N") : null;
+  return /^\d+$/.test(digits) && value < 0x4000 && +digits >= 600 && +digits <= 2600 ? +digits : null;
+}
+/* One channel in the Radio Mod's layout, or the reason it can't be moved. */
+function proChannel(raw, scan) {
+  const digits = part => part.every(b => b >> 4 < 10 && (b & 15) < 10), rx = raw.subarray(0, 4), tx = raw.subarray(4, 8);
+  if (!digits(rx) || !rx.some(Boolean)) return { problem: "was left out: its receive frequency can't be read" };
+  if (!tx.every(b => b === 0xFF) && !digits(tx)) return { problem: "was left out: its transmit frequency can't be read" };
+  const [rxTone, txTone] = [proTone(raw[8], raw[9]), proTone(raw[10], raw[11])];
+  if (rxTone === null || txTone === null) return { problem: "was left out: its tone isn't a standard one" };
+  const record = new Uint8Array(REC), nameEnd = raw.subarray(32).findIndex(b => !b || b === 0xFF);
+  const name = raw.subarray(32, nameEnd < 0 ? PRO_OLD_RECORD : 32 + nameEnd), plain = name.filter(b => b < 128);
+  record.set(rx);
+  record.set(raw[19] & 0x20 ? [0xFF, 0xFF, 0xFF, 0xFF] : tx.some(Boolean) ? tx : rx, 4);
+  record.set([rxTone & 255, rxTone >> 8, txTone & 255, txTone >> 8, 0x1F], 8);
+  record[14] = [1, 2, 0, 0][raw[16] & 3];
+  record[15] = (raw[16] & 4 ? 0 : 0x40) | (scan ? 4 : 0);
+  record.set(plain.subarray(0, 12), 20);
+  return { record, problem: plain.length < name.length ? "lost part of its name: the Radio Mod only has plain letters" : "" };
+}
+function proPlan(memory) {
+  const channels = new Uint8Array(PRO_CHANNELS * REC).fill(0xFF), active = [], notes = [];
+  for (let n = 0; n < PRO_OLD_CHANNELS; n++) {
+    const marked = table => !(memory[table + (n >> 3)] & 1 << n % 8), at = 0x80 + n * PRO_OLD_RECORD;
+    if (!marked(0x7A20)) continue;
+    const { record, problem } = proChannel(memory.subarray(at, at + PRO_OLD_RECORD), marked(0x81A0));
+    if (problem) notes.push(`Channel ${n + 1} ${problem}.`);
+    if (record) { channels.set(record, n * REC); active.push(n); }
+  }
+  const desired = new Uint8Array(SETTINGS_BYTES);
+  desired.set(PRO_SETTINGS.match(/../g).map(h => parseInt(h, 16)));
+  desired[3] = 0;                                  // 1 blocks transmitting
+  desired.set(PRO_TUNE.flatMap(note => [note, 8]), TUNE_OFFSET);
+  const inhibited = desired.slice();
+  inhibited[3] = 1;
+  const token = Uint8Array.from([...latin("PRO3-INITIALIZE"), ...le32(crc32(memory.subarray(0, 0x10000)))]);
+  return { channels, active, notes, desired, inhibited, token };
+}
+
+/* ---------- moving it over ---------- */
+class ProLink extends SteadyLink {
+  /* For the two steps that mustn't be sent twice. False: no answer came. */
+  async once(cmd, data, ms) {
+    this.buf.length = 0;
+    await this.writer.write(makeFrame(cmd, 0, data));
+    const reply = await this.recvFrame(performance.now() + ms);
+    if (reply?.cmd === CMD_ERROR) throw new Error("The radio refused to be set up. Turn it off and on, and try again.");
+    return reply?.cmd === cmd;
+  }
+  async read(at, size, tick = () => {}) {
+    const out = new Uint8Array(size);
+    for (let done = 0; done < size; done += PRO_BLOCK) {
+      const { data } = await this.send(PRO_READ, (at + done) / PRO_BLOCK);
+      if (data.length !== PRO_BLOCK) throw new Error("The radio sent an unexpected reply.");
+      out.set(data, done);
+      tick(PRO_BLOCK);
+    }
+    return out;
+  }
+}
+/* It has to be the proven kind, on the setup firmware, and not moved over before. */
+async function checkProReady(link) {
+  const { data } = await link.send(PRO_STATUS, 0);
+  if (data.length !== 32 || String.fromCharCode(...data.subarray(0, 4)) !== "PRO2") throw new Error("This radio isn't running the setup firmware. Do step B first.");
+  const chip = data[20] | data[21] << 8;
+  if (!(data[24] & 2)) throw new Error("This radio has already been moved over. Go on with step D. If it doesn't transmit afterwards, turn off TX INHIBIT in its SETTINGS app.");
+  if (data[26] !== 3 || !(data[24] & 1)) throw new Error("This radio isn't running the setup firmware. Do step B first.");
+  if (data[4] !== 0xC4 || data[5] !== 0x60 || data[6] !== 0x15 || !data[7] || readLe32(data, 8) !== 0x412FC230 || chip !== 0x4829) {
+    throw new Error(`This radio isn't the kind the Radio Mod is proven on (its radio chip says ${chip.toString(16)}). Nothing was written. Its transmitter stays off.`);
+  }
+}
+/* stock: the copy from step A, or null. files: { apps: [{ slot, title, bytes }], logo }. keep saves the full copy, and
+   throws if it can't. The radio ends a session by itself after two quiet seconds, so saving comes between two. */
+async function movePro(serialPort, { stock, files, keep, onStatus = () => {}, onProgress = () => {}, times: { step } = { step: 60000 } }) {
+  const total = PRO_FLASH + PRO_OWN + files.apps.length * SLOT_BYTES;
+  let done = 0;
+  const tick = n => onProgress(Math.min(0.99, (done += n) / total));
+  const session = async run => {
+    const link = new ProLink(serialPort);
+    await link.open();
+    try {
+      await link.handshake();
+      try { return await run(link); } finally { await link.end(); }
+    } finally { await link.close(); }
+  };
+  onStatus("Reading the whole radio. This takes about 4 minutes. Don't touch the radio or the cable.");
+  const memory = await session(async link => {
+    await checkProReady(link);
+    const first = await link.read(0, PRO_CONFIG);
+    checkProStock(first);
+    if (stock && !sameBytes(first, stock)) throw new Error("What this radio holds isn't what was saved in step A. It may be another radio. Nothing was written.");
+    const all = await link.read(0, PRO_FLASH, tick);
+    if (!sameBytes(all.subarray(0, PRO_CONFIG), first)) throw new Error("The radio didn't read the same twice, so nothing was written. Check the cable and try again.");
+    return all;
+  });
+  await keep(memory);
+  const plan = proPlan(memory);
+  const wrong = what => new Error(`${what} didn't read back as written. The transmitter stays off. Do this step again.`);
+  await session(async link => {
+    await checkProReady(link);
+    if (!sameBytes(await link.read(0, 0x10000), memory.subarray(0, 0x10000)) || !sameBytes(await link.read(PRO_TAIL, PRO_FLASH - PRO_TAIL), memory.subarray(PRO_TAIL))) {
+      throw new Error("This isn't the radio that was just read. Nothing was written.");
+    }
+    onStatus(`Writing ${plan.active.length} channels, the apps and the settings…`);
+    if (!await link.once(PRO_START, plan.token, step)) throw new Error("The radio didn't confirm the start. Turn it off and on, and do this step again.");
+    for (const n of plan.active) await link.send(CMD_WRITE, n * REC, plan.channels.subarray(n * REC, (n + 1) * REC), 5000);
+    await link.send(CMD_WRITE, SETTINGS_ADDR, plan.inhibited, 5000);
+    if (!sameBytes((await link.read(PRO_OWN, 0x8000)).subarray(0, plan.channels.length), plan.channels)) throw wrong("The channels");
+    if (!sameBytes((await link.send(CMD_READ, SETTINGS_ADDR)).data, plan.inhibited)) throw wrong("The settings");
+    for (const { slot, title, bytes } of files.apps) {
+      onStatus(`Writing ${title}…`);
+      const whole = new Uint8Array(SLOT_BYTES).fill(0xFF);
+      whole.set(bytes);
+      await link.send(APP_ERASE, slot, undefined, 15000);
+      for (let at = 0; at < bytes.length; at += PRO_BLOCK) await link.send(APP_WRITE, at, whole.subarray(at, at + PRO_BLOCK), 5000);
+      if (!sameBytes(await link.read(PRO_SLOTS + slot * SLOT_BYTES, SLOT_BYTES, tick), whole)) throw wrong(title);
+    }
+    onStatus("Writing the startup picture…");
+    for (let at = 0; at < PRO_LOGO_BYTES; at += PRO_BLOCK) await link.send(PRO_LOGO_WRITE, at, files.logo.subarray(at, at + PRO_BLOCK), 5000);
+    if (!sameBytes(await link.read(PRO_LOGO, PRO_LOGO_BYTES), files.logo)) throw wrong("The startup picture");
+    onStatus("Checking that the factory data is untouched. This takes about 3 minutes.");
+    if (!sameBytes(await link.read(0, PRO_OWN, tick), memory.subarray(0, PRO_OWN)) || !sameBytes(await link.read(PRO_TAIL, PRO_FLASH - PRO_TAIL), memory.subarray(PRO_TAIL))) {
+      throw new Error("The factory data isn't what it was, so the move wasn't finished. The transmitter stays off. Keep the saved copy.");
+    }
+    await link.once(PRO_COMMIT, Uint8Array.from(latin("PRO3-COMMIT")), step);       // the mark it leaves says whether it was done
+    if (String.fromCharCode(...(await link.read(PRO_MARK, PRO_BLOCK)).subarray(0, 16)) !== "PRO3-STORAGE-v1!") throw wrong("The finished mark");
+    await link.send(CMD_WRITE, SETTINGS_ADDR, plan.desired, 5000);
+    if (!sameBytes((await link.send(CMD_READ, SETTINGS_ADDR)).data, plan.desired)) throw new Error("The last setting didn't stick. Go on with step D, then turn off TX INHIBIT in the radio's SETTINGS app.");
+  });
+  onProgress(1);
+  return { channels: plan.active.length, notes: plan.notes };
+}
+
+/* ---------- its part of the Firmware page ---------- */
+const PRO_SETUP = { id: "rhpro", name: "the setup firmware", file: "UV-5RH_PRO_0.14.2_FRESH_UNIT.dat", size: 98384, sha: "a3fe0c66ff2baab3d3371a58ec55d2dfebc5bd7f7852c758c195d3a9fd985fec",
+  repo: PRO_REPO, commit: PRO_AT, path: "artifacts/radio-0.14.2/UV-5RH_PRO_0.14.2_FRESH_UNIT.dat" };
+/* The apps for the nine slots, in order, and the startup picture. */
+const PRO_APPS = [["SETTINGS", "settings", 22504, "9c6465189cd2e89cbf6a7ed107b216168c091a07afb29cae1ec08e1dfbc9601b"],
+  ["CHAN MGR", "chanmgr", 7792, "0b32a8f2373e9dd84e0269e89d137b9dff0db07625da8797b3f447191f5dbb92"],
+  ["SEARCH/QT SCAN", "searchqt", 3680, "7d08053981057f86aab1a57438c30c5e64e4f5bbbacb6949475fcdd9ef6b004b"],
+  ["SPECTRUM", "spectrum", 6176, "0dc7fe5cea04132e6e3eece2d9285c82998439f9a3a5ac5956f0e0ab06a72f4d"],
+  ["BAND SWEEP", "bandsweep", 6744, "40a689e33810b23dd1069e39f64270bb6b2145718388bea670e384fbbf9297a6"],
+  ["FOX HUNT", "foxhunt", 4964, "d3e5edc1de1a9a76e9a8a5ee13e42e8f0971148435667e17d31090dd143e8bcc"],
+  ["RPT FINDER", "rptfinder", 5460, "2d3d59357179ae07e1cc722f4fe0878415741c26fbe67501f8e3cf5296163d07"],
+  ["TEXT", "text", 7777, "5864ae7cf0ca28824924d1920f08effd121147635bd36e7d6ff486e78528b19d"],
+  ["FM", "fm", 3800, "cd9eafc05c18ef96022e0922d0d8c4a3f39079c7df6e621e7b4fedd46c94f7de"],
+].map(([name, file, size, sha], slot) => ({ slot, name, size, sha, repo: PRO_REPO, commit: PRO_AT, path: `artifacts/radio-0.14.2-apps/${file}.app` }));
+const PRO_PICTURE = { name: "the startup picture", size: PRO_LOGO_BYTES, sha: "48a6ac230196738f6eaeb82536720207856ad27c10259a4b89c8775bc734ef10", repo: PRO_REPO, commit: PRO_AT, path: "artifacts/radio-0.11/reaper.rgb565" };
+let proStock = null;              // what step A read, or an earlier file of it
+
+function refreshPro() {
+  const off = busy || !("serial" in navigator);
+  for (const id of ["proCheck", "proMoveOver", "proFinish"]) $(id).disabled = off;
+  $("proFile").disabled = busy;
+  $("proSetup").disabled = off || !proStock;
+  $("proSetup").title = proStock ? "" : "Do step A first";
+}
+async function proAction(run) {
+  if (busy) return;
+  setBusy(true);
+  try { needCertain(); await run(); } catch (error) { appsStatus(describeError(error), "err"); } finally { setBusy(false); }
+}
+const proCheck = () => proAction(async () => {
+  appsStatus("Reading the radio. This doesn't change anything on it.");
+  const image = await readProStock(await getPort(), progress);
+  checkProStock(image);
+  const name = `uv-5rh-pro-factory-${stamp()}.bin`;
+  if (await saveFile(name, image, "application/octet-stream") === false) { appsStatus("The file wasn't saved, so step A isn't done.", "warn"); return; }
+  proStock = image;
+  appsStatus(`This PRO is the right kind. Its channels and settings are in ${name}. Go on with step B.`, "ok");
+});
+const proFlash = (item, then) => proAction(async () => {
+  const bytes = await getFirmwareFile(item, appsStatus);
+  await flashV2(await getPort(), parseDat(bytes).region, progress, { keys: RADIOS.rhpro.boot, onStatus: text => appsStatus(text) });
+  appsStatus(then, "ok");
+});
+async function proSetup() {
+  if (!proStock || !await ask("Flash the setup firmware?", "From here there is no way back to Baofeng's firmware. The radio only receives until step C is done.", "Flash it")) return;
+  await proFlash(PRO_SETUP, "The setup firmware is on the radio. Turn it off and on normally, and go on with step C.");
+}
+const proMoveOver = () => proAction(async () => {
+  const files = { apps: [], logo: null };
+  for (const app of PRO_APPS) files.apps.push({ slot: app.slot, title: app.name, bytes: await getFirmwareFile(app, appsStatus) });
+  files.logo = await getFirmwareFile(PRO_PICTURE, appsStatus);
+  const name = `uv-5rh-pro-full-copy-${stamp()}.bin`;
+  const { channels, notes } = await movePro(await getPort(), { stock: proStock, files, onProgress: progress, onStatus: text => appsStatus(text),
+    keep: async memory => { if (await saveFile(name, memory, "application/octet-stream") === false) throw new Error("The full copy wasn't saved, so nothing was written."); } });
+  appsStatus(`Moved ${channels} channels over. ${notes.join(" ")} Keep ${name}: it is the only copy of this radio's own calibration. Go on with step D.`, notes.length ? "warn" : "ok");
+});
+function wirePro() {
+  $("proCheck").addEventListener("click", proCheck);
+  $("proSetup").addEventListener("click", proSetup);
+  $("proMoveOver").addEventListener("click", proMoveOver);
+  $("proFinish").addEventListener("click", () => proFlash(FIRMWARE_FILES.find(f => f.id === "rhpro"), "The Radio Mod is on the radio. It restarts by itself. Check the transmit bands in its SETTINGS app before you transmit."));
+  onFile("proFile", appsStatus, async file => {
+    const image = new Uint8Array(await file.arrayBuffer());
+    checkProStock(image);
+    proStock = image;
+    refreshPro();
+    appsStatus(`${file.name} is from the right kind of PRO. Go on with step B.`, "ok");
+  });
 }
 
 /* ---------- Apps and Firmware pages: bootloader flashing, slot map and app picker ---------- */
@@ -5622,20 +6575,10 @@ const STANDARD_APPS = ["SETTINGS", "TEXT", "CHAN MGR", "SEARCH/QT SCAN", "SPECTR
 const PERMANENT_APP = "SETTINGS";
 const SLOT_BACKUP_MAGIC = "SLOTBAK1";
 
-const BOOT_HEADER = 0xAA, BOOT_FOOTER = 0xEF, BOOT_ACK = 0x06, BOOT_CHUNK = 1024;
-const BOOT_HANDSHAKE = 0x01, BOOT_UPDATE = 0x03, BOOT_PACKAGES = 0x04, BOOT_END = 0x45;
-const BOOT_APP_START = 0x08001000, BOOT_FLASH_END = 0x08010000;
-const BOOT_ERRORS = {
-  0xE1: "The bootloader reported a handshake, command or frame error.",
-  0xE2: "The bootloader reported a sequence or length mismatch.",
-  0xE3: "The bootloader couldn't write its flash.",
-  0xE5: "The bootloader didn't recognise a command.",
-};
-
 let slotState = null;          // what the radio held at the last read: [{ name, size, hash, empty, unknown }]
 let slotPlan = Array(SLOT_COUNT).fill("keep");   // "keep" | "empty" | "app:NAME" | "backup"
 let slotBackups = {};          // slot -> 32 KB image loaded from a backup file
-let firmwareChoice = null;     // { label, bytes, sha, region }
+let firmwareChoice = null;     // { label, bytes, sha, image, madeFor, known, factory, then }
 let stagedApps = [];           // downloaded apps waiting for a slot read to know where they go
 
 const fromBase64 = text => Uint8Array.from(atob(text), ch => ch.charCodeAt(0));
@@ -5929,98 +6872,6 @@ async function applySlotPlan(link, status, onProgress = () => {}) {
   return { state: await readSlotState(link), written: touched, backup: name };
 }
 
-/* ---------- firmware over the KDH bootloader (same protocol as flash_bf.py) ---------- */
-function parseBf(bytes) {
-  if (bytes.length < 24) throw new Error("That file is too short to be firmware.");
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const count = bytes[0], length = view.getUint32(1), auxiliary = view.getUint32(5);
-  if (count !== 1 || auxiliary !== 0 || bytes.length !== 16 + length || length > BOOT_FLASH_END - BOOT_APP_START) {
-    throw new Error("That .BF isn't a single application image for this bootloader.");
-  }
-  const stack = view.getUint32(16, true), reset = view.getUint32(20, true);
-  if (!(stack > 0x20000000 && stack <= 0x20004000 && stack % 4 === 0)) throw new Error("That firmware's stack pointer is outside the radio's RAM.");
-  if (!(reset & 1) || (reset & ~1) >>> 0 < BOOT_APP_START || (reset & ~1) >>> 0 >= BOOT_APP_START + length) {
-    throw new Error("That firmware's start address is outside the image.");
-  }
-  return bytes.subarray(16);
-}
-
-async function sha256Hex(bytes) {
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
-}
-
-function bootFrame(cmd, args, data = new Uint8Array(0)) {
-  const body = new Uint8Array(4 + data.length);
-  body[0] = cmd; body[1] = args; body[2] = data.length >> 8; body[3] = data.length & 255;
-  body.set(data, 4);
-  const crc = crc16(body);
-  const frame = new Uint8Array(body.length + 4);
-  frame[0] = BOOT_HEADER; frame.set(body, 1);
-  frame[frame.length - 3] = crc >> 8; frame[frame.length - 2] = crc & 255; frame[frame.length - 1] = BOOT_FOOTER;
-  return frame;
-}
-
-class BootLink extends Link {
-  /* Replies carry no data; the bootloader also echoes what it was sent, which is skipped. */
-  async bootReply(cmd, request, deadline) {
-    while (true) {
-      const h = await this.take(1, deadline);
-      if (!h) return false;
-      if (h[0] !== BOOT_HEADER) continue;
-      const head = await this.take(4, deadline);
-      if (!head) return false;
-      const length = head[2] << 8 | head[3];
-      if (length > BOOT_CHUNK) continue;
-      const rest = await this.take(length + 3, deadline);
-      if (!rest) return false;
-      if (length || rest[2] !== BOOT_FOOTER) continue;
-      const packet = [BOOT_HEADER, ...head, ...rest];
-      if (packet.length === request.length && packet.every((b, i) => b === request[i])) continue;
-      if ((rest[0] << 8 | rest[1]) !== crc16(head)) continue;
-      const [replyCmd, status] = head;
-      if (replyCmd === cmd) {
-        if (status === BOOT_ACK) return true;
-        throw new Error(BOOT_ERRORS[status] || `The bootloader answered with status ${status}.`);
-      }
-      if (BOOT_ERRORS[replyCmd]) throw new Error(BOOT_ERRORS[replyCmd]);
-    }
-  }
-
-  async bootSend(cmd, args = 0, data = undefined, retries = 1) {
-    const frame = bootFrame(cmd, args, data);
-    for (let i = 0; i < retries; i++) {
-      this.buf.length = 0;
-      await this.writer.write(frame);
-      if (await this.bootReply(cmd, frame, performance.now() + 2000)) return;
-    }
-    throw new Error(cmd === BOOT_HANDSHAKE
-      ? "The bootloader didn't answer. Turn the radio off, hold both small side buttons, turn it on, and keep the screen black."
-      : `The bootloader stopped answering (command ${cmd}).`);
-  }
-}
-
-async function flashFirmware(serialPort, region, onProgress = () => {}) {
-  const link = new BootLink(serialPort);
-  await link.open();
-  try {
-    await link.bootSend(BOOT_HANDSHAKE, 0, new TextEncoder().encode("BOOTLOADER"), 5);
-    const packages = Math.ceil(region.length / BOOT_CHUNK);
-    await link.bootSend(BOOT_PACKAGES, 0, Uint8Array.of(packages));
-    for (let seq = 0; seq < packages; seq++) {
-      const chunk = new Uint8Array(BOOT_CHUNK);
-      chunk.set(region.subarray(seq * BOOT_CHUNK, (seq + 1) * BOOT_CHUNK));
-      // A lost reply may mean this page was written already: stop, and start over from page 0.
-      await link.bootSend(BOOT_UPDATE, seq, chunk);
-      onProgress((seq + 1) / packages);
-    }
-    await link.bootSend(BOOT_END);
-    return packages;
-  } finally {
-    await link.close();
-  }
-}
-
 /* ---------- Apps page and Firmware page ---------- */
 function appsStatus(message, kind) { say("appsStatus", message, kind); }
 
@@ -6028,7 +6879,6 @@ function renderSlots() {
   const map = $("slotMap");
   if (!map.replaceChildren || !document.createElement || !globalThis.Option) return;   // test harness stand-in
   const focused = map.contains(document.activeElement) ? document.activeElement.id : "";
-  const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
   const { errors, notes } = checkSlotPlan();
   const names = Array.from({ length: slotCount() }, (_, slot) => plannedSlot(slot).name);
   const rows = [], tiles = [];
@@ -6103,6 +6953,7 @@ function refreshAppsControls() {
   renderFirmwareList();
   renderUiChoices();
   for (const id of ["slotsAdd", "slotsNone", "slotsStandard", "slotsReset", "slotsRestore", "fwPick", "fwReady"]) $(id).disabled = busy;
+  refreshPro();
 }
 
 function firmwareFacts(facts) {
@@ -6113,18 +6964,55 @@ function firmwareFacts(facts) {
     Object.assign(document.createElement("dd"), { textContent: value, className: name === "SHA-256" ? "mono" : "" })]));
 }
 
+/* The kind of file the radio takes, by what its files end in. */
+const imageKind = () => profile().image ?? "bf";
+/* Where one project publishes a file for each board, its name says which one. */
+const namedFor = name => Object.keys(RADIOS).find(id => RADIOS[id].fileName?.test(name));
+
+/* A download may be a ZIP: finds the one file in it that is for this radio. */
+async function openFirmwareFile(bytes, name) {
+  if (!isZip(bytes)) return { bytes, name };
+  const short = path => path.split(/[\\/]/).at(-1), { ext } = IMAGES[imageKind()], own = profile().fileName;
+  const inside = zipEntries(bytes).filter(e => e.size <= 1 << 20 && e.name.toLowerCase().endsWith("." + ext.toLowerCase()) && !/^__MACOSX/.test(e.name));
+  const files = [];
+  for (const entry of inside) files.push({ name: short(entry.name), bytes: await entry.read() });
+  for (const file of files) file.madeFor = madeForRadio(await sha256Hex(file.bytes));
+  const known = files.filter(file => file.madeFor && fitsRadio(file.madeFor));
+  const fit = known.length ? known : files.filter(file => !file.madeFor && (!own || own.test(file.name)));
+  if (!fit.length) throw new Error(`There is no firmware for the ${profile().name} in ${name}.`);
+  if (fit.length > 1) throw new Error(`${name} holds more than one file for this radio: ${fit.map(file => file.name).join(", ")}. Unpack it and open the one you want.`);
+  return fit[0];
+}
+
 async function chooseFirmware(bytes, label) {
-  const region = parseBf(bytes);
+  const { knownOnly } = profile(), image = knownOnly ? { region: bytes, system: null } : imageKind() === "dat" ? parseDat(bytes) : parseFirmware(bytes, imageKind());
   const sha = await sha256Hex(bytes);
-  const [madeFor, name] = KNOWN_FIRMWARE[sha] ?? [];
+  const [, name, more = {}] = KNOWN_FIRMWARE[sha] ?? [], madeFor = madeForRadio(sha), named = name ? undefined : namedFor(label);
   if (madeFor && !fitsRadio(madeFor)) {
     throw new Error(`${label} is ${name}, made for the ${RADIOS[madeFor].name}. The CPS is set to ${profile().name}. The wrong firmware can stop a radio from working, so it wasn't kept.`);
   }
-  firmwareChoice = { label, bytes, sha, region, madeFor };
+  if (named && named !== radioId()) {
+    throw new Error(`By its name, ${label} is for the ${RADIOS[named].name}. The CPS is set to ${profile().name}. The wrong firmware can stop a radio from working, so it wasn't kept.`);
+  }
+  if (knownOnly && !name) throw new Error(`BaoForge only sends a ${profile().name} files it knows, and ${label} isn't one of them. The wrong one can leave this radio dead.`);
+  firmwareChoice = { label, bytes, sha, image, madeFor, known: Boolean(name), factory: Boolean(more.factory), then: more.then ?? "" };
   $("fwReady").checked = false;          // the check is for this file, not the one before it
   renderFirmwareList();
-  firmwareFacts({ "Ready to flash": label, ...(name ? { Recognized: `${name[0].toUpperCase()}${name.slice(1)}` } : {}), Size: `${bytes.length.toLocaleString()} bytes in ${Math.ceil(region.length / BOOT_CHUNK)} packets`, "SHA-256": sha });
+  firmwareFacts({ "Ready to flash": label, ...(name ? { Recognized: `${name[0].toUpperCase()}${name.slice(1)}` } : {}), Size: `${bytes.length.toLocaleString()} bytes in ${firmwareBlocks(image)} packets`, "SHA-256": sha });
   refreshAppsControls();
+}
+/* A file the user chose, on its own or in a ZIP. */
+async function openFirmware(bytes, name) {
+  const file = await openFirmwareFile(bytes, name);
+  if (KNOWN_FIRMWARE[await sha256Hex(file.bytes)]?.[2]?.rebuild && radioId() === "mini") {
+    const item = FIRMWARE_FILES.find(f => f.id === "mini");
+    file.bytes = miniBackToStock(await getFirmwareFile(item, appsStatus), file.bytes);
+    if (!KNOWN_FIRMWARE[await sha256Hex(file.bytes)]) throw new Error("The file made from it isn't the one that is known to work, so it wasn't kept.");
+  }
+  await chooseFirmware(file.bytes, file.name);
+  const { known } = firmwareChoice;
+  appsStatus(known ? `${file.name} is ready to flash.`
+    : `BaoForge doesn't know this file, so it can't tell which radio it's for. Flash ${file.name} only if its project says it's for the ${profile().name}.`, known ? "ok" : "warn");
 }
 
 const bundledFirmware = () => BUNDLED_FIRMWARE[radioId()] ? JSON.parse(BUNDLED_FIRMWARE[radioId()]) : null;
@@ -6136,13 +7024,14 @@ function bundledBaseline() {
 async function loadBundledFirmware() {
   const id = radioId(), bundled = bundledFirmware();
   if (!bundled) {
-    firmwareFacts({ Firmware: "None in this build. Choose a .BF file." });
+    firmwareFacts({ Firmware: "None in this build. Open a file." });
     return;
   }
   const bytes = fromBase64(bundled.b64);
-  if (await sha256Hex(bytes) !== bundled.sha256) throw new Error("The bundled firmware is damaged. Choose a .BF file.");
+  if (await sha256Hex(bytes) !== bundled.sha256) throw new Error("The bundled firmware is damaged. Open a file.");
   if (radioId() !== id) return;           // another radio was chosen meanwhile
   await chooseFirmware(bytes, bundled.name);
+  firmwareChoice.included = true;         // nobody picked it
 }
 
 /* ---------- choosing a UI ---------- */
@@ -6194,7 +7083,7 @@ async function chooseUi(id) {
   const bytes = fromBase64(ui.b64);
   if (await sha256Hex(bytes) !== ui.sha256) throw new Error(`The ${ui.name} UI in this CPS is damaged, so it wasn't chosen.`);
   await chooseFirmware(bytes, `${ui.name} UI`);
-  appsStatus(`${ui.name} UI chosen. Follow the flashing steps below. Your channels, settings and apps stay as they are.`, "ok");
+  appsStatus(`${ui.name} UI chosen. Go on with step 3. Your channels, settings and apps stay as they are.`, "ok");
 }
 /* Puts a UI's four color schemes in the radio's four theme places and makes the one shown the theme in use.
    Any other theme the UIs are shown in goes in the first place alone. */
@@ -6208,14 +7097,13 @@ function useUiColors(ui) {
 }
 function renderUiChoices() {
   const list = $("uiList"), choices = has("uiChoices") ? uiChoices() : [];
-  $("uiPanel").hidden = !choices.length;
+  if (!choices.length) $("uiPanel").hidden = true;
   if (!choices.length || !list.replaceChildren || !document.createElement || !globalThis.Option) return;   // test harness stand-in
   const colors = $("uiColors"), focused = document.activeElement?.dataset?.ui;
   colors.innerHTML = `<option value="">Each UI's own colors</option>${themeOptions()}`;
   colors.value = uiColors;
   if (colors.selectedIndex < 0) colors.value = uiColors = "";
   colors.disabled = busy;
-  const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
   const button = (ui, kind, text, run, off) => {
     const b = make("button", { type: "button", textContent: text, disabled: busy || off });
     b.dataset.ui = `${kind} ${ui.id}`;
@@ -6254,13 +7142,13 @@ function renderUiChoices() {
 
 function showBundledFirmware() {
   if (has("bundled")) loadBundledFirmware().catch(error => { if (has("bundled")) firmwareFacts({ Firmware: describeError(error) }); });
-  else firmwareFacts({ Firmware: `None included for the ${profile().name}. Choose the .BF file from its project.` });
+  else firmwareFacts({ Firmware: "Nothing chosen yet. Choose it in step 2." });
 }
 
 /* ---------- firmware to download ---------- */
 async function getFirmwareFile(item, status) {
   status(`Downloading ${item.name} from GitHub…`);
-  const bytes = await upFetch(firmwareUrl(item), { limit: UP_MAX.firmware, onProgress: size => progress(size / item.size) });
+  const bytes = await upFetch(firmwareUrl(item), { limit: item.size, onProgress: size => progress(size / item.size) });
   if (bytes.length !== item.size || await sha256Hex(bytes) !== item.sha) throw new Error(`${item.name} doesn't match the file this CPS knows, so it wasn't kept.`);
   return bytes;
 }
@@ -6275,17 +7163,31 @@ async function firmwareDownload(item, then) {
 const hasOwnApps = id => RADIOS[id].has.includes("bundled");
 const useFirmware = item => firmwareDownload(item, async bytes => {
   await chooseFirmware(bytes, item.file);
-  appsStatus(`${item.name} is downloaded, checked and ready to flash. Follow the steps under Flash the firmware.${item.id === radioId() ? "" : hasOwnApps(item.id) ? " Afterwards the CPS switches to it and has its apps." : ` Afterwards, install the apps from the ${item.name} project.`}`, "ok");
+  appsStatus(`${item.name} is downloaded, checked and ready to flash. Go on with step 3.${item.id === radioId() ? "" : hasOwnApps(item.id) ? " Afterwards the CPS switches to it and has its apps." : ` Afterwards, install the apps from the ${item.name} project.`}`, "ok");
 });
 const saveFirmware = item => firmwareDownload(item, async bytes => {
   const saved = await saveFile(item.file, bytes, "application/octet-stream");
   appsStatus(saved === false ? "The file wasn't saved." : `Saved ${item.file}. It's for the ${item.id === "yeti" || item.id === "kestrel" ? "UV-5RM" : RADIOS[item.id].name} only.`, saved === false ? "" : "ok");
 });
 
+/* ---------- the three steps of the Firmware page ---------- */
+const FW_VIEWS = { looks: ["fwViewLooks", "uiPanel"], other: ["fwViewOther", "fwPane"], factory: ["fwViewFactory", "fwFactoryPane"] };
+let fwView = "";                  // the kind of firmware shown in step 2, or "" for the first there is
+/* What step 3 says for this radio. */
+function firmwareSteps() {
+  const now = profile(), id = radioId();
+  const check = now.check ?? (id === "uv21r" ? "Check that this is the UV-21R with the NRF board. Other UV-21R boards need different firmware."
+    : `Check the radio: hold 8 while turning it on. For ${now.board ?? now.name.replace(" (test)", "")} firmware the ID must read ${now.flash}.`);
+  return {
+    fwCheck: check + (has("comesWithCps") ? ` This is a test version${now.unproven ? " that nobody has run on a real radio yet" : ""}, so flash it at your own risk.` : now.untried ? " Nobody has flashed this radio with BaoForge yet, so it's at your own risk." : ""),
+    fwOff: now.off ?? "Turn the radio off.", bootStep: now.boot ?? "",
+    fwGo: now.go ?? `Tick the box and flash.${has("bundled") && firmwareChoice?.known && !firmwareChoice.factory ? " Channels, settings and apps stay as they are." : ""}`,
+    fwReadyText: now.ready ?? "It's the right radio, it's on and its screen is dark",
+  };
+}
 function renderFirmwareList() {
   const list = $("fwList");
   if (!list.replaceChildren || !document.createElement || !globalThis.Option) return;   // test harness stand-in
-  const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
   const button = (text, name, run, off = false) => {
     const b = make("button", { type: "button", textContent: text, disabled: busy || off });
     b.setAttribute("aria-label", `${text}: ${name}`);
@@ -6293,21 +7195,51 @@ function renderFirmwareList() {
     return b;
   };
   const row = (item, fits) => {
-    const chosen = firmwareChoice?.sha === item.sha;
+    const chosen = firmwareChoice !== null && firmwareChoice?.sha === item.sha, by = make("small", { textContent: `by ${item.by}${item.date ? `, ${item.date}` : ""}` });
+    const about = item.about + (item.page ? ` Download ${item.file} there, then open it here.` : "") + (fits ? "" : ` ${RADIOS[item.id].flash ? `Hardware ID ${RADIOS[item.id].flash}.` : `For the ${RADIOS[item.id].name}.`}`);
+    const address = item.page ?? (item.repo && `https://github.com/${item.repo}`);
+    const actions = item.page ? [webLink(item.page, "Go to the download", "button"), button("Open the file", item.name, () => $("fwFile").click())]
+      : [...(fits ? [button(chosen ? "Chosen" : "Use", item.name, item.use ?? (() => useFirmware(item)), chosen)] : []), ...(item.repo ? [button("Save file", item.name, () => saveFirmware(item))] : [])];
     return make("li", { className: chosen ? "chosen" : "" },
-      make("div", {}, make("h3", {}, item.repo ? make("a", { href: `https://github.com/${item.repo}`, target: "_blank", rel: "noopener", textContent: item.name }) : item.name,
-        make("small", { textContent: `by ${item.by}${item.date ? `, ${item.date}` : ""}` })),
-      make("p", { className: "muted", textContent: item.about + (fits ? "" : ` Hardware ID ${RADIOS[item.id].flash}.`) })),
-      make("div", { className: "actions" }, ...(fits ? [button(chosen ? "Chosen" : "Use", item.name, item.use ?? (() => useFirmware(item)), chosen)] : []),
-        ...(item.repo ? [button("Save file", item.name, () => saveFirmware(item))] : [])));
+      make("div", {}, make("h3", {}, address ? webLink(address, item.name) : item.name, by), make("p", { className: "muted", textContent: about })),
+      make("div", { className: "actions" }, ...actions));
   };
-  const { mine, others } = firmwareChoices(), own = bundledFirmware();
-  const included = own ? [{ id: radioId(), name: own.title, by: "this project", about: `${has("comesWithCps") ? "Included in this CPS. Not tried on a real radio yet." : "The newest, included in this CPS."} Comes without apps.`, sha: own.sha256, use: showBundledFirmware }] : [];
-  const rows = [...included, ...mine.filter(item => item.sha !== own?.sha256)].map(item => row(item, true));
+  const { mine, others, pages } = firmwareChoices(), own = bundledFirmware(), now = profile(), certain = radioCertain();
+  const included = own ? [{ id: radioId(), name: own.title, by: "this project", about: `${has("comesWithCps") ? `Included in this CPS. ${now.unproven ? "Not tried on a real radio yet." : "A test version."}` : "The newest, included in this CPS."} Comes without apps.`, sha: own.sha256, use: showBundledFirmware }] : [];
+  const all = [...included, ...mine.filter(item => item.sha !== own?.sha256), ...pages];
+  const rows = all.filter(item => !item.factory).map(item => row(item, true)), factory = all.filter(item => item.factory).map(item => row(item, true));
   list.replaceChildren(...rows);
-  $("fwListNote").textContent = !rows.length ? `There is no published firmware for the ${profile().name} yet. You can open a .BF file.`
-    : `Firmware for the ${profile().board ?? profile().name}.${radioCertain() ? "" : " If that isn't your radio, choose yours at the top first."} Downloads come from each project on GitHub and are checked before use.`;
+  $("fwFactory").replaceChildren(...factory);
   $("fwOthers").replaceChildren(...others.map(item => row(item, false)));
+  $("fwListNote").textContent = rows.length ? "Each file is checked before it can be used." : `Nobody has published other firmware for the ${now.name} yet. You can open a file yourself.`;
+
+  /* Step 1 */
+  $("fwRadioName").textContent = certain ? now.name : "Not chosen yet";
+  $("fwRadioAbout").textContent = !certain ? "Different radios need different firmware. The wrong one can stop a radio from working."
+    : now.untried ? `BaoForge can flash this radio, but nobody has tried it on a real one yet.${now.flashOnly ? " For its channels, use CHIRP or its firmware's own project." : ""}` : `Its firmware is for radios with the ID ${now.flash}.`;
+  $("fwRadioChange").textContent = certain ? "Change radio" : "Find my radio";
+  $("fwRadioChange").className = certain ? "" : "primary";
+  $("fwBackup").hidden = !certain || !has("factoryBackup");
+  $("proMove").hidden = !certain || radioId() !== "rhpro";
+  for (const id of ["fwChoose", "fwPut"]) $(id).hidden = !certain;
+
+  /* Step 2 */
+  const there = { looks: has("uiChoices"), other: rows.length > 0 || !factory.length, factory: factory.length > 0 };
+  const view = there[fwView] ? fwView : Object.keys(there).find(name => there[name]);
+  for (const [name, [tab, pane]] of Object.entries(FW_VIEWS)) {
+    $(tab).hidden = !there[name];
+    $(tab).setAttribute("aria-pressed", String(name === view));
+    $(pane).hidden = name !== view;
+  }
+  $("fwViews").hidden = Object.values(there).filter(Boolean).length < 2;
+  $("fwChosen").hidden = !firmwareChoice;
+  $("fwChosenName").textContent = firmwareChoice ? `Chosen: ${firmwareChoice.label}` : "";
+
+  /* Step 3 */
+  for (const [id, text] of Object.entries(firmwareSteps())) $(id).textContent = text;
+  $("fwUnknown").hidden = !firmwareChoice || firmwareChoice.known;
+  $("fwUnknown").textContent = firmwareChoice && !firmwareChoice.known ? `BaoForge doesn't know ${firmwareChoice.label}. Only flash it if you're sure it was made for the ${now.name}. The wrong firmware can stop a radio from working.` : "";
+  $("fwBack").textContent = factory.length ? "To go back to the factory firmware later, choose it in step 2." : "Nobody has published the factory firmware for this radio, so there is no way back to it.";
 }
 
 async function runAppsAction(kind) {
@@ -6319,17 +7251,20 @@ async function runAppsAction(kind) {
     $("flashedNext").hidden = true;
     try {
       needCertain();
-      appsStatus(`Flashing ${firmwareChoice.label}. Don't touch the radio or the cable.`);
-      const packets = await flashFirmware(await getPort(), firmwareChoice.region, f => { started = true; progress(f); });
+      const { image, then, factory } = firmwareChoice, now = profile(), apps = now.pages.includes("apps") && !factory;
+      appsStatus(now.wakes ? "Looking for the radio…" : `Flashing ${firmwareChoice.label}. Don't touch the radio or the cable.`);
+      const send = { ufw: (port, { region }, ...more) => flashMini(port, region, ...more), dat: (port, { region }, ...more) => flashV2(port, region, ...more) }[imageKind()] ?? flashFirmware;
+      await send(await getPort(), image, f => { started = true; progress(f); },
+        { keys: now.wakes ? now.go : now.boot, wake: now.wakes ? { look: 8000, find: 150000, every: 30 } : null, onStatus: text => appsStatus(text) });
       $("fwReady").checked = false;
       firmwareChoice.note = "";
       const { madeFor } = firmwareChoice, other = madeFor && madeFor !== radioId();
       if (other) { chooseRadio(madeFor); savedRadio(madeFor); }
-      appsStatus(`Firmware written (${packets} packets) and the radio is restarting. ${other ? `The CPS is now set to ${profile().name}. ` : ""}When it shows its normal screen, open the Apps page and read the slots.`, "ok");
-      $("flashedNext").hidden = false;
-      $("flashedNext").scrollIntoView?.({ block: "center" });
+      appsStatus(`Firmware written, and the radio is restarting. ${other ? `The CPS is now set to ${profile().name}. ` : ""}${then || (apps ? "When it shows its normal screen, open the Apps page and read the slots." : "Wait for its normal screen.")}`, "ok");
+      $("flashedNext").hidden = !apps;
+      if (apps) $("flashedNext").scrollIntoView?.({ block: "center" });
     } catch (error) {
-      appsStatus(describeError(error) + (started ? " The firmware is incomplete. The radio is still in its bootloader, so flash it again." : ""), "err");
+      appsStatus(describeError(error) + (started ? " The firmware is incomplete, so the radio won't start normally yet. It can still be flashed: do the steps again." : ""), "err");
     } finally { setBusy(false); }
     return;
   }
@@ -6450,7 +7385,6 @@ async function stageFirmware({ name, bytes, sha256, source }) {
 }
 
 /* Called once by the page's wiring. */
-const SETUP_CLOSED = "cps-setup-closed";     // the first-time steps, once folded away, stay that way
 function wireApps() {
   slotPlan = Array(slotCount()).fill("keep");
   $("slotsRead").addEventListener("click", () => runAppsAction("read"));
@@ -6458,18 +7392,14 @@ function wireApps() {
   $("fwFlash").addEventListener("click", () => runAppsAction("flash"));
   $("fwReady").addEventListener("change", refreshAppsControls);
   $("factoryBackup").addEventListener("click", backUpFactoryRadio);
-  for (const [button, title] of [["setupLook", "uiTitle"], ["setupFlash", "fwTitle"]]) {
-    $(button).addEventListener("click", () => $(title).scrollIntoView({ block: "start", behavior: "smooth" }));
-  }
-  for (const button of ["setupApps", "flashedApps"]) $(button).addEventListener("click", () => { $("flashedNext").hidden = true; showPage("apps"); $("appsTitle").focus?.(); });
-  const setup = $("setup");
-  try { if (localStorage.getItem(SETUP_CLOSED) === "yes") setup.open = false; } catch { /* private windows may not keep it */ }
-  setup.addEventListener("toggle", () => { try { localStorage.setItem(SETUP_CLOSED, setup.open ? "no" : "yes"); } catch { /* the same */ } });
+  $("fwContinue").addEventListener("click", () => $("fwPut").scrollIntoView({ block: "start", behavior: "smooth" }));
+  $("flashedApps").addEventListener("click", () => { $("flashedNext").hidden = true; showPage("apps"); $("appsTitle").focus?.(); });
+  for (const [name, [tab]] of Object.entries(FW_VIEWS)) $(tab).addEventListener("click", () => { fwView = name; renderFirmwareList(); });
+  wirePro();
   $("uiColors").addEventListener("change", e => { uiColors = e.target.value; renderUiChoices(); });
   $("fwPick").addEventListener("click", () => $("fwFile").click());
   onFile("fwFile", appsStatus, async file => {
-    await chooseFirmware(new Uint8Array(await file.arrayBuffer()), file.name);
-    appsStatus(`Using ${file.name}. Compare its SHA-256 with the one published for it before flashing.`, "warn");
+    await openFirmware(new Uint8Array(await file.arrayBuffer()), file.name);
   });
   $("slotsNone").addEventListener("click", () => presetSlots([]));
   $("slotsStandard").addEventListener("click", () => presetSlots(standardApps()));
@@ -8425,7 +9355,7 @@ function showPage(name) {
     if (key === name) $(button).setAttribute?.("aria-current", "page"); else $(button).removeAttribute?.("aria-current");
   }
   for (const dock of new Set(Object.values(DOCKS))) $(dock).hidden = dock !== DOCKS[name];
-  if (!busy) showStatus($(PAGE_STATUS[name]).textContent ? PAGE_STATUS[name] : "notice");
+  if (!busy) showStatus($(PAGE_STATUS[name]).textContent ? PAGE_STATUS[name] : name === "firmware" ? "firmwareHint" : "notice");
   openNav(false);
   $("main").scrollTop = 0;
   renderPending();
@@ -8511,21 +9441,8 @@ function moduleHost() {
 
 /* ---------- wiring ---------- */
 if (RADIOS[savedRadio()]) radioChoice = savedRadio();
-$("radioPick").addEventListener("change", async e => {
-  const id = e.target.value, staged = pendingSettings().length + pendingAppearance().length + pendingSlots().length;
-  if (staged && !await ask(`Switch to ${RADIOS[id]?.name ?? "automatic"}?`, "Changes you haven't written to the radio yet may be dropped. Your channel list stays.", "Switch")) { renderRadio(); return; }
-  chooseRadio(id);
-  savedRadio(id);
-  render();
-  countDrafts();
-});
-for (const button of document.querySelectorAll("#firstRadio [data-radio]")) button.addEventListener("click", () => {
-  chooseRadio(button.dataset.radio);
-  savedRadio(button.dataset.radio);
-  render();
-  countDrafts();
-  $("radioPick").focus();
-});
+$("radioPick").addEventListener("change", e => switchRadio(e.target.value));
+wireFinder();
 $("bandsBtn").addEventListener("click", openBands);
 $("bandAdd").addEventListener("click", () => { bandDraft.push({ name: "", short: "" }); renderBandDraft(); $("bandRows").lastElementChild.querySelector("input").focus(); });
 $("bandsApply").addEventListener("click", applyBands);
@@ -8902,7 +9819,7 @@ else {
   render();
 }
 refreshControls();
-showPage("channels");
+showPage(profile().pages[0]);
 
 /* New versions of BaoForge. Nothing is contacted unless this was switched on. */
 $("selfAuto").addEventListener("change", () => {

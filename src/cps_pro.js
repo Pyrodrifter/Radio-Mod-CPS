@@ -119,15 +119,15 @@ class ProLink extends SteadyLink {
 /* It has to be the proven kind, on the setup firmware, and not moved over before. */
 async function checkProReady(link) {
   const { data } = await link.send(PRO_STATUS, 0);
-  if (data.length !== 32 || String.fromCharCode(...data.subarray(0, 4)) !== "PRO2") throw new Error("This radio isn't running the setup firmware. Do step 2 first.");
+  if (data.length !== 32 || String.fromCharCode(...data.subarray(0, 4)) !== "PRO2") throw new Error("This radio isn't running the setup firmware. Do step B first.");
   const chip = data[20] | data[21] << 8;
-  if (!(data[24] & 2)) throw new Error("This radio has already been moved over. Go on with step 4. If it doesn't transmit afterwards, turn off TX INHIBIT in its SETTINGS app.");
-  if (data[26] !== 3 || !(data[24] & 1)) throw new Error("This radio isn't running the setup firmware. Do step 2 first.");
+  if (!(data[24] & 2)) throw new Error("This radio has already been moved over. Go on with step D. If it doesn't transmit afterwards, turn off TX INHIBIT in its SETTINGS app.");
+  if (data[26] !== 3 || !(data[24] & 1)) throw new Error("This radio isn't running the setup firmware. Do step B first.");
   if (data[4] !== 0xC4 || data[5] !== 0x60 || data[6] !== 0x15 || !data[7] || readLe32(data, 8) !== 0x412FC230 || chip !== 0x4829) {
     throw new Error(`This radio isn't the kind the Radio Mod is proven on (its radio chip says ${chip.toString(16)}). Nothing was written. Its transmitter stays off.`);
   }
 }
-/* stock: the copy from step 1, or null. files: { apps: [{ slot, title, bytes }], logo }. keep saves the full copy, and
+/* stock: the copy from step A, or null. files: { apps: [{ slot, title, bytes }], logo }. keep saves the full copy, and
    throws if it can't. The radio ends a session by itself after two quiet seconds, so saving comes between two. */
 async function movePro(serialPort, { stock, files, keep, onStatus = () => {}, onProgress = () => {}, times: { step } = { step: 60000 } }) {
   const total = PRO_FLASH + PRO_OWN + files.apps.length * SLOT_BYTES;
@@ -146,7 +146,7 @@ async function movePro(serialPort, { stock, files, keep, onStatus = () => {}, on
     await checkProReady(link);
     const first = await link.read(0, PRO_CONFIG);
     checkProStock(first);
-    if (stock && !sameBytes(first, stock)) throw new Error("What this radio holds isn't what was saved in step 1. It may be another radio. Nothing was written.");
+    if (stock && !sameBytes(first, stock)) throw new Error("What this radio holds isn't what was saved in step A. It may be another radio. Nothing was written.");
     const all = await link.read(0, PRO_FLASH, tick);
     if (!sameBytes(all.subarray(0, PRO_CONFIG), first)) throw new Error("The radio didn't read the same twice, so nothing was written. Check the cable and try again.");
     return all;
@@ -183,8 +183,78 @@ async function movePro(serialPort, { stock, files, keep, onStatus = () => {}, on
     await link.once(PRO_COMMIT, Uint8Array.from(latin("PRO3-COMMIT")), step);       // the mark it leaves says whether it was done
     if (String.fromCharCode(...(await link.read(PRO_MARK, PRO_BLOCK)).subarray(0, 16)) !== "PRO3-STORAGE-v1!") throw wrong("The finished mark");
     await link.send(CMD_WRITE, SETTINGS_ADDR, plan.desired, 5000);
-    if (!sameBytes((await link.send(CMD_READ, SETTINGS_ADDR)).data, plan.desired)) throw new Error("The last setting didn't stick. Go on with step 4, then turn off TX INHIBIT in the radio's SETTINGS app.");
+    if (!sameBytes((await link.send(CMD_READ, SETTINGS_ADDR)).data, plan.desired)) throw new Error("The last setting didn't stick. Go on with step D, then turn off TX INHIBIT in the radio's SETTINGS app.");
   });
   onProgress(1);
   return { channels: plan.active.length, notes: plan.notes };
+}
+
+/* ---------- its part of the Firmware page ---------- */
+const PRO_SETUP = { id: "rhpro", name: "the setup firmware", file: "UV-5RH_PRO_0.14.2_FRESH_UNIT.dat", size: 98384, sha: "a3fe0c66ff2baab3d3371a58ec55d2dfebc5bd7f7852c758c195d3a9fd985fec",
+  repo: PRO_REPO, commit: PRO_AT, path: "artifacts/radio-0.14.2/UV-5RH_PRO_0.14.2_FRESH_UNIT.dat" };
+/* The apps for the nine slots, in order, and the startup picture. */
+const PRO_APPS = [["SETTINGS", "settings", 22504, "9c6465189cd2e89cbf6a7ed107b216168c091a07afb29cae1ec08e1dfbc9601b"],
+  ["CHAN MGR", "chanmgr", 7792, "0b32a8f2373e9dd84e0269e89d137b9dff0db07625da8797b3f447191f5dbb92"],
+  ["SEARCH/QT SCAN", "searchqt", 3680, "7d08053981057f86aab1a57438c30c5e64e4f5bbbacb6949475fcdd9ef6b004b"],
+  ["SPECTRUM", "spectrum", 6176, "0dc7fe5cea04132e6e3eece2d9285c82998439f9a3a5ac5956f0e0ab06a72f4d"],
+  ["BAND SWEEP", "bandsweep", 6744, "40a689e33810b23dd1069e39f64270bb6b2145718388bea670e384fbbf9297a6"],
+  ["FOX HUNT", "foxhunt", 4964, "d3e5edc1de1a9a76e9a8a5ee13e42e8f0971148435667e17d31090dd143e8bcc"],
+  ["RPT FINDER", "rptfinder", 5460, "2d3d59357179ae07e1cc722f4fe0878415741c26fbe67501f8e3cf5296163d07"],
+  ["TEXT", "text", 7777, "5864ae7cf0ca28824924d1920f08effd121147635bd36e7d6ff486e78528b19d"],
+  ["FM", "fm", 3800, "cd9eafc05c18ef96022e0922d0d8c4a3f39079c7df6e621e7b4fedd46c94f7de"],
+].map(([name, file, size, sha], slot) => ({ slot, name, size, sha, repo: PRO_REPO, commit: PRO_AT, path: `artifacts/radio-0.14.2-apps/${file}.app` }));
+const PRO_PICTURE = { name: "the startup picture", size: PRO_LOGO_BYTES, sha: "48a6ac230196738f6eaeb82536720207856ad27c10259a4b89c8775bc734ef10", repo: PRO_REPO, commit: PRO_AT, path: "artifacts/radio-0.11/reaper.rgb565" };
+let proStock = null;              // what step A read, or an earlier file of it
+
+function refreshPro() {
+  const off = busy || !("serial" in navigator);
+  for (const id of ["proCheck", "proMoveOver", "proFinish"]) $(id).disabled = off;
+  $("proFile").disabled = busy;
+  $("proSetup").disabled = off || !proStock;
+  $("proSetup").title = proStock ? "" : "Do step A first";
+}
+async function proAction(run) {
+  if (busy) return;
+  setBusy(true);
+  try { needCertain(); await run(); } catch (error) { appsStatus(describeError(error), "err"); } finally { setBusy(false); }
+}
+const proCheck = () => proAction(async () => {
+  appsStatus("Reading the radio. This doesn't change anything on it.");
+  const image = await readProStock(await getPort(), progress);
+  checkProStock(image);
+  const name = `uv-5rh-pro-factory-${stamp()}.bin`;
+  if (await saveFile(name, image, "application/octet-stream") === false) { appsStatus("The file wasn't saved, so step A isn't done.", "warn"); return; }
+  proStock = image;
+  appsStatus(`This PRO is the right kind. Its channels and settings are in ${name}. Go on with step B.`, "ok");
+});
+const proFlash = (item, then) => proAction(async () => {
+  const bytes = await getFirmwareFile(item, appsStatus);
+  await flashV2(await getPort(), parseDat(bytes).region, progress, { keys: RADIOS.rhpro.boot, onStatus: text => appsStatus(text) });
+  appsStatus(then, "ok");
+});
+async function proSetup() {
+  if (!proStock || !await ask("Flash the setup firmware?", "From here there is no way back to Baofeng's firmware. The radio only receives until step C is done.", "Flash it")) return;
+  await proFlash(PRO_SETUP, "The setup firmware is on the radio. Turn it off and on normally, and go on with step C.");
+}
+const proMoveOver = () => proAction(async () => {
+  const files = { apps: [], logo: null };
+  for (const app of PRO_APPS) files.apps.push({ slot: app.slot, title: app.name, bytes: await getFirmwareFile(app, appsStatus) });
+  files.logo = await getFirmwareFile(PRO_PICTURE, appsStatus);
+  const name = `uv-5rh-pro-full-copy-${stamp()}.bin`;
+  const { channels, notes } = await movePro(await getPort(), { stock: proStock, files, onProgress: progress, onStatus: text => appsStatus(text),
+    keep: async memory => { if (await saveFile(name, memory, "application/octet-stream") === false) throw new Error("The full copy wasn't saved, so nothing was written."); } });
+  appsStatus(`Moved ${channels} channels over. ${notes.join(" ")} Keep ${name}: it is the only copy of this radio's own calibration. Go on with step D.`, notes.length ? "warn" : "ok");
+});
+function wirePro() {
+  $("proCheck").addEventListener("click", proCheck);
+  $("proSetup").addEventListener("click", proSetup);
+  $("proMoveOver").addEventListener("click", proMoveOver);
+  $("proFinish").addEventListener("click", () => proFlash(FIRMWARE_FILES.find(f => f.id === "rhpro"), "The Radio Mod is on the radio. It restarts by itself. Check the transmit bands in its SETTINGS app before you transmit."));
+  onFile("proFile", appsStatus, async file => {
+    const image = new Uint8Array(await file.arrayBuffer());
+    checkProStock(image);
+    proStock = image;
+    refreshPro();
+    appsStatus(`${file.name} is from the right kind of PRO. Go on with step B.`, "ok");
+  });
 }

@@ -116,7 +116,7 @@
 <section class="recess" id="setup">
   <div class="wide setup">
     <h2>Set up your radio</h2>
-    <p class="danger"><strong>Flashing can't be undone.</strong> There is no known way back to the factory firmware, and the backup doesn't include it. A bad flash can brick the radio.</p>
+    <p class="danger"><strong>Flash at your own risk.</strong> The wrong firmware can stop a radio from working. BaoForge can put the factory firmware back where that has been published. For the other radios there is no way back.</p>
     <ol class="steps">
       <li>
         <h3>Check which radio you have</h3>
@@ -136,12 +136,12 @@
           <p data-for="yp07"><strong><code>5RHNRFB-YP07</code>:</strong> choose <b>UV-5RM</b> in BaoForge. <b>AR-5RM YP07 (test)</b> is also for this radio, but it has only run in a simulator. Nobody has tried it on a real radio yet, and if you come from Kestrel, empty app slots 10 to 16 first. <a href="https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/YP07%20Firmware">Read about the test version</a>.</p>
           <p data-for="uv21r"><strong><code>UV21NRF</code>:</strong> choose <b>UV-21R NRF</b> in BaoForge, but only if the circuit board is marked <code>BF_UV21_HD_V1.1</code>. The UV-21R is sold with different boards inside, and the others don't fit. Tested on one radio, with factory firmware v0.07.</p>
           <p data-for="uv25"><strong><code>UV25NRF</code>:</strong> choose <b>UV-25</b> in BaoForge. Its firmware comes from jakegarrett13-afk.</p>
-          <p data-for="other"><strong>Something else:</strong> don't flash it. This firmware isn't made for your radio.</p>
+          <p data-for="other"><strong>Something else:</strong> open BaoForge and answer <b>Which radio do you have?</b> It knows more radios than this list. If it doesn't know yours, don't flash it.</p>
         </div>
       </li>
       <li data-flash>
         <h3>Back it up</h3>
-        <p>Plug in the cable and turn the radio on normally. <a href="app/">Open BaoForge</a>, choose your radio at the top, then open <b>Firmware</b> and select <b>Back up factory radio</b>. It saves the channels, settings and calibration to a file, and changes nothing on the radio.</p>
+        <p>Plug in the cable and turn the radio on normally. <a href="app/">Open BaoForge</a>, choose your radio, then open <b>Firmware</b> and select <b>Back up factory radio</b>. It saves the channels, settings and calibration to a file, and changes nothing on the radio.</p>
         <p>If it already runs custom firmware, use <b>Read radio</b> and <b>Save CSV</b> on the <b>Channels</b> page. The factory backup isn't offered for every radio.</p>
       </li>
       <li data-flash>
@@ -188,7 +188,8 @@
         <tr><th scope="row"><a href="https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/YP07%20Firmware">AR-5RM YP07</a></th><td>Everything. A test version that nobody has tried on a real radio yet</td></tr>
         <tr><th scope="row"><a href="https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod">UV-5RM</a>, <a href="https://github.com/jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod">UV-5RM PLUS</a>, <a href="https://github.com/jakegarrett13-afk/UV-25-Radio-Mod">UV-25</a></th><td>Channels, bands, settings, side keys, startup picture and tone, messages, apps and firmware</td></tr>
         <tr><th scope="row"><a href="https://github.com/bryceroyal/Yetifeng5RM">Yetifeng5RM</a>, <a href="https://github.com/polystirenman/UV-5RM-Kestrel">Kestrel</a></th><td>Most of the same</td></tr>
-        <tr><th scope="row"><a href="https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD">UV-5RH PRO</a>, <a href="https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD">UV-5R Mini</a></th><td>Channels, bands and messages</td></tr>
+        <tr><th scope="row"><a href="https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD">UV-5RH PRO</a>, <a href="https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD">UV-5R Mini</a></th><td>Channels, bands, messages and firmware. Nobody has flashed a real one with it yet</td></tr>
+        <tr><th scope="row">UV-32, UV-25 Plus, GM-5RH, BF-F8HP Pro, and UV-5RM and UV-5RH with 5RHNRF or 5RHBK</th><td>Firmware only. Nobody has flashed a real one with it yet</td></tr>
       </tbody>
     </table>
   </div>

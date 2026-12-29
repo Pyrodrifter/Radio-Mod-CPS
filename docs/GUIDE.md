@@ -32,7 +32,7 @@ BaoForge shows only the pages the chosen radio has.
 | **Satellite passes** | Works out passes for the next 48 hours from a location and current orbital elements (TLE), for SATELLITE RX |
 | **SSTV picture** | Fit any image to 160 by 120, add your call sign, and write it to the SSTV app. Install SSTV first |
 | **Apps** | Read the slots, choose an app for each one, open `.app` files, and write them to the radio |
-| **Firmware** | Back up a factory radio, choose a look, download firmware for your radio, and flash it. It doesn't add or remove apps |
+| **Firmware** | Three steps: your radio (with a backup of a factory one), the firmware, and putting it on. It doesn't add or remove apps |
 | **Updates** | Keeps BaoForge up to date. Also checks the AR-5RM and UV-21R projects for new firmware, apps and themes |
 
 **On an AR-5RM or YP07:** the first write of scan lists replaces SPECTRUM with RADIO WATCH, and the first write of satellite
@@ -77,14 +77,20 @@ ten.
 | **AR-5RM** | [AR-5RM Radio Mod](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod) | `5RHNRF` | Everything above |
 | **UV-21R NRF** | [UV-21R Radio Mod](https://github.com/Pyrodrifter/UV-21R-Radio-Mod) | `UV21NRF` | Everything above, with its own 21 apps |
 | **AR-5RM YP07 (test)** | [YP07 test version](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/YP07%20Firmware), not tried on a real radio yet | `5RHNRFB-YP07` | Same as the AR-5RM, without the SIGNAL and APRS RX apps |
-| **UV-25 with 30 UIs (test)** | [UV-25 test version](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware), not tried on a real radio yet | `UV25NRF` | Same as the AR-5RM |
+| **UV-25 with 30 UIs (test)** | [UV-25 test version](https://github.com/Pyrodrifter/AR-5RM-Radio-Mod/tree/ar-5rm-nrf/UV-25%20Firmware) | `UV25NRF` | Same as the AR-5RM |
 | **UV-5RM** | [UV-5RM Radio Mod](https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod) | `5RHNRFB-YP07` | Channels and bands, settings, side keys, startup picture and tone, quick messages, apps and firmware |
 | **UV-5RM PLUS** | [UV-5RM PLUS Radio Mod](https://github.com/jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod) | `5RHNRF` | Same as UV-5RM |
 | **UV-25** | [UV-25 Radio Mod](https://github.com/jakegarrett13-afk/UV-25-Radio-Mod) | `UV25NRF` | Same as UV-5RM |
 | **Yetifeng5RM** | [Yetifeng5RM](https://github.com/bryceroyal/Yetifeng5RM) by bryceroyal | `5RHNRFB-YP07` | Same as UV-5RM without the startup tone, plus its 13 themes and extra settings |
 | **Kestrel** | [Kestrel](https://github.com/polystirenman/UV-5RM-Kestrel) by polystirenman | `5RHNRF B` or `5RHNRFB-YP07` | Channels and bands, settings, side keys, firmware and all 16 app slots |
-| **UV-5RH PRO** | [UV-5RH PRO Radio Mod](https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD) | See its project | Channels and bands, quick messages. Flash it with its own tool |
-| **UV-5R Mini** | [UV-5R Mini Radio Mod](https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD) | `5RMINI NRFB` or `5MINI NRFB` | Channels and bands, quick messages. Flash it with its own tool |
+| **UV-5RH PRO** | [UV-5RH PRO Radio Mod](https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD) | Checked by BaoForge | Channels and bands, quick messages, firmware. Moves a PRO over from Baofeng's firmware, if that is `v1_0_09` on hardware `v1_0_0` |
+| **UV-5R Mini** | [UV-5R Mini Radio Mod](https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD) | `5RMINI NRFB` or `5MINI NRFB` | Channels and bands, quick messages, firmware. Only the files BaoForge knows |
+| **UV-5RM NRF (test)** | Baofeng's own only | `5RHNRF` | Firmware |
+| **UV-5RM or UV-5RH BK (test)** | [CYBER-5RH](https://github.com/Remus322/CYBER-5RH) by Remus322 | `5RHBK` | Firmware |
+| **GM-5RH (test)** | [GM-5RH firmware](https://github.com/Donbow2007/gm5rh-at1846s-firmware) by Donbow2007 | `5RHL` | Firmware |
+| **BF-F8HP Pro NRF (test)** and **NRFB (test)** | BTECH's own only | `NRF` or `NRFB` | Firmware |
+| **UV-25 Plus (test)** | [UV-25 Plus firmware](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware) by dekiller82 | Check that it has GPS | Firmware |
+| **UV-32 (test)** | [WaveX](https://github.com/uv32-wavex/wavex-uv32) by uv32-wavex | Check the label | Firmware |
 
 <table>
 <tr>
@@ -93,15 +99,22 @@ ten.
 </tr>
 </table>
 
+**Firmware** alone means that BaoForge flashes the radio and does nothing else with it. Use CHIRP or the firmware's own project
+for its channels.
+
 ### Firmware from the other projects
 
-The **Firmware** page lists what fits the radio you chose:
+Step 2 on the **Firmware** page lists what fits the radio you chose, with the factory firmware on its own tab:
 
 - **Use** gets a file ready to flash. If it isn't included, BaoForge downloads it from its project on GitHub and checks that it's
   the exact file it knows.
 - **Save file** keeps a copy. Firmware for other radios can be saved but not flashed.
-- **Open a .BF file** takes a file of your own. BaoForge refuses one it knows is for a different radio, but it can't recognize
-  every file.
+- **Go to the download** is for files that BaoForge can't download itself. Get the file there, then select **Open the file**.
+- **Open a file** takes a file of your own, or a ZIP with one in it. BaoForge refuses one it knows is for a different radio, and
+  warns you about one it doesn't know.
 
 The list holds the version current when BaoForge was built, so check the project for a newer one. With factory firmware in the
 radio, BaoForge can only back it up and flash over it.
+
+The factory firmware belongs to its maker, so BaoForge doesn't contain it. It takes each file from where it has been published and
+checks it.

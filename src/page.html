@@ -79,7 +79,7 @@ body::before {
 /* ---------- controls ---------- */
 button, input, select, textarea { font: inherit; color: inherit; }
 button, input, select, textarea, label { min-width: 0; }
-button, .filebtn {
+button, .filebtn, a.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -97,7 +97,7 @@ button, .filebtn {
   white-space: nowrap;
   transition: background .14s var(--ease), border-color .14s var(--ease), color .14s var(--ease);
 }
-button:hover:not(:disabled), .filebtn:hover:not(:has(:disabled)) { color: var(--ink); border-color: #64727f; background: var(--hover); }
+button:hover:not(:disabled), .filebtn:hover:not(:has(:disabled)), a.button:hover { color: var(--ink); border-color: #64727f; background: var(--hover); }
 button:active:not(:disabled) { background: #2d3740; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .4); }
 button:disabled, .filebtn:has(:disabled) { opacity: .45; cursor: default; }
 button.primary { color: var(--accent-ink); border-color: var(--accent); background: var(--accent); }
@@ -560,7 +560,7 @@ tbody td.note { color: var(--muted); }
 .ui-schemes [aria-pressed=true], .ui-schemes [aria-pressed=true]:hover:not(:disabled) { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
 .ui-schemes + p { min-height: 1.4em; }
 .ui-colors { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
-.fw-more { margin: 6px 0 20px; border-top: 1px solid var(--line); padding-top: 12px; }
+.fw-more { margin: 6px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
 .fw-more summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 16px; margin: 0; font-size: 13px; }
 .facts dt { color: var(--muted); }
@@ -568,20 +568,33 @@ tbody td.note { color: var(--muted); }
 .mono { font-family: var(--mono); font-size: 12.5px; }
 .steps { margin: 0 0 14px; padding-left: 20px; color: var(--ink-2); font-size: 13px; line-height: 1.6; }
 .steps li + li { margin-top: 4px; }
-.setup summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
-.setup summary::-webkit-details-marker { display: none; }
-.setup summary::before { content: ""; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
-.setup[open] summary::before { transform: rotate(45deg); }
-.setup h2 { margin: 0; }
-#uiTitle, #fwTitle { scroll-margin-top: 20px; }
-.setup > .strip { margin: 14px 0 0; }
-.setup[open] > summary { margin-bottom: 12px; }
+.finder { justify-content: space-between; align-items: end; }
+.finder h2 { margin: 0; font-size: 17px; color: var(--ink); }
+.finder .toolbar { align-items: end; }
+.finder .toolbar button { min-height: 34px; }
+.finder > div:first-child { flex: 1 1 340px; }
+.finder label { display: grid; gap: 3px; color: var(--muted); font-size: 12.5px; }
+.finder select { min-width: 190px; }
+.fw-step h2 b { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 6px; border-radius: 50%; color: var(--accent-ink); background: var(--accent); font-size: 14px; }
+.fw-step { scroll-margin-top: 16px; }
+#fwPut > h2 { margin-bottom: 14px; }
+#fwViews { margin-bottom: 2px; }
+.fw-name { margin: 0; font: 600 19px/1.3 var(--font-display); }
+.fw-name + p { margin: 2px 0 0; }
+.fw-aside { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.fw-aside p { flex: 1 1 340px; margin: 0; color: var(--ink-2); font-size: 13px; }
+.fw-chosen { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 16px -18px -18px; padding: 10px 18px; border-top: 1px solid var(--line-2); border-radius: 0 0 var(--r) var(--r); background: var(--raised); }
+.fw-chosen span { flex: 1 1 200px; overflow-wrap: anywhere; font-weight: 600; }
+.strip.warn { border-color: rgba(255, 138, 115, .38); background: var(--err-wash); }
+.strip.warn, .finder p.warn { color: var(--err); }
+.letters .toolbar { margin-top: auto; }
 .setup-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px 24px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: setup; }
 .setup-steps li:not([hidden]) { display: flex; flex-direction: column; align-items: flex-start; counter-increment: setup; }
 .setup-steps h3 { font-size: 14.5px; }
 .setup-steps h3::before { content: counter(setup) ". "; color: var(--accent); }
 .setup-steps p { margin: 4px 0 12px; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
-.setup-steps button { margin-top: auto; }
+.setup-steps li > button { margin-top: auto; }
+.setup-steps.letters h3::before { content: counter(setup, upper-alpha) ". "; }
 .fw-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 18px 32px; }
 .flash-map { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; margin: 14px 0 8px; }
 .flash-map button { box-shadow: none; position: relative; display: block; min-height: 0; height: 58px; padding: 6px 7px; overflow: hidden; border-color: var(--line-2); border-radius: 2px; background: var(--bg); text-align: left; font-size: 11.5px; line-height: 1.25; }
@@ -719,6 +732,7 @@ dialog .grid { margin-top: 14px; }
   .set-row:not(:has(.switch)) { grid-template-columns: minmax(0, 1fr); }
   .set-row:has(.switch) { grid-template-columns: minmax(0, 1fr) auto; }
   .artwork, .panel.pad { padding-inline: 14px; }
+  .fw-chosen { margin-inline: -14px; padding-inline: 14px; }
   .slot-map { margin-inline: -14px; }
   .app-steps { grid-template-columns: 1fr; }
   .slots-write { margin: 0 -14px -14px; padding-inline: 14px; }
@@ -802,6 +816,7 @@ dialog .grid { margin-top: 14px; }
       <div class="dock-lines">
       <div role="status">
         <p id="notice">Connect the programming cable and leave the radio on its normal screen.</p>
+        <p id="firmwareHint" hidden>Follow the three steps below. Keep the cable plugged in.</p>
         <p id="settingsStatus" hidden></p>
         <p id="appearanceStatus" hidden></p>
         <p id="draftsStatus" hidden></p>
@@ -875,13 +890,18 @@ dialog .grid { margin-top: 14px; }
   <div id="navShade" class="nav-shade"></div>
 
   <main id="main">
-    <div id="firstRadio" class="strip" hidden>
-      <svg class="icon" aria-hidden="true"><use href="#icon-radio"/></svg>
-      <p>Which radio do you have? The CPS then shows its screens, apps and startup art. For another one, use the list at the top.</p>
-      <button type="button" data-radio="ar5rm">AR-5RM</button>
-      <button type="button" data-radio="uv21r">UV-21R</button>
-      <button type="button" data-radio="yp07">Shows 5RHNRFB-YP07</button>
-    </div>
+    <section id="firstRadio" class="strip finder" aria-labelledby="findTitle" hidden>
+      <div>
+        <h2 id="findTitle">Which radio do you have?</h2>
+        <p id="findAbout" role="status"></p>
+      </div>
+      <div class="toolbar">
+        <label>Name on the radio <select id="findModel"></select></label>
+        <label id="findIdField" hidden>What it shows <select id="findId"></select></label>
+        <button type="button" id="findUse" class="primary" hidden>Use this radio</button>
+        <button type="button" id="findClose" class="quiet">Close</button>
+      </div>
+    </section>
     <div id="selfStrip" class="strip" hidden>
       <svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>
       <p id="selfNews" role="status"></p>
@@ -1428,51 +1448,81 @@ dialog .grid { margin-top: 14px; }
     <section class="page" id="page-firmware" aria-labelledby="firmwareTitle" hidden>
       <header class="page-head"><div>
         <h1 id="firmwareTitle" tabindex="-1">Firmware</h1>
-        <p>The firmware runs the radio and draws its screens. Flashing it doesn't add or remove apps. Those are on the Apps page.</p>
+        <p>The firmware runs the radio and draws its screens. Putting other firmware on takes three steps.</p>
       </div></header>
       <div id="firmwarePanels">
       <p id="flashedNext" class="strip" role="status" hidden><span>The firmware is on the radio. Next, wait for its normal screen and check its apps.</span><button id="flashedApps">Go to Apps</button></p>
-      <details id="setup" class="panel pad setup" data-has="factoryBackup" open>
-        <summary><h2 id="setupTitle">Setting up a radio for the first time</h2></summary>
-        <p id="setupRadio" class="strip" hidden><span>First choose your radio at the top of the page. Different radios need different firmware.</span></p>
-        <ol class="setup-steps">
-          <li><h3>Back it up</h3><p>Plug in the cable and turn the radio on normally. This saves the factory channels, settings and calibration to a file, and changes nothing on the radio.</p><button id="factoryBackup">Back up factory radio</button></li>
-          <li data-has="uiChoices"><h3>Choose a look</h3><p>Select <b>Use this UI</b> under the one you like. You can change it later.</p><button id="setupLook">Go to the UIs</button></li>
-          <li><h3>Flash it</h3><p>Follow the steps under Flash the firmware. The factory firmware can't be saved, so there is no way back to it.</p><button id="setupFlash">Go to flashing</button></li>
-          <li><h3>Add the apps</h3><p>New firmware comes without apps. When the radio shows its normal screen, put them on from the <b>Apps</b> page.</p><button id="setupApps">Go to Apps</button></li>
-        </ol>
-      </details>
-      <section id="uiPanel" class="panel pad" aria-labelledby="uiTitle" hidden>
+      <section class="panel pad fw-step" aria-labelledby="fwRadioTitle">
         <div class="panel-head">
-          <h2 id="uiTitle">Choose your UI</h2>
-          <label class="ui-colors">Show in <select id="uiColors"></select></label>
+          <h2 id="fwRadioTitle"><b>1</b> Your radio</h2>
+          <button id="fwRadioChange" type="button">Change radio</button>
         </div>
-        <p class="muted">Each is this CPS's firmware with a different set of screens. Apps keep their own look, in the same colors. Changing the UI means flashing. Each has four color schemes, one for each theme place on the radio. Press a color to see it. <span id="uiKeys"></span>: hold <b>7</b> for dual watch and hold <b>9</b> for brightness.</p>
-        <ul id="uiList" class="ui-list"></ul>
+        <p id="fwRadioName" class="fw-name"></p>
+        <p id="fwRadioAbout" class="muted"></p>
+        <div id="fwBackup" class="fw-aside" hidden>
+          <p><b>Does it still have Baofeng's firmware?</b> Then save its channels, settings and calibration to a file first. Turn it on normally with the cable in. Nothing on the radio changes.</p>
+          <button id="factoryBackup">Back up factory radio</button>
+        </div>
       </section>
-      <section class="panel pad" aria-labelledby="fwTitle">
+      <section id="proMove" class="panel pad" aria-labelledby="proTitle" hidden>
+        <h2 id="proTitle">Move a PRO from Baofeng's firmware</h2>
+        <p class="muted">Skip this if your PRO runs the Radio Mod already. <b>It can't be undone</b>: nobody has published Baofeng's firmware for the PRO, and CHIRP stops working with it. Step A checks that your PRO is the kind it has worked on.</p>
+        <ol class="setup-steps letters">
+          <li><h3>Check and save</h3><p>Turn the radio on normally with the cable in. This checks its version and saves its channels and settings to a file. Nothing on the radio changes.</p><div class="toolbar"><button id="proCheck">Check the radio</button><label class="filebtn">Open an earlier file<input id="proFile" type="file" accept=".bin"></label></div></li>
+          <li><h3>Setup firmware</h3><p>Turn the radio off. Hold PTT and both side keys, and turn it on.</p><button id="proSetup">Flash the setup firmware</button></li>
+          <li><h3>Move everything over</h3><p>Turn the radio off and on normally. This saves a full copy to a file, brings your channels over and adds the apps. It takes about 8 minutes. Zones and other settings don't come along.</p><button id="proMoveOver">Move it over</button></li>
+          <li><h3>Finish</h3><p>Hold the keys as in step B again. Afterwards, check the transmit bands in the radio's SETTINGS app: they start unlocked.</p><button id="proFinish">Flash the Radio Mod</button></li>
+        </ol>
+      </section>
+      <section id="fwChoose" class="panel pad fw-step" aria-labelledby="fwChooseTitle" hidden>
         <div class="panel-head">
-          <h2 id="fwTitle">Flash the firmware</h2>
-          <button id="fwPick">Open a .BF file</button>
+          <h2 id="fwChooseTitle"><b>2</b> Choose the firmware</h2>
+          <button id="fwPick">Open a file</button>
         </div>
-        <p id="fwListNote" class="muted"></p>
-        <ul id="fwList" class="fw-list"></ul>
-        <details class="fw-more">
-          <summary>Firmware for other radios</summary>
-          <p class="muted">To flash one of these here, choose that radio at the top. You can also save the file.</p>
-          <ul id="fwOthers" class="fw-list"></ul>
-        </details>
+        <div id="fwViews" class="segments" role="group" aria-label="Kinds of firmware">
+          <button id="fwViewLooks" type="button" aria-controls="uiPanel">Looks</button>
+          <button id="fwViewOther" type="button" aria-controls="fwPane">Other firmware</button>
+          <button id="fwViewFactory" type="button" aria-controls="fwFactoryPane">Factory firmware</button>
+        </div>
+        <div id="uiPanel" hidden>
+          <div class="panel-head">
+            <p class="muted">This project's firmware with different screens. Each has four color schemes: press one to see it. <span id="uiKeys"></span>: hold <b>7</b> for dual watch and hold <b>9</b> for brightness.</p>
+            <label class="ui-colors">Show in <select id="uiColors"></select></label>
+          </div>
+          <ul id="uiList" class="ui-list"></ul>
+        </div>
+        <div id="fwPane" hidden>
+          <p id="fwListNote" class="muted"></p>
+          <ul id="fwList" class="fw-list"></ul>
+          <details class="fw-more">
+            <summary>Firmware for other radios</summary>
+            <p class="muted">To flash one of these, change your radio in step 1. You can also save the file.</p>
+            <ul id="fwOthers" class="fw-list"></ul>
+          </details>
+        </div>
+        <div id="fwFactoryPane" hidden>
+          <p class="muted">This puts back the firmware the radio came with. It removes the apps and screens of other firmware. BaoForge doesn't contain these files: it takes them from where they are published.</p>
+          <ul id="fwFactory" class="fw-list"></ul>
+        </div>
+        <div id="fwChosen" class="fw-chosen" hidden><span id="fwChosenName"></span><button id="fwContinue" type="button" class="primary">Continue to step 3</button></div>
+      </section>
+      <section id="fwPut" class="panel pad fw-step" aria-labelledby="fwTitle" hidden>
+        <h2 id="fwTitle"><b>3</b> Put it on the radio</h2>
+        <p id="fwUnknown" class="strip warn" hidden></p>
         <div class="fw-layout">
-          <div><dl id="fwInfo" class="facts"></dl></div>
           <div>
             <ol class="steps">
               <li id="fwCheck"></li>
-              <li>Turn the radio off.</li>
+              <li id="fwOff"></li>
               <li id="bootStep"></li>
-              <li>Tick the box and flash. Channels, settings and apps stay as they are.</li>
+              <li id="fwGo"></li>
             </ol>
-            <label class="check"><input id="fwReady" type="checkbox"> It's the right radio, it's on and its screen is dark</label>
+            <label class="check"><input id="fwReady" type="checkbox"> <span id="fwReadyText"></span></label>
             <div class="actions"><button id="fwFlash" class="primary">Flash firmware</button></div>
+          </div>
+          <div>
+            <dl id="fwInfo" class="facts"></dl>
+            <p id="fwBack" class="muted"></p>
           </div>
         </div>
       </section>
@@ -2006,7 +2056,7 @@ const modules = {};               // what mountUpdates and mountAnimation return
 const hasApps = () => typeof appCatalog === "function";
 
 /* One line in the radio bar shows the last thing any page said. */
-const STATUS_LINES = ["notice", "settingsStatus", "appearanceStatus", "draftsStatus", "watchStatus", "satStatus", "pictureStatus", "appsStatus"];
+const STATUS_LINES = ["notice", "firmwareHint", "settingsStatus", "appearanceStatus", "draftsStatus", "watchStatus", "satStatus", "pictureStatus", "appsStatus"];
 function say(id, message, kind = "") {
   $(id).textContent = message;
   $(id).className = kind;
@@ -4652,7 +4702,7 @@ function showPage(name) {
     if (key === name) $(button).setAttribute?.("aria-current", "page"); else $(button).removeAttribute?.("aria-current");
   }
   for (const dock of new Set(Object.values(DOCKS))) $(dock).hidden = dock !== DOCKS[name];
-  if (!busy) showStatus($(PAGE_STATUS[name]).textContent ? PAGE_STATUS[name] : "notice");
+  if (!busy) showStatus($(PAGE_STATUS[name]).textContent ? PAGE_STATUS[name] : name === "firmware" ? "firmwareHint" : "notice");
   openNav(false);
   $("main").scrollTop = 0;
   renderPending();
@@ -4738,21 +4788,8 @@ function moduleHost() {
 
 /* ---------- wiring ---------- */
 if (RADIOS[savedRadio()]) radioChoice = savedRadio();
-$("radioPick").addEventListener("change", async e => {
-  const id = e.target.value, staged = pendingSettings().length + pendingAppearance().length + pendingSlots().length;
-  if (staged && !await ask(`Switch to ${RADIOS[id]?.name ?? "automatic"}?`, "Changes you haven't written to the radio yet may be dropped. Your channel list stays.", "Switch")) { renderRadio(); return; }
-  chooseRadio(id);
-  savedRadio(id);
-  render();
-  countDrafts();
-});
-for (const button of document.querySelectorAll("#firstRadio [data-radio]")) button.addEventListener("click", () => {
-  chooseRadio(button.dataset.radio);
-  savedRadio(button.dataset.radio);
-  render();
-  countDrafts();
-  $("radioPick").focus();
-});
+$("radioPick").addEventListener("change", e => switchRadio(e.target.value));
+wireFinder();
 $("bandsBtn").addEventListener("click", openBands);
 $("bandAdd").addEventListener("click", () => { bandDraft.push({ name: "", short: "" }); renderBandDraft(); $("bandRows").lastElementChild.querySelector("input").focus(); });
 $("bandsApply").addEventListener("click", applyBands);

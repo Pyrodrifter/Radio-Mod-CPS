@@ -50,9 +50,10 @@ const KESTREL_SETTINGS = settingsLike({
 const TWO_KEYS = "Hold both small side buttons next to PTT, not PTT itself, and turn the radio on. Keep holding until the screen is black.";
 const UV25_KEYS = "Hold both side buttons below PTT and turn the radio on. Keep holding until the screen is black.";
 const F8HP_KEYS = "Turn the volume up fully. Hold the top and bottom side buttons, not PTT itself, and turn the radio on. The screen stays black. Push the cable's plug in firmly.";
-const FLASH_ONLY = { layout: "uv5rm", pages: ["firmware", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: [], flashOnly: true };
+const FLASH_ONLY = { layout: "uv5rm", pages: ["firmware", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: [], flashOnly: true, untried: true };
 /* has: what the page shows for it (see data-has in the page). flash: the hardware ID its firmware is made for.
-   image: the kind of file it takes, see IMAGES (a .BF if not given). fileName: how its files are named, where a project publishes
+   check, off, boot, go, ready: the words of the flashing steps where they differ from the usual, see firmwareSteps. untried: nobody
+   has flashed one with this CPS yet. unproven: a test version of this project that nobody has run on a real radio. image: the kind of file it takes, see IMAGES (a .BF if not given). fileName: how its files are named, where a project publishes
    files for several boards together. */
 const RADIOS = {
   ar5rm: { name: "AR-5RM", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
@@ -61,7 +62,7 @@ const RADIOS = {
   /* The AR-5RM's firmware for the radios with the other RF chip (ID 0x4829). It keeps everything in the same places, runs the
      same apps and shows the same screens, so it uses the AR-5RM's set. without: apps that need the AR-5RM's chip. */
   yp07: { name: "AR-5RM YP07 (test)", layout: "ar5rm", pages: EVERY_PAGE, keys: KEY_FUNCTIONS, settings: SETTING_FIELDS, slots: 9, abi: APP_ABI,
-    flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, sameAs: "ar5rm", without: ["SIGNAL", "APRS RX"],
+    flash: "5RHNRFB-YP07", board: "UV-5RM", boot: TWO_KEYS, sameAs: "ar5rm", without: ["SIGNAL", "APRS RX"], unproven: true,
     has: ["bundled", "textApp", "background", "fourThemes", "animation", "sideKey2", "drawing", "factoryBackup", "readyArt", "uiChoices", "swapsApps", "comesWithCps"] },
   /* The AR-5RM's firmware on a UV-25, which has the AR-5RM's RF chip but other keys, and its power switch on another pin.
      Apps that send by themselves watch that switch, so it has its own version of those, in place of the AR-5RM's. */
@@ -94,15 +95,19 @@ const RADIOS = {
   uv25plus: { ...FLASH_ONLY, name: "UV-25 Plus (test)", image: "kdhx", fileName: /UV.?25.?(PRO|PLUS)/i,
     check: "Check that it is a UV-25 Plus or UV-25 Pro, the one with GPS. A UV-25 without GPS needs other firmware.",
     boot: "Hold the two small buttons below PTT and turn the radio on. It is ready when the bar above the speaker is green and the screen is black." },
-  uv32: { ...FLASH_ONLY, name: "UV-32 (test)", image: "bin", wakes: true, check: "Check the label: it must say UV-32." },
+  uv32: { ...FLASH_ONLY, name: "UV-32 (test)", image: "bin", wakes: true, check: "Check the label: it must say UV-32.",
+    off: "Turn the radio off and push the cable fully in.", boot: "Tick the box and press Flash firmware.", ready: "It's a UV-32 and it's off",
+    go: "Turn the radio on normally. BaoForge looks for it for two and a half minutes." },
   rhpro: { name: "UV-5RH PRO", layout: "rhpro", pages: ["channels", "drafts", "firmware", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"],
     flash: "v1_0_09, hardware v1_0_0", image: "dat",
     check: "Check the radio: it must be a UV-5RH PRO that runs the Radio Mod already. One with Baofeng's own firmware goes through the steps under Move a PRO from Baofeng's firmware.",
-    boot: "Hold PTT and both side keys, and turn the radio on." },
+    boot: "Hold PTT and both side keys, and turn the radio on.", ready: "It's the right radio and it's in its update mode", untried: true },
   mini: { name: "UV-5R Mini", layout: "mini", pages: ["channels", "drafts", "firmware", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"],
     flash: "5RMINI NRFB or 5MINI NRFB", image: "ufw", knownOnly: true,
     check: "Check the radio: hold 8 while turning it on. It must show 5RMINI NRFB or 5MINI NRFB. Then look in its menu under Radio Info: it must say firmware V0.05 and hardware V1.7. Any other Mini can be left dead by this file. Skip Radio Info if the Radio Mod is on it already.",
-    boot: "Hold PTT-A and the side key marked =, and turn the radio on. Let go when it shows its update screen. A radio with the Radio Mod on it needs no keys: leave it on its main screen." },
+    off: "Charge the battery fully, and turn the radio off.", untried: true, ready: "It's the right radio, and it shows its update screen or runs the Radio Mod",
+    boot: "Hold PTT-A and the side key marked =, and turn the radio on. Let go when it shows its update screen. A radio with the Radio Mod on it needs no keys: leave it on its main screen.",
+    go: "Tick the box and flash. It takes about 4 minutes." },
 };
 /* What a radio's answers can mean. Some firmwares can't be told apart, so their owner has to say which it is. */
 const RADIO_ANSWERS = { themes: ["ar5rm", "uv21r", "yp07", "uv25mod"], background: ["ar5rm"], plain: ["uv5rm", "plus", "uv25"],
@@ -179,10 +184,12 @@ function forgetRadio() {
   radioTable = null; pendingTarget = pendingCurrent = null;
   if (hasApps()) {
     slotState = null; slotPlan = Array(slotCount()).fill("keep"); slotBackups = {}; stagedApps = [];
-    if (firmwareChoice) appsStatus(`${firmwareChoice.label} is no longer chosen, as it was for another radio.`);
+    if (firmwareChoice && !firmwareChoice.included) appsStatus(`${firmwareChoice.label} is no longer chosen, as it was for another radio.`);
     firmwareChoice = null; $("fwReady").checked = false;
     showBundledFirmware();
   }
+  proStock = null;
+  fwView = "";
   modules.updates?.radioChanged?.();
   if (!profile().pages.includes(page)) showPage(profile().pages[0]);
 }
@@ -203,7 +210,7 @@ function needPage(name) {
 function needCertain() {
   if (radioCertain()) return;
   const which = RADIO_ANSWERS[radioAnswer] ?? [];
-  throw new Error("Choose your radio at the top first. " + (which.length > 1
+  throw new Error("Choose your radio first, at the top of the page. " + (which.length > 1
     ? `${which.map(id => RADIOS[id].name).join(", ")} answer the same way, and software made for one doesn't fit the others. ` : "") + "Nothing was written.");
 }
 
@@ -296,7 +303,6 @@ function openBands() {
   $("bandsDlg").showModal();
 }
 function renderBandDraft() {
-  const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
   $("bandRows").replaceChildren(...bandDraft.map((band, i) => {
     const members = band.was === undefined ? 0 : chans.filter(c => (c.bands ?? 0) >> band.was & 1).length;
     const name = make("input", { type: "text", maxLength: BAND_NAME, value: band.name, placeholder: "Name" });
@@ -635,11 +641,12 @@ const MODELS = [
   { name: "UV-5RM PLUS", ids: [{ id: "5RHNRF", radio: "plus" }] },
   { name: "UV-5RH", ids: RH_IDS },
   { name: "GM-5RH", ids: [{ id: "5RHL", radio: "gm5rh" }] },
-  { name: "UV-21R", ids: [{ id: "The NRF board", radio: "uv21r" }, { id: "Another board", no: "Only the UV-21R with the NRF board has firmware so far. Don't flash another board with it: the radio wouldn't work." }] },
+  { name: "UV-21R", ask: "UV-21Rs come with different boards. On the right one, Baofeng's firmware shows the version UV21NRF, and the main board is marked BF_UV21_HD_V1.1.", ids: [{ id: "The NRF board", radio: "uv21r" }, { id: "Another board", no: "Only the UV-21R with the NRF board has firmware so far. Don't flash another board with it: the radio wouldn't work." }] },
   { name: "UV-25", ids: [{ id: "UV25NRF", radio: "uv25mod" }] },
-  { name: "UV-25 Plus or UV-25 Pro", ids: [{ id: "It has GPS", radio: "uv25plus" }] },
-  { name: "UV-32", ids: [{ id: "The label says UV-32", radio: "uv32" }] },
+  { name: "UV-25 Plus or UV-25 Pro", ask: "Check that it has GPS. A UV-25 without GPS is another radio.", ids: [{ id: "It has GPS", radio: "uv25plus" }] },
+  { name: "UV-32", ask: "Check the label on the radio.", ids: [{ id: "The label says UV-32", radio: "uv32" }] },
   { name: "BF-F8HP Pro", ids: [{ id: "NRF", radio: "f8hp" }, { id: "NRFB", radio: "f8hpb" }] },
+  { name: "UV-5RH PRO", ask: "Check that it says PRO and has GPS. Its firmware version is checked before anything is flashed.", ids: [{ id: "It has GPS", radio: "rhpro" }] },
   { name: "UV-5R Mini", ids: [{ id: "5RMINI NRFB or 5MINI NRFB", radio: "mini" },
     { id: "5RMINI NRF", no: "The firmware BaoForge knows is for the NRFB kind and can leave this one dead. Open UV-5R Mini has firmware for yours, with its own flasher: github.com/MegaTheLEGEND/Open-UV5R-Mini" }] },
   { name: "UV-5R", no: "This radio can't be flashed. Its chip was written once, in the factory." },
@@ -653,9 +660,60 @@ function findRadio(name, id = "") {
   const model = MODELS.find(m => m.name === name);
   if (!model) return { no: NO_MATCH };
   if (model.no) return { no: model.no };
-  if (!id) return { ask: "Turn the radio off, hold 8, and turn it on. Then choose what the screen shows." };
+  if (!id) return { ask: model.ask ?? "Turn the radio off, hold 8, and turn it on. Then choose what the screen shows." };
   const { radio, no } = model.ids.find(choice => choice.id === id) ?? { no: NO_MATCH };
   return radio ? { radio } : { no };
+}
+
+/* The question at the top of the page. It shows until a radio is chosen, and when the Firmware page asks for it. */
+let finderOpen = null;            // null: only while the radio isn't known
+const OTHER_MODEL = "Another one", OTHER_ID = "Something else";
+const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
+const webLink = (href, text, className = "") => make("a", { href, className, target: "_blank", rel: "noopener", textContent: text });
+/* Text with the addresses in it as links. */
+const withLinks = text => text.split(/(github\.com\/[\w./-]*[\w/])/).map((part, i) => i % 2 ? webLink(`https://${part}`, part) : part);
+function renderFinder() {
+  $("firstRadio").hidden = !(finderOpen ?? (radioChoice === "auto" && !radioCertain()));
+  $("fwRadioChange").hidden = !$("firstRadio").hidden;
+  const models = $("findModel"), ids = $("findId");
+  if (!models.options?.length) models.append(new Option("Choose…", ""), ...MODELS.map(m => new Option(m.name, m.name)), new Option(OTHER_MODEL, OTHER_MODEL));
+  const model = MODELS.find(m => m.name === models.value), choices = model?.ids ? ["", ...model.ids.map(c => c.id), OTHER_ID] : [];
+  if ([...ids.options].map(o => o.value).join("|") !== choices.join("|")) ids.replaceChildren(...choices.map(id => new Option(id || "Choose…", id)));
+  $("findIdField").hidden = !choices.length;
+  const found = models.value ? findRadio(models.value, ids.value) : {}, about = $("findAbout");
+  about.className = found.no ? "warn" : "muted";
+  about.replaceChildren(...withLinks(found.no ?? found.ask ?? (found.radio
+    ? `BaoForge can flash this one.${RADIOS[found.radio].flashOnly ? "" : " It can set up its channels too."}${RADIOS[found.radio].untried ? " Nobody has tried that on a real one yet." : ""}`
+    : "The name is on the front or on the label under the battery. BaoForge then shows the firmware that fits.")));
+  $("findUse").hidden = !found.radio;
+  for (const id of ["findModel", "findId", "findUse"]) $(id).disabled = busy;
+}
+function wireFinder() {
+  $("findModel").addEventListener("change", () => { $("findId").value = ""; renderFinder(); });
+  $("findId").addEventListener("change", renderFinder);
+  $("findUse").addEventListener("click", async () => {
+    if (!await switchRadio(findRadio($("findModel").value, $("findId").value).radio)) return;
+    finderOpen = null;
+    renderFinder();
+    $(page + "Title").focus?.();
+  });
+  $("findClose").addEventListener("click", () => { finderOpen = false; renderFinder(); });
+  $("fwRadioChange").addEventListener("click", () => {
+    finderOpen = true;
+    renderFinder();
+    $("firstRadio").scrollIntoView({ block: "center" });
+    $("findModel").focus();
+  });
+}
+/* false if the person changed their mind. */
+async function switchRadio(id) {
+  const staged = pendingSettings().length + pendingAppearance().length + pendingSlots().length;
+  if (staged && !await ask(`Switch to ${RADIOS[id]?.name ?? "automatic"}?`, "Changes you haven't written to the radio yet may be dropped. Your channel list stays.", "Switch")) { renderRadio(); return false; }
+  chooseRadio(id);
+  savedRadio(id);
+  render();
+  countDrafts();
+  return true;
 }
 
 /* For the list on the Updates page. id: the profile this CPS uses for it. */
@@ -682,7 +740,7 @@ const OTHER_FIRMWARE = [
 /* What the CPS does on each, in the words of its own menu. */
 function supportText(id) {
   const { pages, name } = RADIOS[id];
-  const labels = { channels: "channels", settings: "settings", keys: "side keys", appearance: id === "yeti" ? "startup picture and themes" : "startup picture", tone: "startup tone", drafts: "text messages", apps: "apps and firmware" };
+  const labels = { channels: "channels", settings: "settings", keys: "side keys", appearance: id === "yeti" ? "startup picture and themes" : "startup picture", tone: "startup tone", drafts: "text messages", apps: "apps", firmware: "firmware" };
   const list = pages.filter(p => labels[p]).map(p => labels[p]);
   return `Set the CPS to ${name} for ${list.slice(0, -1).join(", ")} and ${list.at(-1)}.`;
 }
@@ -702,14 +760,14 @@ function renderRadio() {
   if (!pick.replaceChildren || !document.createElement || !globalThis.Option) return;   // test harness stand-in
   const now = profile(), which = RADIO_ANSWERS[radioAnswer] ?? [];
   if (!pick.options.length) {
+    const kind = r => r.flashOnly ? "flash" : r.board !== undefined && r.board !== r.name ? "other" : "mine";
     const group = (label, wanted) => {
       const e = Object.assign(document.createElement("optgroup"), { label });
-      e.append(...Object.entries(RADIOS).filter(([id, r]) => (r.board !== undefined && r.board !== r.name) === wanted).map(([id, r]) => new Option(r.name, id)));
+      e.append(...Object.entries(RADIOS).filter(([, r]) => kind(r) === wanted).map(([id, r]) => new Option(r.name, id)));
       return e;
     };
-    pick.append(new Option("", "auto"), group("My radio", false), group("UV-5RM or YP07 with other firmware", true));
+    pick.append(new Option("", "auto"), group("My radio", "mine"), group("With other firmware", "other"), group("Only to flash", "flash"));
     $("otherFirmware").replaceChildren(...OTHER_FIRMWARE.map(f => {
-      const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
       return make("li", {}, make("h3", {}, make("a", { href: f.url, target: "_blank", rel: "noopener", textContent: f.name }), make("small", { textContent: `by ${f.by}` })),
         make("p", { textContent: f.about }), make("p", { className: "muted", textContent: `Fits ${f.fits}. ${supportText(f.id)}` }));
     }));
@@ -723,8 +781,7 @@ function renderRadio() {
   for (const part of document.querySelectorAll("[data-has]")) part.hidden = !part.dataset.has.split(" ").some(has);
   for (const part of document.querySelectorAll("[data-lacks]")) part.hidden = has(part.dataset.lacks);
   if (document.querySelector("#page-appearance [aria-pressed=true]")?.hidden) showAppearance("viewPictures");
-  $("setupRadio").hidden = radioChoice !== "auto";
-  $("firstRadio").hidden = radioChoice !== "auto" || radioCertain();
+  renderFinder();
   const short = radioId() === "uv21r" ? "UV-21R" : "AR-5RM";
   $("readyTitle").textContent = `Or use one made for the ${short}`;
   $("readyAnimationsTitle").textContent = `Made for the ${short}`;
@@ -734,10 +791,6 @@ function renderRadio() {
   $("bandKeyAbout").textContent = now.bandKey ?? "On the front keypad";
   $("flashMap").classList.toggle("sixteen", now.slots === 16);
   $("slotsAbout").textContent = `The radio holds up to ${now.slots === 16 ? "16" : "nine"} apps, each in its own 32 KB slot. SETTINGS is permanent. The rest are up to you. They need custom firmware, so flash that first on the Firmware page.`;
-  $("bootStep").textContent = now.boot ?? "";
-  $("fwCheck").textContent = now.flash ? `Check the radio: hold 8 while turning it on. For ${now.board ?? now.name} firmware the ID must read ${now.flash}.` : "";
-  if (has("comesWithCps")) $("fwCheck").textContent = `Check the radio: hold 8 while turning it on. The ID must read ${now.flash}. This is a test version that nobody has run on a real radio yet, so flash it at your own risk.`;
-  if (radioId() === "uv21r") $("fwCheck").textContent = "Check that this is the UV-21R with the NRF board. Other UV-21R boards need different firmware.";
   const { width, height } = artSize();
   for (const id of ["startupPreview", "backgroundPreview"]) if ($(id).width !== width) { $(id).width = width; $(id).height = height; }
   $("imageFitAbout").textContent = `The screen is ${width} by ${height} pixels. Any image your browser opens works, and so do .rgb565 files made for this radio.`;

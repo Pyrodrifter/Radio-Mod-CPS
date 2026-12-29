@@ -8,7 +8,7 @@ Download the Windows x64 ZIP from the [newest release](https://github.com/Pyrodr
 
 The app saves radio backups under **Documents → BaoForge → Backups** before writing. If you used it when it was called AR-5RM CPS, it keeps your settings and your **Documents → AR-5RM CPS → Backups** folder. **File → Open backup folder** opens that location. **Save CSV**, theme and animation exports open the Windows save dialog.
 
-The app only goes online when you download firmware on the **Apps & firmware** page, check for updates on the **Updates** page, or switch on automatic updates or checking there. Everything comes from GitHub.
+The app only goes online when you download firmware on the **Firmware** page, check for updates on the **Updates** page, or switch on automatic updates or checking there. Everything comes from GitHub. For two radios the factory firmware is on its maker's website, and the app opens that page in your browser.
 
 **Automatic updates:** with **Update automatically** on, the app downloads a new version of BaoForge, checks it against its published checksum and uses it from the next start. If a new version doesn't start twice in a row, the app goes back to the one it came with. The Windows program around it changes only when you install a newer one.
 
