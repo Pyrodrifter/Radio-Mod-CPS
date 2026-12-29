@@ -95,7 +95,10 @@ const RADIOS = {
     check: "Check that it is a UV-25 Plus or UV-25 Pro, the one with GPS. A UV-25 without GPS needs other firmware.",
     boot: "Hold the two small buttons below PTT and turn the radio on. It is ready when the bar above the speaker is green and the screen is black." },
   uv32: { ...FLASH_ONLY, name: "UV-32 (test)", image: "bin", wakes: true, check: "Check the label: it must say UV-32." },
-  rhpro: { name: "UV-5RH PRO", layout: "rhpro", pages: ["channels", "drafts", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"] },
+  rhpro: { name: "UV-5RH PRO", layout: "rhpro", pages: ["channels", "drafts", "firmware", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"],
+    flash: "v1_0_09, hardware v1_0_0", image: "dat",
+    check: "Check the radio: it must be a UV-5RH PRO that runs the Radio Mod already. One with Baofeng's own firmware goes through the steps under Move a PRO from Baofeng's firmware.",
+    boot: "Hold PTT and both side keys, and turn the radio on." },
   mini: { name: "UV-5R Mini", layout: "mini", pages: ["channels", "drafts", "firmware", "updates"], keys: [], settings: [], slots: 9, abi: APP_ABI, has: ["bands", "quick"],
     flash: "5RMINI NRFB or 5MINI NRFB", image: "ufw", knownOnly: true,
     check: "Check the radio: hold 8 while turning it on. It must show 5RMINI NRFB or 5MINI NRFB. Then look in its menu under Radio Info: it must say firmware V0.05 and hardware V1.7. Any other Mini can be left dead by this file. Skip Radio Info if the Radio Mod is on it already.",
@@ -536,10 +539,13 @@ const KNOWN_FIRMWARE = {
   "c24e9bf5dde808b7ddb27acab115605c1b29d9047b0bff31f2b94ee7217bb661": ["mini", "UV-5R Mini Radio Mod N45"],
   "054bddccd181b615b6f367179fada95f67b4f1b8611153e4f3d2836b86222772": ["mini", "Baofeng's factory firmware V0.05", { factory: true, rebuild: true }],
   "6d5e478d4aa6ff80324d766289d5f9ba4e1377404cfc8665abf13d5f1fad0322": ["mini", "Baofeng's factory firmware V0.05, made ready for the cable", { factory: true }],
+  "61f08c51db5dd89e8991e2825876c7635fb50d9aab0f61923ba5f3b5edc746a8": ["rhpro", "UV-5RH PRO Radio Mod 0.14.5"],
+  "a3fe0c66ff2baab3d3371a58ec55d2dfebc5bd7f7852c758c195d3a9fd985fec": ["rhpro", "the UV-5RH PRO Radio Mod's setup firmware 0.14.2"],
   "50beef47b17bfdb9eb649e614aa0aa400491a4866d32f29bca350306d1899578": ["uv25plus", "SHTF 1.5, step 2 of 2"],
 };
 /* Firmware the CPS can download. Each is one exact file: the commit fixes which, and size and SHA-256 are checked, so
    a project's later change can't slip in unseen. To offer a newer one, update its line here and in KNOWN_FIRMWARE. */
+const PRO_REPO = "jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD", PRO_AT = "eb76a39be4de54f02144c1213ef8595f065d171c";
 const FIRMWARE_FILES = [
   /* __UV21R_FIRMWARE__ */
   /* __YP07_FIRMWARE__ */
@@ -571,6 +577,9 @@ const FIRMWARE_FILES = [
   { id: "mini", name: "UV-5R Mini Radio Mod N45", by: "jakegarrett13-afk", about: "A rewrite for the Mini, with apps. Only for a Mini that shows NRFB and has factory firmware V0.05.",
     file: "mini-native-n45.ufw", size: 520704, sha: "c24e9bf5dde808b7ddb27acab115605c1b29d9047b0bff31f2b94ee7217bb661",
     repo: "jakegarrett13-afk/UV-5R_MINI_RADIO_MOD", commit: "2a2f2b43090385995b0ba4a2ecf98ab0dd9c462a", path: "firmware/mini-native-n45.ufw" },
+  { id: "rhpro", name: "UV-5RH PRO Radio Mod 0.14.5", by: "jakegarrett13-afk", about: "For a PRO that runs the Radio Mod already. It keeps your channels and settings.",
+    file: "UV-5RH_PRO_0.14.5_CHANNEL_MEMORY.dat", size: 98384, sha: "61f08c51db5dd89e8991e2825876c7635fb50d9aab0f61923ba5f3b5edc746a8",
+    repo: PRO_REPO, commit: PRO_AT, path: "artifacts/radio-0.14.5/UV-5RH_PRO_0.14.5_CHANNEL_MEMORY.dat" },
   /* Baofeng's own. None of it is in this CPS: it comes from where it is published. */
   { id: "ar5rm", factory: true, name: "Factory firmware V0.22", by: "Baofeng", about: "Makes the radio what it was when new, for one that shows 5RHNRF without a B. Read out of a UV-5RM.",
     file: "Baofeng_UV-5RM_5RHNRF_V0.22.BF", size: 65552, sha: "628d194c66d4ba94fca012968664dfbe09331d48d0d2552140d134de35663eac",
@@ -664,7 +673,7 @@ const OTHER_FIRMWARE = [
   { id: "kestrel", name: "Kestrel", by: "polystirenman", fits: "UV-5RM with ID 5RHNRF B or 5RHNRFB-YP07", url: "https://github.com/polystirenman/UV-5RM-Kestrel",
     about: "A redesigned main screen and menus, a clock, and 16 app slots." },
   { id: "rhpro", name: "UV-5RH PRO Radio Mod", by: "jakegarrett13-afk", fits: "UV-5RH PRO", url: "https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD",
-    about: "For the PRO with GPS. Flash it with that project's own tool." },
+    about: "For the PRO with GPS. Only proven on firmware v1_0_09 with hardware v1_0_0." },
   { id: "mini", name: "UV-5R Mini Radio Mod", by: "jakegarrett13-afk", fits: "UV-5R Mini with ID 5RMINI NRFB or 5MINI NRFB", url: "https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD",
     about: "A rewrite for the Mini's own chip." },
   { id: "ar5rm", name: "AR-5RM MDC1200", by: "tpsmonitoruoche2024-web", fits: "AR-5RM with ID 5RHNRF", url: "https://github.com/tpsmonitoruoche2024-web/AR-5RM-MDC1200",

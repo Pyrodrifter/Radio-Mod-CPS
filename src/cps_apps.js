@@ -472,7 +472,7 @@ async function openFirmwareFile(bytes, name) {
 }
 
 async function chooseFirmware(bytes, label) {
-  const { knownOnly } = profile(), image = knownOnly ? { region: bytes, system: null } : parseFirmware(bytes, imageKind());
+  const { knownOnly } = profile(), image = knownOnly ? { region: bytes, system: null } : imageKind() === "dat" ? parseDat(bytes) : parseFirmware(bytes, imageKind());
   const sha = await sha256Hex(bytes);
   const [, name, more = {}] = KNOWN_FIRMWARE[sha] ?? [], madeFor = madeForRadio(sha), named = name ? undefined : namedFor(label);
   if (madeFor && !fitsRadio(madeFor)) {
@@ -696,7 +696,7 @@ async function runAppsAction(kind) {
       needCertain();
       const { image, then, factory } = firmwareChoice, now = profile(), apps = now.pages.includes("apps") && !factory;
       appsStatus(now.wakes ? "Looking for the radio…" : `Flashing ${firmwareChoice.label}. Don't touch the radio or the cable.`);
-      const send = radioId() === "mini" ? (port, { region }, ...more) => flashMini(port, region, ...more) : flashFirmware;
+      const send = { ufw: (port, { region }, ...more) => flashMini(port, region, ...more), dat: (port, { region }, ...more) => flashV2(port, region, ...more) }[imageKind()] ?? flashFirmware;
       await send(await getPort(), image, f => { started = true; progress(f); },
         { keys: now.boot, wake: now.wakes ? { look: 8000, find: 150000, every: 30 } : null, onStatus: text => appsStatus(text) });
       $("fwReady").checked = false;

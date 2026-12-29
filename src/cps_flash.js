@@ -18,6 +18,7 @@ const IMAGES = {
   kdhx: { ext: "kdhx", most: 255 * BOOT_CHUNK, ram: 0x20100000 },
   bin: { ext: "bin", most: 0x1E000, ram: 0x20020000 },
   ufw: { ext: "ufw" },                      // the UV-5R Mini's container, which only known files are taken of
+  dat: { ext: "dat" },                      // the UV-5RH PRO's, see parseDat
 };
 
 /* The loader unscrambles the blocks between the first two and the last two. Doing it twice undoes it. */
@@ -241,6 +242,66 @@ async function flashFirmware(serialPort, image, onProgress = () => {}, { keys = 
     if (system) await send(system, BOOT_SYSTEM);
     await link.bootSend(BOOT_END);
     return total;
+  } finally {
+    await link.close();
+  }
+}
+
+/* ---------- the UV-5RH PRO ---------- */
+/* Its file is 80 bytes about the program and then the program. Its loader answers every step with an A. The facts are from
+   fw_updater.py, which the UV-5RH PRO Radio Mod uses. */
+const DAT_HEAD = 80, V2_ACK = 0x41, V2_ANSWER = "V2_00_00";
+const V2_TIMES = { find: 30000, answer: 3000, step: 5000, erase: 15000, end: 15000 };
+const V2_AGAIN = "Turn the radio off, get it back into its update mode and flash again.";
+const latin = text => [...text].map(c => c.charCodeAt(0));
+function parseDat(bytes) {
+  const says = (at, text) => latin(text).every((c, i) => bytes[at + i] === c);
+  if (bytes.length <= DAT_HEAD || !says(0, "BaoFeng") || !says(16, "BF_5RH") || !says(48, "V2")) throw new Error("That isn't firmware for a UV-5RH PRO.");
+  if (new DataView(bytes.buffer, bytes.byteOffset).getUint32(64) !== bytes.length - DAT_HEAD) throw new Error("That firmware file is incomplete. Get it again.");
+  return { region: bytes, system: null };
+}
+
+async function flashV2(serialPort, file, onProgress = () => {}, { keys = "", onStatus = () => {}, times } = {}) {
+  const link = new SteadyLink(serialPort), wait = { ...V2_TIMES, ...times }, program = file.subarray(DAT_HEAD);
+  /* Sends one step, and again if the radio didn't take it. */
+  const step = async (bytes, ms, tries, problem) => {
+    for (let i = 0; i < tries; i++) {
+      if (i) await new Promise(res => setTimeout(res, Math.min(500, ms / 10)));
+      link.buf.length = 0;
+      await link.writer.write(Uint8Array.from(bytes));
+      if ((await link.take(1, performance.now() + ms))?.[0] === V2_ACK) return;
+    }
+    throw new Error(problem);
+  };
+  await link.open();
+  try {
+    onStatus("Looking for the radio…");
+    let heard = "";
+    for (const until = performance.now() + wait.find; !heard.includes(V2_ANSWER);) {
+      if (heard.includes("#UPDATE?")) throw new Error("This radio has another loader than the PRO this is made for. Nothing was erased. Turn it off and on.");
+      if (performance.now() > until) throw new Error(`The radio didn't answer, so nothing was erased. ${keys}`.trim());
+      heard = ""; link.buf.length = 0;
+      await link.writer.write(Uint8Array.from(latin("DOWNLOAD")));
+      for (const end = performance.now() + wait.answer; heard.length < 64 && !/V2_00_00|#UPDATE\?/.test(heard);) {
+        const got = await link.take(1, end);
+        if (!got) break;
+        heard += String.fromCharCode(...got);
+      }
+    }
+    await step([V2_ACK], wait.step, 1, "The radio stopped answering before anything was erased. Turn it off and start again.");
+    onStatus("Radio found. Flashing. Don't touch the radio or the cable.");
+    onProgress(0);
+    await step([...latin("F-ERASE"), 0xFF, 40, 6, 136, 25, 19, 3, 24, 32], wait.erase, 3, `The radio didn't confirm the erase. ${V2_AGAIN}`);
+    await step(latin("PROGRAM1"), wait.step, 2, `The radio stopped after the erase. ${V2_AGAIN}`);
+    let sum = 0;
+    for (let at = 0; at < program.length; at += BOOT_CHUNK) {
+      const data = program.subarray(at, at + BOOT_CHUNK);
+      for (const b of data) sum += b;
+      await step([at >>> 24, at >>> 16 & 255, at >>> 8 & 255, at & 255, 0, ...data], wait.step, 3, `The radio stopped taking the program after ${Math.round(at / program.length * 100)}%. ${V2_AGAIN}`);
+      onProgress(Math.min(0.99, (at + data.length) / program.length));
+    }
+    await step([...latin("END"), 0xFF, 0xFF, sum >>> 24, sum >>> 16 & 255, sum >>> 8 & 255, sum & 255], wait.end, 3, `The radio's final check failed. ${V2_AGAIN}`);
+    onProgress(1);
   } finally {
     await link.close();
   }

@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SRC, RADIOS = ROOT / "src", ROOT / "radios"
 PAGE = ROOT / "BaoForge.html"
-MODULES = {"__CPS_RADIOS__": "cps_radios.js", "__CPS_FLASH__": "cps_flash.js", "__CPS_APPS__": "cps_apps.js", "__CPS_FACTORY__": "cps_factory.js",
+MODULES = {"__CPS_RADIOS__": "cps_radios.js", "__CPS_FLASH__": "cps_flash.js", "__CPS_PRO__": "cps_pro.js", "__CPS_APPS__": "cps_apps.js", "__CPS_FACTORY__": "cps_factory.js",
            "__CPS_UPDATES__": "cps_updates.js", "__CPS_SELF__": "cps_self.js", "__CPS_ANIM__": "cps_anim.js"}
 # Radios that run the AR-5RM's firmware in their own build: the folder, the name, and what the lists say about it.
 BUILDS = {"yp07": ("yp07", "AR-5RM Radio Mod for YP07 (test)", "the YP07 test firmware", "for radios that show 5RHNRFB-YP07"),
