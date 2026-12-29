@@ -472,7 +472,7 @@ async function openFirmwareFile(bytes, name) {
 }
 
 async function chooseFirmware(bytes, label) {
-  const image = parseFirmware(bytes, imageKind());
+  const { knownOnly } = profile(), image = knownOnly ? { region: bytes, system: null } : parseFirmware(bytes, imageKind());
   const sha = await sha256Hex(bytes);
   const [, name, more = {}] = KNOWN_FIRMWARE[sha] ?? [], madeFor = madeForRadio(sha), named = name ? undefined : namedFor(label);
   if (madeFor && !fitsRadio(madeFor)) {
@@ -481,6 +481,7 @@ async function chooseFirmware(bytes, label) {
   if (named && named !== radioId()) {
     throw new Error(`By its name, ${label} is for the ${RADIOS[named].name}. The CPS is set to ${profile().name}. The wrong firmware can stop a radio from working, so it wasn't kept.`);
   }
+  if (knownOnly && !name) throw new Error(`BaoForge only sends a ${profile().name} files it knows, and ${label} isn't one of them. The wrong one can leave this radio dead.`);
   firmwareChoice = { label, bytes, sha, image, madeFor, known: Boolean(name), factory: Boolean(more.factory), then: more.then ?? "" };
   $("fwReady").checked = false;          // the check is for this file, not the one before it
   renderFirmwareList();
@@ -490,6 +491,11 @@ async function chooseFirmware(bytes, label) {
 /* A file the user chose, on its own or in a ZIP. */
 async function openFirmware(bytes, name) {
   const file = await openFirmwareFile(bytes, name);
+  if (KNOWN_FIRMWARE[await sha256Hex(file.bytes)]?.[2]?.rebuild && radioId() === "mini") {
+    const item = FIRMWARE_FILES.find(f => f.id === "mini");
+    file.bytes = miniBackToStock(await getFirmwareFile(item, appsStatus), file.bytes);
+    if (!KNOWN_FIRMWARE[await sha256Hex(file.bytes)]) throw new Error("The file made from it isn't the one that is known to work, so it wasn't kept.");
+  }
   await chooseFirmware(file.bytes, file.name);
   const { known } = firmwareChoice;
   appsStatus(known ? `${file.name} is ready to flash.`
@@ -690,13 +696,14 @@ async function runAppsAction(kind) {
       needCertain();
       const { image, then, factory } = firmwareChoice, now = profile(), apps = now.pages.includes("apps") && !factory;
       appsStatus(now.wakes ? "Looking for the radio…" : `Flashing ${firmwareChoice.label}. Don't touch the radio or the cable.`);
-      const packets = await flashFirmware(await getPort(), image, f => { started = true; progress(f); },
+      const send = radioId() === "mini" ? (port, { region }, ...more) => flashMini(port, region, ...more) : flashFirmware;
+      await send(await getPort(), image, f => { started = true; progress(f); },
         { keys: now.boot, wake: now.wakes ? { look: 8000, find: 150000, every: 30 } : null, onStatus: text => appsStatus(text) });
       $("fwReady").checked = false;
       firmwareChoice.note = "";
       const { madeFor } = firmwareChoice, other = madeFor && madeFor !== radioId();
       if (other) { chooseRadio(madeFor); savedRadio(madeFor); }
-      appsStatus(`Firmware written (${packets} packets) and the radio is restarting. ${other ? `The CPS is now set to ${profile().name}. ` : ""}${then || (apps ? "When it shows its normal screen, open the Apps page and read the slots." : "Wait for its normal screen.")}`, "ok");
+      appsStatus(`Firmware written, and the radio is restarting. ${other ? `The CPS is now set to ${profile().name}. ` : ""}${then || (apps ? "When it shows its normal screen, open the Apps page and read the slots." : "Wait for its normal screen.")}`, "ok");
       $("flashedNext").hidden = !apps;
       if (apps) $("flashedNext").scrollIntoView?.({ block: "center" });
     } catch (error) {

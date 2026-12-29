@@ -187,7 +187,7 @@ test("each radio offers only the pages its firmware has", () => run(`
   assert.ok(pages.uv21r.includes("picture") && pages.uv21r.join() === pages.ar5rm.join() && !pages.yeti.includes("picture"));
   assert.ok(!pages.yeti.includes("tone") && pages.yeti.includes("appearance"));
   assert.ok(!pages.kestrel.includes("appearance") && !pages.kestrel.includes("tone"));
-  for (const id of ["rhpro", "mini"]) assert.equal(pages[id].join(), "channels,drafts,updates");
+  for (const id of ["rhpro", "mini"]) assert.equal(pages[id].join(), "channels,drafts,firmware,updates");
   chooseRadio("mini");
   port = new AnyRadio("mini");
   await readSettings();

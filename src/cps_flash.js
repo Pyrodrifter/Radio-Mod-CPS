@@ -17,6 +17,7 @@ const IMAGES = {
   bf: { ext: "BF", most: 0xF000, ram: 0x20004000 },
   kdhx: { ext: "kdhx", most: 255 * BOOT_CHUNK, ram: 0x20100000 },
   bin: { ext: "bin", most: 0x1E000, ram: 0x20020000 },
+  ufw: { ext: "ufw" },                      // the UV-5R Mini's container, which only known files are taken of
 };
 
 /* The loader unscrambles the blocks between the first two and the last two. Doing it twice undoes it. */
@@ -124,6 +125,7 @@ function bootFrame(cmd, args, data = new Uint8Array(0)) {
 const LINE_GLITCH = /^(BreakError|FramingError|ParityError|BufferOverrunError)$/;
 class SteadyLink extends Link {
   async open(baudRate = 115200, signals = { dataTerminalReady: true, requestToSend: true }) {
+    this.closed = false; this.buf.length = 0;
     await this.port.open({ baudRate });
     if (this.port.setSignals) await this.port.setSignals(signals).catch(() => {});
     this.writer = this.port.writable.getWriter();
@@ -242,4 +244,166 @@ async function flashFirmware(serialPort, image, onProgress = () => {}, { keys = 
   } finally {
     await link.close();
   }
+}
+
+/* ---------- the UV-5R Mini ---------- */
+/* The radio drives: it asks for the bytes it wants and this only answers, first in its update mode and then, after it has
+   restarted, in its loader. Frame: AA 55, length (command and data), command, data, CRC. The facts are from the UV-5R Mini
+   Radio Mod's mini_fw_update.py. */
+const MINI_SLOW = 9600, MINI_FAST = 38400, MINI_MOST = 0x1000;
+const MINI_RATE = 1, MINI_DATA = 2, MINI_RESULT = 3, MINI_LENGTH = 4, MINI_PING = 6;
+const MINI_TIMES = { listen: 2000, ping: 1000, find: 60000, settle: 300, hello: 1500, quiet: 4000, restart: 3000, idle: 60000, reply: 10 };
+const MINI_AGAIN = "Leave the cable in, turn the radio off and on without holding any button (the screen stays dark), and flash again. It then goes on more slowly, for about 10 minutes.";
+const MINI_ERRORS = {
+  0x01: "The radio says this file isn't for it. Nothing was written. Turn it off and on.",
+  0x83: "The radio refused the file: it is for other firmware. Nothing was written.",
+  0x86: "The radio says it has this firmware already, or can't replace what it has with this file. Nothing was erased.",
+  0x87: `The radio took nothing. ${MINI_AGAIN}`,
+  0x88: `Everything was sent, but the radio's final check failed. ${MINI_AGAIN}`,
+  0x8A: "This file is for another factory version than the one on the radio. Nothing was written. Turn it off and on.",
+  0x8F: "The radio's memory is laid out for another file. Nothing was erased. Turn it off and on.",
+  0x90: "The file is too long for this radio. Nothing was erased.",
+};
+const readLe32 = (bytes, at) => (bytes[at] | bytes[at + 1] << 8 | bytes[at + 2] << 16 | bytes[at + 3] << 24) >>> 0;
+const le32 = value => [value & 255, value >>> 8 & 255, value >>> 16 & 255, value >>> 24];
+
+class MiniLink extends SteadyLink {
+  signals = false;
+  start(rate) { this.rate = rate; return this.open(rate, { dataTerminalReady: this.signals, requestToSend: this.signals }); }
+  async setSignals() {
+    this.signals = true;
+    if (this.port.setSignals) await this.port.setSignals({ dataTerminalReady: true, requestToSend: true }).catch(() => {});
+  }
+  /* A port only changes its speed by being opened again, and what was sent has to be out of the cable by then. */
+  async setRate(rate) {
+    if (rate === this.rate) return;
+    await new Promise(res => setTimeout(res, Math.max(0, (this.busyUntil ?? 0) - performance.now())));
+    await this.close();
+    await this.start(rate);
+  }
+  async send(cmd, data = []) {
+    const f = Uint8Array.from([0xAA, 0x55, data.length + 1 & 255, data.length + 1 >> 8, cmd, ...data, 0, 0]), crc = crc16(f.subarray(0, -2));
+    f[f.length - 2] = crc & 255; f[f.length - 1] = crc >> 8;
+    await this.writer.write(f);
+    this.busyUntil = performance.now() + f.length * 10000 / this.rate + 40;       // ten bits a byte, and a margin
+  }
+  async peek(n, until) { const got = await this.take(n, until); if (got) this.buf.unshift(...got); return got; }
+  /* The next whole frame, or null. The radio's own are short, so a long one is noise that looks like a start. */
+  async frame(ms) {
+    for (const until = performance.now() + ms; ;) {
+      const head = await this.peek(7, until);
+      if (!head) return null;
+      const length = head[2] | head[3] << 8;
+      if (head[0] === 0xAA && head[1] === 0x55 && length && length <= 256) {
+        const f = await this.peek(length + 6, until);
+        if (f && (f.at(-2) | f.at(-1) << 8) === crc16(f.slice(0, -2))) { this.buf.splice(0, f.length); return { cmd: f[4], data: f.slice(5, -2) }; }
+      }
+      this.buf.shift();
+    }
+  }
+}
+
+async function flashMini(serialPort, image, onProgress = () => {}, { keys = "", onStatus = () => {}, times = MINI_TIMES } = {}) {
+  const link = new MiniLink(serialPort);
+  let fast = MINI_FAST, inLoader = false, reads = 0, area = 0, furthest = 0, greeting = false, missed = 0;
+  /* Names the loader's speed and changes to it. It then greets again at that speed. */
+  const setLoaderRate = async () => {
+    inLoader = true;
+    await link.send(MINI_RATE, le32(fast));
+    greeting = link.rate !== fast;
+    await link.setRate(fast);
+  };
+  await link.start(MINI_SLOW);
+  try {
+    /* A radio that talks first was left in the middle of an update. It goes on at the slow, safe speed. */
+    onStatus("Looking for the radio…");
+    let first = null;
+    for (const until = performance.now() + times.listen; !first && performance.now() < until;) {
+      const f = await link.frame(until - performance.now());
+      if (f?.cmd === MINI_RATE) first = f;
+    }
+    if (first) {
+      onStatus("The radio is in the middle of an update. Going on slowly, which takes about 10 minutes. Don't touch the radio or the cable.");
+      fast = MINI_SLOW;
+      await setLoaderRate();
+    } else {
+      const from = performance.now();
+      for (let pong = false; !pong;) {
+        const spent = performance.now() - from;
+        if (spent > times.find) throw new Error(`The radio didn't answer, so nothing was written. ${keys}`.trim());
+        if (spent > times.find / 2 && !link.signals) await link.setSignals();      // some cables pass its answers only then
+        await link.send(MINI_PING);
+        for (let f = await link.frame(times.ping); f && !pong; f = pong ? null : await link.frame(times.settle)) pong = f.cmd === MINI_RATE && !f.data.length;
+      }
+      while (await link.frame(times.settle)) { /* answers to earlier pings */ }
+      onStatus("Radio found. This takes about 4 minutes, and the screen may go dark. Don't touch the radio or the cable.");
+      await link.send(MINI_RATE, le32(MINI_SLOW));
+    }
+
+    for (let heard = performance.now(); ;) {
+      const fastLoader = inLoader && link.rate === MINI_FAST && area && !greeting;
+      const f = await link.frame(greeting ? times.hello : fastLoader ? times.quiet : times.idle);
+      if (!f) {
+        if (greeting && missed++ < 5 || fastLoader && performance.now() - heard < times.idle) {
+          /* It missed the change of speed or started over, and greets once at the slow speed. Offer the speed again either way. */
+          await link.setRate(MINI_SLOW);
+          await link.frame(times.restart);
+          await setLoaderRate();
+          continue;
+        }
+        throw new Error(`The radio stopped answering. ${inLoader ? MINI_AGAIN : "Nothing was written yet. Turn it off and start again."}`);
+      }
+      heard = performance.now(); greeting = false;
+      const { cmd, data } = f;
+      if (cmd === MINI_RATE) {
+        if (inLoader || reads) await setLoaderRate();
+      } else if (cmd === MINI_LENGTH && inLoader && data.length >= 4) {
+        area = readLe32(data, 0);
+        await link.send(MINI_LENGTH, data);
+      } else if (cmd === MINI_RESULT && data.length) {
+        if (inLoader) await link.send(MINI_RESULT, data);
+        if (data[0] || !inLoader) throw new Error(MINI_ERRORS[data[0]] ?? `The radio ended the update with code ${data[0]}. ${inLoader ? MINI_AGAIN : "Nothing was written."}`);
+        onProgress(1);
+        await new Promise(res => setTimeout(res, times.settle));            // the answer has to leave the cable
+        return image.length;
+      } else if (cmd === MINI_DATA && data.length >= 8) {
+        const from = readLe32(data, 0), length = readLe32(data, 4);
+        if (!length || length > MINI_MOST || from + length > image.length) throw new Error("The radio asked for something that isn't in the file, so nothing more was sent. This file may be for another version of the radio.");
+        reads++;
+        if (inLoader) await new Promise(res => setTimeout(res, times.reply)); // it needs a moment to listen again
+        await link.send(MINI_DATA, [...data.slice(0, 8), ...image.subarray(from, from + length)]);
+        if (inLoader && area) onProgress(furthest = Math.max(furthest, Math.min(0.99, (from + length) / image.length)));
+      }
+    }
+  } finally {
+    await link.close();
+  }
+}
+
+/* The Mini refuses Baofeng's own file as it is. Its contents go into the container of the Radio Mod's file, whose loader
+   part takes them; only the three checksums over them change. After the project's make_back_to_stock.py, by lllSANTOSlll. */
+const MINI_CONTENTS = 0x200, MINI_CONTENTS_SIZE = 0x7B000;
+function miniContainer(bytes) {
+  const wrong = () => new Error("That isn't firmware for a UV-5R Mini.");
+  const cipher = part => { let key = 0xFFFF; return part.map(b => { const out = b ^ key & 255; key = (key << 1 ^ (key & 0x8000 ? 0x1021 : 0)) & 0xFFFF; return out; }); };
+  if (bytes.length < MINI_CONTENTS + MINI_CONTENTS_SIZE) throw wrong();
+  const head = cipher(bytes.slice(0, 0x40)), count = head[8] | head[9] << 8;
+  if (count < 1 || count > 5) throw wrong();
+  const entries = Array.from({ length: count }, (_, i) => cipher(bytes.slice(0x40 + i * 0x50, 0x90 + i * 0x50)));
+  const entry = entries.find(e => String.fromCharCode(...e.subarray(0x40, 0x49)) === "flash.bin");
+  if (!entry || readLe32(entry, 8) !== MINI_CONTENTS || readLe32(entry, 12) !== MINI_CONTENTS_SIZE) throw wrong();
+  const contents = bytes.subarray(MINI_CONTENTS, MINI_CONTENTS + MINI_CONTENTS_SIZE);
+  if ((entry[4] | entry[5] << 8) !== crc16(contents)) throw new Error("That firmware file is damaged. Get it again.");
+  return { head, entries, entry, contents, cipher };
+}
+function miniBackToStock(custom, stock) {
+  const { head, entries, entry, cipher } = miniContainer(custom), { contents } = miniContainer(stock), made = custom.slice();
+  const put = (into, at, crc) => { into[at] = crc & 255; into[at + 1] = crc >> 8; };
+  made.set(contents, MINI_CONTENTS);
+  put(entry, 4, crc16(contents));
+  entries.forEach((e, i) => made.set(cipher(e), 0x40 + i * 0x50));
+  put(head, 2, crc16(made.subarray(0x40, 0x40 + entries.length * 0x50)));
+  put(head, 0, crc16(head.subarray(2)));
+  made.set(cipher(head));
+  return made;
 }
