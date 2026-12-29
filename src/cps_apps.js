@@ -62,16 +62,6 @@ const STANDARD_APPS = ["SETTINGS", "TEXT", "CHAN MGR", "SEARCH/QT SCAN", "SPECTR
 const PERMANENT_APP = "SETTINGS";
 const SLOT_BACKUP_MAGIC = "SLOTBAK1";
 
-const BOOT_HEADER = 0xAA, BOOT_FOOTER = 0xEF, BOOT_ACK = 0x06, BOOT_CHUNK = 1024;
-const BOOT_HANDSHAKE = 0x01, BOOT_UPDATE = 0x03, BOOT_PACKAGES = 0x04, BOOT_END = 0x45;
-const BOOT_APP_START = 0x08001000, BOOT_FLASH_END = 0x08010000;
-const BOOT_ERRORS = {
-  0xE1: "The bootloader reported a handshake, command or frame error.",
-  0xE2: "The bootloader reported a sequence or length mismatch.",
-  0xE3: "The bootloader couldn't write its flash.",
-  0xE5: "The bootloader didn't recognise a command.",
-};
-
 let slotState = null;          // what the radio held at the last read: [{ name, size, hash, empty, unknown }]
 let slotPlan = Array(SLOT_COUNT).fill("keep");   // "keep" | "empty" | "app:NAME" | "backup"
 let slotBackups = {};          // slot -> 32 KB image loaded from a backup file
@@ -367,98 +357,6 @@ async function applySlotPlan(link, status, onProgress = () => {}) {
     onProgress((i + 1) / touched.length);
   }
   return { state: await readSlotState(link), written: touched, backup: name };
-}
-
-/* ---------- firmware over the KDH bootloader (same protocol as flash_bf.py) ---------- */
-function parseBf(bytes) {
-  if (bytes.length < 24) throw new Error("That file is too short to be firmware.");
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const count = bytes[0], length = view.getUint32(1), auxiliary = view.getUint32(5);
-  if (count !== 1 || auxiliary !== 0 || bytes.length !== 16 + length || length > BOOT_FLASH_END - BOOT_APP_START) {
-    throw new Error("That .BF isn't a single application image for this bootloader.");
-  }
-  const stack = view.getUint32(16, true), reset = view.getUint32(20, true);
-  if (!(stack > 0x20000000 && stack <= 0x20004000 && stack % 4 === 0)) throw new Error("That firmware's stack pointer is outside the radio's RAM.");
-  if (!(reset & 1) || (reset & ~1) >>> 0 < BOOT_APP_START || (reset & ~1) >>> 0 >= BOOT_APP_START + length) {
-    throw new Error("That firmware's start address is outside the image.");
-  }
-  return bytes.subarray(16);
-}
-
-async function sha256Hex(bytes) {
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
-}
-
-function bootFrame(cmd, args, data = new Uint8Array(0)) {
-  const body = new Uint8Array(4 + data.length);
-  body[0] = cmd; body[1] = args; body[2] = data.length >> 8; body[3] = data.length & 255;
-  body.set(data, 4);
-  const crc = crc16(body);
-  const frame = new Uint8Array(body.length + 4);
-  frame[0] = BOOT_HEADER; frame.set(body, 1);
-  frame[frame.length - 3] = crc >> 8; frame[frame.length - 2] = crc & 255; frame[frame.length - 1] = BOOT_FOOTER;
-  return frame;
-}
-
-class BootLink extends Link {
-  /* Replies carry no data; the bootloader also echoes what it was sent, which is skipped. */
-  async bootReply(cmd, request, deadline) {
-    while (true) {
-      const h = await this.take(1, deadline);
-      if (!h) return false;
-      if (h[0] !== BOOT_HEADER) continue;
-      const head = await this.take(4, deadline);
-      if (!head) return false;
-      const length = head[2] << 8 | head[3];
-      if (length > BOOT_CHUNK) continue;
-      const rest = await this.take(length + 3, deadline);
-      if (!rest) return false;
-      if (length || rest[2] !== BOOT_FOOTER) continue;
-      const packet = [BOOT_HEADER, ...head, ...rest];
-      if (packet.length === request.length && packet.every((b, i) => b === request[i])) continue;
-      if ((rest[0] << 8 | rest[1]) !== crc16(head)) continue;
-      const [replyCmd, status] = head;
-      if (replyCmd === cmd) {
-        if (status === BOOT_ACK) return true;
-        throw new Error(BOOT_ERRORS[status] || `The bootloader answered with status ${status}.`);
-      }
-      if (BOOT_ERRORS[replyCmd]) throw new Error(BOOT_ERRORS[replyCmd]);
-    }
-  }
-
-  async bootSend(cmd, args = 0, data = undefined, retries = 1) {
-    const frame = bootFrame(cmd, args, data);
-    for (let i = 0; i < retries; i++) {
-      this.buf.length = 0;
-      await this.writer.write(frame);
-      if (await this.bootReply(cmd, frame, performance.now() + 2000)) return;
-    }
-    throw new Error(cmd === BOOT_HANDSHAKE
-      ? "The bootloader didn't answer. Turn the radio off, hold both small side buttons, turn it on, and keep the screen black."
-      : `The bootloader stopped answering (command ${cmd}).`);
-  }
-}
-
-async function flashFirmware(serialPort, region, onProgress = () => {}) {
-  const link = new BootLink(serialPort);
-  await link.open();
-  try {
-    await link.bootSend(BOOT_HANDSHAKE, 0, new TextEncoder().encode("BOOTLOADER"), 5);
-    const packages = Math.ceil(region.length / BOOT_CHUNK);
-    await link.bootSend(BOOT_PACKAGES, 0, Uint8Array.of(packages));
-    for (let seq = 0; seq < packages; seq++) {
-      const chunk = new Uint8Array(BOOT_CHUNK);
-      chunk.set(region.subarray(seq * BOOT_CHUNK, (seq + 1) * BOOT_CHUNK));
-      // A lost reply may mean this page was written already: stop, and start over from page 0.
-      await link.bootSend(BOOT_UPDATE, seq, chunk);
-      onProgress((seq + 1) / packages);
-    }
-    await link.bootSend(BOOT_END);
-    return packages;
-  } finally {
-    await link.close();
-  }
 }
 
 /* ---------- Apps page and Firmware page ---------- */
