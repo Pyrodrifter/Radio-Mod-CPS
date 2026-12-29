@@ -5565,7 +5565,7 @@ const FIRMWARE_FILES = [
     about: "Its own large, plain screens on a radio part built on Kestrel, with US repeaters, airports, weather and FM stations built in. It takes the place of the radio's apps. It transmits only where the licenses you choose on the radio allow it, and never on marine or MURS channels.",
     file: "Beowulf_0.4.0_installer.html", size: 1003818, sha: "4649338a38e3eb4e5762b7356497297471927ddce77dced1ade4679ee60e783d",
     repo: "KaraZajac/Beowulf", commit: "6dead27c8c43fce3b08e84f925e1c36eee7ff05a", path: "site/public/installer/index.html" },
-  {"id": "uv25mod", "name": "AR-5RM Radio Mod for UV-25 (test)", "by": "Pyrodrifter", "date": "2026-12-28", "about": "The AR-5RM firmware with its 30 UIs, for the UV-25. Not tried on a real radio yet.", "file": "UV25_UI_RETICLE.BF", "size": 57932, "sha": "a3fb9870ca7734e605ab3f5b0c370adb19510708078f103e5bdadb8fc28e3786", "repo": "Pyrodrifter/AR-5RM-Radio-Mod", "commit": "6a8477d93d9e15073b476955fd32c1511dc47f4d", "path": "UV-25 Firmware/Firmware/UV25_UI_RETICLE.BF"},
+  {"id": "uv25mod", "name": "AR-5RM Radio Mod for UV-25 (test)", "by": "Pyrodrifter", "date": "2026-12-28", "about": "The AR-5RM firmware with its 30 UIs, for the UV-25. So far it has run on one real UV-25.", "file": "UV25_UI_RETICLE.BF", "size": 57932, "sha": "a3fb9870ca7734e605ab3f5b0c370adb19510708078f103e5bdadb8fc28e3786", "repo": "Pyrodrifter/AR-5RM-Radio-Mod", "commit": "6a8477d93d9e15073b476955fd32c1511dc47f4d", "path": "UV-25 Firmware/Firmware/UV25_UI_RETICLE.BF"},
   { id: "uv25", name: "UV-25 Radio Mod v0.14", by: "jakegarrett13-afk", date: "2026-12-20", about: "The UV-5RM firmware, built for the UV-25.",
     file: "UV-25_firmware_v0.14.BF", size: 60152, sha: "f79b8b11313eaf4532dc3154c3d847443dd19b6b30d4749b2f18631723e29bba",
     repo: "jakegarrett13-afk/UV-25-Radio-Mod", commit: "52e66a4fa4a3b4f3d4599f020243260f0b258727", path: "builds/UV-25_firmware_v0.14.BF" },
@@ -9014,7 +9014,7 @@ function upCheckApp(bytes, name) {
    build.py --release writes it. The file itself is BaoForge.html at the tag v0.4.0, and must match the size and
    SHA-256. "app" is the oldest Windows app that can run it. The Windows app installs the new page by itself
    (desktop/update.cjs). A browser can't replace the file someone opened, so there it is offered to save. */
-const CPS_VERSION = "0.3.4";
+const CPS_VERSION = "0.4.0";
 const SELF_REPO = "Pyrodrifter/Radio-Mod-CPS";
 const SELF_WEB = `https://github.com/${SELF_REPO}`;
 const SELF_RAW = `https://raw.githubusercontent.com/${SELF_REPO}/`;

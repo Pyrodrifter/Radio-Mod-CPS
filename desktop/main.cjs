@@ -200,7 +200,7 @@ function installBridge(win) {
   });
   ipcMain.handle("cps:save-file", async (event, name, data) => {
     if (!allowed(event)) throw new Error("The CPS window is required to save files.");
-    if (typeof name !== "string" || !/^[a-z0-9][\w-]*(\.[\w-]+)*\.(csv|bin|json|app|html|bf|ufw|dat)$/i.test(name)) {
+    if (typeof name !== "string" || !/^[a-z0-9][\w-]*(\.[\w-]+)*\.(csv|bin|json|txt|app|html|bf|ufw|dat)$/i.test(name)) {
       throw new Error("Invalid CPS file name.");
     }
     if (typeof data !== "string" && !ArrayBuffer.isView(data)) {

@@ -202,10 +202,15 @@ test("the Windows app opens the download pages and saves every firmware file", (
   const part = (from, to) => { const at = main.indexOf(from); assert.ok(at > 0, from); return main.slice(at, main.indexOf(to, at) + to.length); };
   const app = vm.runInNewContext(`${part("const externalLinks", "]);")} ${part("const repoPage", ";")} ${part("const userFiles", "\n];")}
     ({ opens: url => externalLinks.has(url) || url.startsWith(repoPage), kind: name => userFiles.find(k => k.name.test(name))?.title, takes: name => ${part("/^[a-z0-9]", "$/i")}.test(name) })`);
+  // Every backup the page names after the time, in any of its files. Channels as CSV are the user's own file, with a save window.
+  const src = path.resolve(__dirname, "../src");
+  const names = fs.readdirSync(src).filter(f => /\.(js|html)$/.test(f)).flatMap(f => [...fs.readFileSync(path.join(src, f), "utf8").matchAll(/`([^`\n]*)-\$\{stamp\(\)\}(\.\w+)`/g)]);
+  const backups = names.filter(([, , kind]) => kind !== ".csv").map(([, name, kind]) => name.replace(/\$\{.*\}/, "ar-5rm") + "-20261228-120000" + kind);
   return run(`
     const { opens, kind, takes } = windowsApp;
     for (const f of FIRMWARE_PAGES) assert.ok(opens(f.page), f.page);
     for (const f of FIRMWARE_FILES) { assert.ok(takes(f.file), f.file); assert.equal(kind(f.file), "Save firmware", f.file); }
-    for (const name of ["factory-backup-ar-5rm-20261228-120000.bin", "uv-5rh-pro-factory-20261228-120000.bin", "uv-5rh-pro-full-copy-20261228-120000.bin"]) { assert.ok(takes(name)); assert.equal(kind(name), undefined, name); }
-  `, { windowsApp: app });
+    assert.ok(backups.length >= 8, backups.join());
+    for (const name of backups) { assert.ok(takes(name), name); assert.equal(kind(name), undefined, name); }
+  `, { windowsApp: app, backups });
 });

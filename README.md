@@ -34,10 +34,6 @@ There is one BaoForge for every radio. Choose how you want to run it:
 Other browsers can't reach the cable. All three include this project's firmware, apps and startup art. You also need a Baofeng
 programming cable.
 
-> [!NOTE]
-> **For now, use the website to flash.** The steps below, factory firmware, Beowulf and the UV-25 with 30 UIs are newer than the
-> download and the Windows app, which are still version 0.3.4. The next release brings them there too.
-
 ## Set up your radio
 
 > [!WARNING]

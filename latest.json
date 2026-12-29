@@ -1,9 +1,9 @@
 {
   "format": "baoforge-latest-v1",
-  "version": "0.3.4",
-  "date": "2026-12-27",
-  "notes": "Apps and firmware now have a page each. On the Apps page, Read slots and Write apps are next to the slots, as numbered steps. After flashing, a button takes you to the apps. The firmware and the apps themselves are unchanged.",
-  "size": 19961884,
-  "sha256": "c401f91ea48777dab3c3aa3c2b402000d7bec99fe57e4a7ef968d291db9dd6a3",
+  "version": "0.4.0",
+  "date": "2026-12-29",
+  "notes": "One flasher for Baofeng radios, now in three steps. New: factory firmware, Beowulf, a UV-25 version with 30 UIs, and more radios. 25 UIs have new screens, and all 30 have bug fixes: flash your UI again to get them. Most of this has only run on simulated radios, so save a backup first. Windows app: download it again to save message backups.",
+  "size": 22490967,
+  "sha256": "c806293da06228cf248a3e89814d096decf0f8f5471a433ae21254c3d58dc7ff",
   "app": "0.3.0"
 }

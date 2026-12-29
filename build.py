@@ -23,6 +23,7 @@ MODULES = {"__CPS_RADIOS__": "cps_radios.js", "__CPS_FLASH__": "cps_flash.js", "
 # Radios that run the AR-5RM's firmware in their own build: the folder, the name, and what the lists say about it.
 BUILDS = {"yp07": ("yp07", "AR-5RM Radio Mod for YP07 (test)", "the YP07 test firmware", "for radios that show 5RHNRFB-YP07"),
           "uv25mod": ("uv25", "AR-5RM Radio Mod for UV-25 (test)", "the UV-25 test firmware", "for the UV-25")}
+TRIED = {"uv25mod": "So far it has run on one real UV-25"}
 sys.dont_write_bytecode = True
 
 
@@ -138,7 +139,7 @@ def build():
             + "".join(f'  "{key}": ["{name}", {json.dumps(label)}],\n' for key, label in info.get("old_firmware", {}).items()))
         put(f"  /* __{folder.upper()}_FIRMWARE__ */\n", "  " + json.dumps({
             "id": name, "name": title, "by": "Pyrodrifter", "date": release_["date"],
-            "about": f"The AR-5RM firmware with its 30 UIs, {fits}. Not tried on a real radio yet.", "file": release_["file"],
+            "about": f"The AR-5RM firmware with its 30 UIs, {fits}. {TRIED.get(name, 'Not tried on a real radio yet')}.", "file": release_["file"],
             "size": newest_.stat().st_size, "sha": sha(newest_), "repo": release_["repo"], "commit": release_["commit"],
             "path": f"{release_['folder']}/{release_['file']}"}) + ",\n")
     put("  /* __UV21R_FIRMWARE__ */\n", "  " + json.dumps({
