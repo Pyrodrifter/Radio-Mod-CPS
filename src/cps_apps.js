@@ -65,7 +65,7 @@ const SLOT_BACKUP_MAGIC = "SLOTBAK1";
 let slotState = null;          // what the radio held at the last read: [{ name, size, hash, empty, unknown }]
 let slotPlan = Array(SLOT_COUNT).fill("keep");   // "keep" | "empty" | "app:NAME" | "backup"
 let slotBackups = {};          // slot -> 32 KB image loaded from a backup file
-let firmwareChoice = null;     // { label, bytes, sha, image, madeFor, known, factory, then }
+let firmwareChoice = null;     // { label, bytes, sha, image, madeFor, known, factory, then, kind }
 let stagedApps = [];           // downloaded apps waiting for a slot read to know where they go
 
 const fromBase64 = text => Uint8Array.from(atob(text), ch => ch.charCodeAt(0));
@@ -472,9 +472,9 @@ async function openFirmwareFile(bytes, name) {
 }
 
 async function chooseFirmware(bytes, label) {
-  const { knownOnly } = profile(), image = knownOnly ? { region: bytes, system: null } : imageKind() === "dat" ? parseDat(bytes) : parseFirmware(bytes, imageKind());
-  const sha = await sha256Hex(bytes);
-  const [, name, more = {}] = KNOWN_FIRMWARE[sha] ?? [], madeFor = madeForRadio(sha), named = name ? undefined : namedFor(label);
+  const sha = await sha256Hex(bytes), [, name, more = {}] = KNOWN_FIRMWARE[sha] ?? [], { knownOnly } = profile();
+  let image = more.kind ? null : knownOnly ? { region: bytes, system: null } : imageKind() === "dat" ? parseDat(bytes) : parseFirmware(bytes, imageKind());
+  const madeFor = madeForRadio(sha), named = name ? undefined : namedFor(label);
   if (madeFor && !fitsRadio(madeFor)) {
     throw new Error(`${label} is ${name}, made for the ${RADIOS[madeFor].name}. The CPS is set to ${profile().name}. The wrong firmware can stop a radio from working, so it wasn't kept.`);
   }
@@ -482,10 +482,11 @@ async function chooseFirmware(bytes, label) {
     throw new Error(`By its name, ${label} is for the ${RADIOS[named].name}. The CPS is set to ${profile().name}. The wrong firmware can stop a radio from working, so it wasn't kept.`);
   }
   if (knownOnly && !name) throw new Error(`BaoForge only sends a ${profile().name} files it knows, and ${label} isn't one of them. The wrong one can leave this radio dead.`);
-  firmwareChoice = { label, bytes, sha, image, madeFor, known: Boolean(name), factory: Boolean(more.factory), then: more.then ?? "" };
+  image ??= await specialFirmware(more.kind, bytes);
+  firmwareChoice = { label, bytes, sha, image, madeFor, known: Boolean(name), factory: Boolean(more.factory), then: more.then ?? "", kind: more.kind };
   $("fwReady").checked = false;          // the check is for this file, not the one before it
   renderFirmwareList();
-  firmwareFacts({ "Ready to flash": label, ...(name ? { Recognized: `${name[0].toUpperCase()}${name.slice(1)}` } : {}), Size: `${bytes.length.toLocaleString()} bytes in ${firmwareBlocks(image)} packets`, "SHA-256": sha });
+  firmwareFacts({ "Ready to flash": label, ...(name ? { Recognized: `${name[0].toUpperCase()}${name.slice(1)}` } : {}), Size: `${bytes.length.toLocaleString()} bytes${more.kind ? "" : ` in ${firmwareBlocks(image)} packets`}`, "SHA-256": sha });
   refreshAppsControls();
 }
 /* A file the user chose, on its own or in a ZIP. */
@@ -649,12 +650,12 @@ async function firmwareDownload(item, then) {
 }
 const hasOwnApps = id => RADIOS[id].has.includes("bundled");
 const useFirmware = item => firmwareDownload(item, async bytes => {
-  await chooseFirmware(bytes, item.file);
-  appsStatus(`${item.name} is downloaded, checked and ready to flash. Go on with step 3.${item.id === radioId() ? "" : hasOwnApps(item.id) ? " Afterwards the CPS switches to it and has its apps." : ` Afterwards, install the apps from the ${item.name} project.`}`, "ok");
+  await chooseFirmware(bytes, item.kind ? item.name : item.file);
+  appsStatus(`${item.name} is downloaded, checked and ready to flash. Go on with step 3.${item.kind ? "" : item.id === radioId() ? "" : hasOwnApps(item.id) ? " Afterwards the CPS switches to it and has its apps." : ` Afterwards, install the apps from the ${item.name} project.`}`, "ok");
 });
 const saveFirmware = item => firmwareDownload(item, async bytes => {
   const saved = await saveFile(item.file, bytes, "application/octet-stream");
-  appsStatus(saved === false ? "The file wasn't saved." : `Saved ${item.file}. It's for the ${item.id === "yeti" || item.id === "kestrel" ? "UV-5RM" : RADIOS[item.id].name} only.`, saved === false ? "" : "ok");
+  appsStatus(saved === false ? "The file wasn't saved." : item.kind ? `Saved ${item.file}. Open it in Chrome or Edge to install ${item.name} without BaoForge, or open it here.` : `Saved ${item.file}. It's for the ${item.id === "yeti" || item.id === "kestrel" ? "UV-5RM" : RADIOS[item.id].name} only.`, saved === false ? "" : "ok");
 });
 
 /* ---------- the three steps of the Firmware page ---------- */
@@ -663,6 +664,7 @@ let fwView = "";                  // the kind of firmware shown in step 2, or ""
 /* What step 3 says for this radio. */
 function firmwareSteps() {
   const now = profile(), id = radioId();
+  if (firmwareChoice?.kind) return beowulfSteps(firmwareChoice.kind);
   const check = now.check ?? (id === "uv21r" ? "Check that this is the UV-21R with the NRF board. Other UV-21R boards need different firmware."
     : `Check the radio: hold 8 while turning it on. For ${now.board ?? now.name.replace(" (test)", "")} firmware the ID must read ${now.flash}.`);
   return {
@@ -686,7 +688,7 @@ function renderFirmwareList() {
     const about = item.about + (item.page ? ` Download ${item.file} there, then open it here.` : "") + (fits ? "" : ` ${RADIOS[item.id].flash ? `Hardware ID ${RADIOS[item.id].flash}.` : `For the ${RADIOS[item.id].name}.`}`);
     const address = item.page ?? (item.repo && `https://github.com/${item.repo}`);
     const actions = item.page ? [webLink(item.page, "Go to the download", "button"), button("Open the file", item.name, () => $("fwFile").click())]
-      : [...(fits ? [button(chosen ? "Chosen" : "Use", item.name, item.use ?? (() => useFirmware(item)), chosen)] : []), ...(item.repo ? [button("Save file", item.name, () => saveFirmware(item))] : [])];
+      : [...(fits ? [button(chosen ? "Chosen" : "Use", item.name, item.use ?? (() => useFirmware(item)), chosen)] : []), ...(item.repo && item.kind !== "back" ? [button("Save file", item.name, () => saveFirmware(item))] : [])];
     return make("li", { className: chosen ? "chosen" : "" },
       make("div", {}, make("h3", {}, address ? webLink(address, item.name) : item.name, by), make("p", { className: "muted", textContent: about })),
       make("div", { className: "actions" }, ...actions));
@@ -726,12 +728,14 @@ function renderFirmwareList() {
   for (const [id, text] of Object.entries(firmwareSteps())) $(id).textContent = text;
   $("fwUnknown").hidden = !firmwareChoice || firmwareChoice.known;
   $("fwUnknown").textContent = firmwareChoice && !firmwareChoice.known ? `BaoForge doesn't know ${firmwareChoice.label}. Only flash it if you're sure it was made for the ${now.name}. The wrong firmware can stop a radio from working.` : "";
-  $("fwBack").textContent = factory.length ? "To go back to the factory firmware later, choose it in step 2." : "Nobody has published the factory firmware for this radio, so there is no way back to it.";
+  $("fwFlash").textContent = { beowulf: "Install Beowulf", back: "Put it back" }[firmwareChoice?.kind] ?? "Flash firmware";
+  $("fwBack").textContent = firmwareChoice?.kind ? beowulfBack(firmwareChoice.kind) : factory.length ? "To go back to the factory firmware later, choose it in step 2." : "Nobody has published the factory firmware for this radio, so there is no way back to it.";
 }
 
 async function runAppsAction(kind) {
   if (kind === "flash") {
     // The bootloader speaks its own protocol, so this doesn't go through withLink.
+    if (firmwareChoice?.kind) return flashSpecial();
     if (busy) return;
     let started = false;
     setBusy(true);

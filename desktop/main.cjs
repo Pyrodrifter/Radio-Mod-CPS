@@ -21,6 +21,7 @@ const userFiles = [
   { name: /\.ufw$/i, title: "Save firmware", filter: { name: "Radio firmware", extensions: ["ufw"] } },
   { name: /\.dat$/i, title: "Save firmware", filter: { name: "Radio firmware", extensions: ["dat"] } },
   { name: /^(?!.*-\d{8}-\d{6}\.bin$).*\.bin$/i, title: "Save firmware", filter: { name: "Radio firmware", extensions: ["bin"] } },   // backups end in the time
+  { name: /^beowulf.*\.html$/i, title: "Save firmware", filter: { name: "Web page", extensions: ["html"] } },   // it is a page that installs itself
   { name: /\.html$/i, title: "Save the CPS page", filter: { name: "Web page", extensions: ["html"] } },
 ];
 const csp = [

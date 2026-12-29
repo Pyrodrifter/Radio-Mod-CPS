@@ -98,7 +98,7 @@ test("step 2 keeps looks, other firmware and factory firmware apart", () => run(
   assert.ok(shown("uiPanel")); assert.ok(!shown("fwPane")); assert.ok(!shown("fwFactoryPane"));
   await $("fwViewFactory").fire("click");
   assert.ok(shown("fwFactoryPane")); assert.ok(!shown("uiPanel"));
-  assert.equal($("fwFactory").children.length, 1); assert.match($("fwFactory").text(), /V0.22/); assert.doesNotMatch($("fwList").text(), /Factory/);
+  assert.equal($("fwFactory").children.length, 2); assert.match($("fwFactory").text(), /V0.22, from Beowulf/); assert.match($("fwFactory").text(), /V0.22/); assert.doesNotMatch($("fwList").text(), /Factory/);
   assert.match($("fwBack").textContent, /To go back/);
   chooseRadio("uv21r"); await settle(); renderFirmwareList();
   assert.ok(shown("uiPanel"), "a new radio starts at its first kind"); assert.ok(!shown("fwViewFactory")); assert.match($("fwBack").textContent, /no way back/);

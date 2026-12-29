@@ -11,13 +11,14 @@ import datetime
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC, RADIOS = ROOT / "src", ROOT / "radios"
 PAGE = ROOT / "BaoForge.html"
-MODULES = {"__CPS_RADIOS__": "cps_radios.js", "__CPS_FLASH__": "cps_flash.js", "__CPS_PRO__": "cps_pro.js", "__CPS_APPS__": "cps_apps.js", "__CPS_FACTORY__": "cps_factory.js",
+MODULES = {"__CPS_RADIOS__": "cps_radios.js", "__CPS_FLASH__": "cps_flash.js", "__CPS_PRO__": "cps_pro.js", "__CPS_BEOWULF__": "cps_beowulf.js", "__CPS_APPS__": "cps_apps.js", "__CPS_FACTORY__": "cps_factory.js",
            "__CPS_UPDATES__": "cps_updates.js", "__CPS_SELF__": "cps_self.js", "__CPS_ANIM__": "cps_anim.js"}
 # Radios that run the AR-5RM's firmware in their own build: the folder, the name, and what the lists say about it.
 BUILDS = {"yp07": ("yp07", "AR-5RM Radio Mod for YP07 (test)", "the YP07 test firmware", "for radios that show 5RHNRFB-YP07"),
@@ -40,6 +41,12 @@ def sha(path):
 def js_string(value):
     """JSON inside a JavaScript string, which the page parses only when it is needed."""
     return json.dumps(json.dumps(value))
+
+
+def scoped(code):
+    """A JavaScript module as the inside of a function that returns what the module exports."""
+    gives = re.findall(r"^export (?:async )?(?:class|const|function) (\w+)", code, re.M)
+    return re.sub(r"^export ", "", code, flags=re.M) + f"return {{ {', '.join(gives)} }};"
 
 
 def startup_tones(folder):
@@ -77,6 +84,8 @@ def build():
         for reserved in ("</script", "<!--", "/* ---------- wiring"):
             assert reserved not in code.lower(), f"{name} must not contain {reserved}"
         put(f"/* {marker} */", code)
+
+    put("/* __BEOWULF_RADIO__ */", scoped(text(SRC / "vendor/beowulf-radio.js")))
 
     version = json.loads(text(ROOT / "desktop/package.json"))["version"]
     put("__CPS_VERSION__", version)

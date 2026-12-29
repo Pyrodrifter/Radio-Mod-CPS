@@ -125,9 +125,9 @@ function bootFrame(cmd, args, data = new Uint8Array(0)) {
    offers a new one, so listening goes on. */
 const LINE_GLITCH = /^(BreakError|FramingError|ParityError|BufferOverrunError)$/;
 class SteadyLink extends Link {
-  async open(baudRate = 115200, signals = { dataTerminalReady: true, requestToSend: true }) {
+  async open(baudRate = 115200, signals = { dataTerminalReady: true, requestToSend: true }, options = {}) {
     this.closed = false; this.buf.length = 0;
-    await this.port.open({ baudRate });
+    await this.port.open({ baudRate, ...options });
     if (this.port.setSignals) await this.port.setSignals(signals).catch(() => {});
     this.writer = this.port.writable.getWriter();
     this.reader = this.port.readable.getReader();

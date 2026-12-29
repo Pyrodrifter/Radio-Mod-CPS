@@ -113,8 +113,9 @@ test("each radio takes only its own kind of file", () => run(`
 
 test("factory firmware is offered where one is published, and says it is Baofeng's", () => run(`
   const factory = id => { chooseRadio(id); return firmwareChoices().mine.filter(f => f.factory).map(f => f.file); };
-  assert.deepEqual(factory("ar5rm"), ["Baofeng_UV-5RM_5RHNRF_V0.22.BF"]);
-  assert.deepEqual(factory("uv5rmnrf"), ["Baofeng_UV-5RM_5RHNRF_V0.22.BF"]);
+  const v022 = ["Baofeng_UV-5RM_5RHNRF_V0.22.BF", "Baofeng_UV-5RM_5RHNRF_V0.22_letters.bin"];     // the second is the way back from Beowulf
+  assert.deepEqual(factory("ar5rm"), v022);
+  assert.deepEqual(factory("uv5rmnrf"), v022);
   assert.deepEqual(factory("rhbk"), ["5RH_BK_V0.14_231123.BF"]);
   assert.deepEqual(factory("uv32"), ["Baofeng-UV-32-stock-Ver0.30.bin"]);
   for (const id of ["yp07", "uv5rm", "plus", "uv25", "uv25mod", "uv21r", "yeti", "kestrel"]) assert.deepEqual(factory(id), [], id);

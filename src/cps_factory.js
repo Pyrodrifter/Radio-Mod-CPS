@@ -33,6 +33,7 @@ class StockLink extends Link {
     for (const [bytes, length] of STOCK_HELLOS) {
       const reply = await this.ask(bytes, length);
       if (!reply) throw new Error("The radio stopped answering. Turn it off and on, and try again.");
+      if (bytes[0] === 0x46 && String.fromCharCode(...reply).startsWith("Beowulf")) throw new Error(BEOWULF_ANSWERS);   // it speaks this for CHIRP
       if (bytes[0] === 0x4D) model = String.fromCharCode(...reply.filter(b => b >= 32 && b < 127)).trim();
     }
     return model;

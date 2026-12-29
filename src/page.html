@@ -568,6 +568,7 @@ tbody td.note { color: var(--muted); }
 .mono { font-family: var(--mono); font-size: 12.5px; }
 .steps { margin: 0 0 14px; padding-left: 20px; color: var(--ink-2); font-size: 13px; line-height: 1.6; }
 .steps li + li { margin-top: 4px; }
+.steps li.now { color: var(--ink); font-weight: 600; }
 .finder { justify-content: space-between; align-items: end; }
 .finder h2 { margin: 0; font-size: 17px; color: var(--ink); }
 .finder .toolbar { align-items: end; }
@@ -1528,7 +1529,7 @@ dialog .grid { margin-top: 14px; }
       </section>
       </div>
       <p id="firmwareMissing" class="strip" hidden>Firmware is not included in this build.</p>
-      <input type="file" id="fwFile" accept=".bf,.BF,.kdhx,.bin,.ufw,.dat,.zip" class="hidden" aria-label="Choose firmware">
+      <input type="file" id="fwFile" accept=".bf,.BF,.kdhx,.bin,.ufw,.dat,.zip,.html" class="hidden" aria-label="Choose firmware">
     </section>
 
     <section class="page" id="page-updates" aria-labelledby="updatesTitle" hidden>
@@ -1944,6 +1945,7 @@ class Link {
       const r = await this.take(1, performance.now() + 1000);
       if (r && r[0] === 0x06) return;
     }
+    if (await runsBeowulf(this)) throw new Error(BEOWULF_ANSWERS);
     throw new Error("The radio didn't answer. Make sure it's on at its normal screen and the cable is pushed fully in. A radio that still has factory firmware has to be flashed first, on the Firmware page.");
   }
 
@@ -4681,6 +4683,7 @@ async function bulkDelete() {
 /* __CPS_RADIOS__ */
 /* __CPS_FLASH__ */
 /* __CPS_PRO__ */
+/* __CPS_BEOWULF__ */
 /* __CPS_APPS__ */
 /* __CPS_FACTORY__ */
 /* __CPS_UPDATES__ */

@@ -50,7 +50,7 @@ that fits, or says why your radio can't be flashed. These are the ones it can fl
 |---|---|
 | `5RHNRF`, on an AR-5RM | **AR-5RM** |
 | `5RHNRF`, on a UV-5RM PLUS | **UV-5RM PLUS** |
-| `5RHNRF`, on a UV-5RM or UV-5RH | **UV-5RM NRF (test)**, only to put the factory firmware back |
+| `5RHNRF`, on a UV-5RM or UV-5RH | **UV-5RM NRF (test)**, for Beowulf or the factory firmware |
 | `5RHNRFB-YP07` | **UV-5RM**, or **AR-5RM YP07 (test)** to be one of the first to try that version |
 | `UV21NRF`, on a board marked `BF_UV21_HD_V1.1` | **UV-21R NRF** |
 | `UV25NRF` | **UV-25**, or **UV-25 with 30 UIs (test)** to be one of the first to try that version |
@@ -102,7 +102,7 @@ Step 2 shows what fits your radio:
 
 - **Looks:** on the AR-5RM, YP07, UV-21R and UV-25 with 30 UIs. Select **Use this UI** under the one you like. You can change it later.
 - **Other firmware:** from other projects. Select **Use**. Some can't be downloaded by BaoForge: get those with **Go to the download**,
-  then select **Open the file**. A ZIP doesn't need to be unpacked.
+  then select **Open the file**. A ZIP doesn't need to be unpacked. [Beowulf](docs/GUIDE.md#beowulf) is here too, and is installed a little differently.
 - **Factory firmware:** puts back what the radio came with, where that has been published.
 
 Then select **Continue to step 3**.
@@ -175,7 +175,7 @@ The **[guide](docs/GUIDE.md)** explains every page.
 | [UV-5RM](https://github.com/jakegarrett13-afk/UV-5RM-Radio-Mod), [PLUS](https://github.com/jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod), [UV-25](https://github.com/jakegarrett13-afk/UV-25-Radio-Mod) | Channels, bands, settings, keys, startup picture and tone, messages, apps, firmware |
 | [Yetifeng5RM](https://github.com/bryceroyal/Yetifeng5RM), [Kestrel](https://github.com/polystirenman/UV-5RM-Kestrel) | Most of the same |
 | [UV-5RH PRO](https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD), [UV-5R Mini](https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD) | Channels, bands, messages, and firmware (**not tried on a real radio yet**) |
-| [UV-32](https://github.com/uv32-wavex/wavex-uv32), [UV-25 Plus](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware), [GM-5RH](https://github.com/Donbow2007/gm5rh-at1846s-firmware), [UV-5RM and UV-5RH with 5RHBK](https://github.com/Remus322/CYBER-5RH), UV-5RM with 5RHNRF, BF-F8HP Pro | Firmware only (**not tried on a real radio yet**) |
+| [UV-32](https://github.com/uv32-wavex/wavex-uv32), [UV-25 Plus](https://github.com/dekiller82/baofeng-uv25-plus-custom-firmware), [GM-5RH](https://github.com/Donbow2007/gm5rh-at1846s-firmware), [UV-5RM and UV-5RH with 5RHBK](https://github.com/Remus322/CYBER-5RH), UV-5RM and UV-5RH with 5RHNRF ([Beowulf](https://github.com/KaraZajac/Beowulf)), BF-F8HP Pro | Firmware only (**not tried on a real radio yet**) |
 
 **BaoForge can put the factory firmware back on:** AR-5RM, UV-5RM and UV-5RH with `5RHNRF` or `5RHBK`, UV-32, UV-25 Plus,
 BF-F8HP Pro, and UV-5R Mini. It doesn't contain those files. It downloads them from where they have been published, or you open a
@@ -203,7 +203,7 @@ You need Python 3, and Node.js for the tests.
 
 ```
 python build.py
-node --test tests/cps_tests.js tests/cps_modules_tests.js tests/cps_radios_tests.js tests/cps_factory_tests.js tests/uv21r_tests.js tests/self_tests.js tests/flash_tests.js tests/flash_radio_tests.js tests/flash_mini_tests.js tests/flash_pro_tests.js tests/flash_page_tests.js
+node --test tests/cps_tests.js tests/cps_modules_tests.js tests/cps_radios_tests.js tests/cps_factory_tests.js tests/uv21r_tests.js tests/self_tests.js tests/flash_tests.js tests/flash_radio_tests.js tests/flash_mini_tests.js tests/flash_pro_tests.js tests/flash_page_tests.js tests/beowulf_tests.js
 ```
 
 `build.py` makes `BaoForge.html`.
@@ -236,5 +236,6 @@ GPL-3.0, see [LICENSE](LICENSE). It started in the AR-5RM fork of
 [Yetifeng5RM](https://github.com/bryceroyal/Yetifeng5RM) by bryceroyal, and app slots and settings follow
 [Kestrel](https://github.com/polystirenman/UV-5RM-Kestrel) by polystirenman. Pass prediction uses satellite.js
 ([MIT license](src/vendor/satellite-LICENSE.md)).
+Beowulf is installed by its own project's code, by [KaraZajac](https://github.com/KaraZajac/Beowulf) (GPL-3.0).
 
 Provided as is, with no warranty. Not affiliated with Baofeng.

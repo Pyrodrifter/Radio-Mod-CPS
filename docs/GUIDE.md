@@ -85,7 +85,7 @@ ten.
 | **Kestrel** | [Kestrel](https://github.com/polystirenman/UV-5RM-Kestrel) by polystirenman | `5RHNRF B` or `5RHNRFB-YP07` | Channels and bands, settings, side keys, firmware and all 16 app slots |
 | **UV-5RH PRO** | [UV-5RH PRO Radio Mod](https://github.com/jakegarrett13-afk/UV-5RH-PRO-RADIO-MOD) | Checked by BaoForge | Channels and bands, quick messages, firmware. Moves a PRO over from Baofeng's firmware, if that is `v1_0_09` on hardware `v1_0_0` |
 | **UV-5R Mini** | [UV-5R Mini Radio Mod](https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD) | `5RMINI NRFB` or `5MINI NRFB` | Channels and bands, quick messages, firmware. Only the files BaoForge knows |
-| **UV-5RM NRF (test)** | Baofeng's own only | `5RHNRF` | Firmware |
+| **UV-5RM NRF (test)** | [Beowulf](https://github.com/KaraZajac/Beowulf) by KaraZajac, and Baofeng's own | `5RHNRF` | Firmware |
 | **UV-5RM or UV-5RH BK (test)** | [CYBER-5RH](https://github.com/Remus322/CYBER-5RH) by Remus322 | `5RHBK` | Firmware |
 | **GM-5RH (test)** | [GM-5RH firmware](https://github.com/Donbow2007/gm5rh-at1846s-firmware) by Donbow2007 | `5RHL` | Firmware |
 | **BF-F8HP Pro NRF (test)** and **NRFB (test)** | BTECH's own only | `NRF` or `NRFB` | Firmware |
@@ -118,3 +118,27 @@ radio, BaoForge can only back it up and flash over it.
 
 The factory firmware belongs to its maker, so BaoForge doesn't contain it. It takes each file from where it has been published and
 checks it.
+
+### Beowulf
+
+[Beowulf](https://github.com/KaraZajac/Beowulf) is another firmware from scratch, by KaraZajac, with US repeaters, airports, weather
+and FM stations built in. BaoForge offers version 0.4.0 under **Other firmware**:
+
+| Radio | Has it run there? |
+|---|---|
+| UV-5RM and UV-5RH with `5RHNRF` | On three real radios, with its own installer |
+| AR-5RM with `5RHNRF` | Only on simulated radios |
+| UV-5RM with `5RHNRF B`, `5RHNRFB` or `5RHNRFB-YP07` | Only on simulated radios. There is no way back to Baofeng's firmware |
+| UV-5RM PLUS | Nobody has tried it, but the parts it uses are connected the same way. There is no way back to Baofeng's firmware |
+| UV-25, UV-21R and all others | No. They are built differently, so BaoForge refuses it |
+
+- **Before:** charge the battery and leave the radio on its normal screen, not in flash mode. BaoForge copies what is on it, saves the
+  files, and then tells you when to hold the two side buttons.
+- **It replaces the apps**, and its channels are set on the radio or with CHIRP as Baofeng 5RM. On an AR-5RM it doesn't see the
+  channels of the AR-5RM Radio Mod, and it can write over them.
+- **It transmits** only where the licenses you choose on the radio allow it, and never on marine or MURS channels.
+- **Back to a Radio Mod:** flash it as usual. Then open the saved `radio-backup` file on the **Channels** page and write it, and use
+  **Restore backup** on the **Apps** page with the saved `app-slots-backup` file. If a file wasn't saved, there was nothing to save.
+- **Back to Baofeng's firmware:** choose **Factory firmware V0.22, from Beowulf**. It also puts back Baofeng's letters, which Beowulf
+  has replaced and Baofeng's firmware needs. The plain V0.22 doesn't. BaoForge offers it for an AR-5RM, UV-5RM or UV-5RH that shows
+  `5RHNRF` without a B, and nobody has tried it on a real radio yet.

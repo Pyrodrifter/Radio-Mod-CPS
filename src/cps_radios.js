@@ -506,7 +506,8 @@ function renderYetiThemes() {
 
 /* ---------- firmware this CPS recognizes ---------- */
 /* SHA-256 of the files the projects publish, so one for another radio is caught before it is flashed. After the radio and the
-   name: factory, for Baofeng's own; also, other radios it fits; then, what to do once it is on the radio. */
+   name: factory, for Baofeng's own; also, other radios it fits; then, what to do once it is on the radio; kind, for files
+   that need more than the bootloader (cps_beowulf.js). */
 const KNOWN_FIRMWARE = {
   /* __UV21R_KNOWN__ */
   /* __YP07_KNOWN__ */
@@ -529,6 +530,8 @@ const KNOWN_FIRMWARE = {
   "c394974b099bdd9e02d6ff4a3226243778720e1b4314ecf53b0e2ef79556ae25": ["yeti", "Yetifeng5RM"],
   "fca8dae24b6978426ba507f0572046f00d693115588345446037317fa0ee70da": ["kestrel", "Kestrel"],
   "628d194c66d4ba94fca012968664dfbe09331d48d0d2552140d134de35663eac": ["ar5rm", "Baofeng's factory firmware V0.22", { factory: true, also: ["uv5rmnrf"] }],
+  "11a11141cbf6f4e79c2c4e795b1cf58b1f35fbf7ad6825a340c253cb916cb3a7": ["ar5rm", "Baofeng's letters for the factory firmware V0.22", { factory: true, also: ["uv5rmnrf"], kind: "back" }],
+  "4649338a38e3eb4e5762b7356497297471927ddce77dced1ade4679ee60e783d": ["uv5rmnrf", "Beowulf 0.4.0", { also: ["ar5rm", "plus", "uv5rm"], kind: "beowulf" }],
   "2b9aa883196cbc57c12e1ec5b62ccd062dc589253d5cfacb50eef6faec171441": ["rhbk", "Baofeng's factory firmware V0.14", { factory: true }],
   "db58ac9be488032ee7c3e0ea9283f17239df1e018a1095c2514541c38bb8602b": ["rhbk", "Baofeng's factory firmware V0.13", { factory: true }],
   "575a1a4deb551d242f88aad597196c8b84bc336e799ff14ef62190ae7d9ba61c": ["rhbk", "Baofeng's factory firmware V0.12", { factory: true }],
@@ -573,6 +576,10 @@ const FIRMWARE_FILES = [
   { id: "plus", name: "UV-5RM PLUS Radio Mod", by: "jakegarrett13-afk", date: "2026-12-20", about: "The UV-5RM firmware, built for the PLUS.",
     file: "UV-5RM_PLUS_Radio_Mod.BF", size: 60116, sha: "8d37f7ec26a71468e432e22db4557b2dfd8e4e88c42abf61b26a558b13d9809b",
     repo: "jakegarrett13-afk/UV-5RM-PLUS-Radio-Mod", commit: "a4dd5829ed2c2d334307484ae941dd19aa82095c", path: "UV-5RM Custom Firmware/UV-5RM_PLUS_Custom_Firmware.BF" },
+  { id: "uv5rmnrf", kind: "beowulf", name: "Beowulf 0.4.0", by: "KaraZajac", date: "2026-12-28",
+    about: "Another firmware from scratch, with large, plain screens and US repeaters, airports, weather and FM stations built in. It takes the place of the radio's apps. It transmits only where the licenses you choose on the radio allow it, and never on marine or MURS channels.",
+    file: "Beowulf_0.4.0_installer.html", size: 1003818, sha: "4649338a38e3eb4e5762b7356497297471927ddce77dced1ade4679ee60e783d",
+    repo: "KaraZajac/Beowulf", commit: "6dead27c8c43fce3b08e84f925e1c36eee7ff05a", path: "site/public/installer/index.html" },
   /* __UV25_FIRMWARE__ */
   { id: "uv25", name: "UV-25 Radio Mod v0.14", by: "jakegarrett13-afk", date: "2026-12-20", about: "The UV-5RM firmware, built for the UV-25.",
     file: "UV-25_firmware_v0.14.BF", size: 60152, sha: "f79b8b11313eaf4532dc3154c3d847443dd19b6b30d4749b2f18631723e29bba",
@@ -587,9 +594,12 @@ const FIRMWARE_FILES = [
     file: "UV-5RH_PRO_0.14.5_CHANNEL_MEMORY.dat", size: 98384, sha: "61f08c51db5dd89e8991e2825876c7635fb50d9aab0f61923ba5f3b5edc746a8",
     repo: PRO_REPO, commit: PRO_AT, path: "artifacts/radio-0.14.5/UV-5RH_PRO_0.14.5_CHANNEL_MEMORY.dat" },
   /* Baofeng's own. None of it is in this CPS: it comes from where it is published. */
-  { id: "ar5rm", factory: true, name: "Factory firmware V0.22", by: "Baofeng", about: "Makes the radio what it was when new, for one that shows 5RHNRF without a B. Read out of a UV-5RM.",
+  { id: "ar5rm", factory: true, name: "Factory firmware V0.22", by: "Baofeng", about: "Makes the radio what it was when new, for one that shows 5RHNRF without a B. Read out of a UV-5RM. If Beowulf is on the radio, use the other one.",
     file: "Baofeng_UV-5RM_5RHNRF_V0.22.BF", size: 65552, sha: "628d194c66d4ba94fca012968664dfbe09331d48d0d2552140d134de35663eac",
     repo: "KaraZajac/baofeng-5rhnrf-stock", commit: "00fb12a0e8f9103b2bf0a918954355213dedf583", path: "Baofeng_UV-5RM_5RHNRF_V0.22.BF" },
+  { id: "ar5rm", factory: true, kind: "back", name: "Factory firmware V0.22, from Beowulf", by: "Baofeng", about: "The same firmware, for a radio that runs Beowulf. It also puts back Baofeng's letters, which Beowulf has replaced.",
+    file: "Baofeng_UV-5RM_5RHNRF_V0.22_letters.bin", size: 495616, sha: "11a11141cbf6f4e79c2c4e795b1cf58b1f35fbf7ad6825a340c253cb916cb3a7",
+    repo: "KaraZajac/baofeng-5rhnrf-stock", commit: "00fb12a0e8f9103b2bf0a918954355213dedf583", path: "Baofeng_UV-5RM_5RHNRF_V0.22_letters.bin" },
   { id: "rhbk", factory: true, name: "Factory firmware V0.14", by: "Baofeng", date: "2023-11-23", about: "Baofeng's update file for radios that show 5RHBK.",
     file: "5RH_BK_V0.14_231123.BF", size: 61276, sha: "2b9aa883196cbc57c12e1ec5b62ccd062dc589253d5cfacb50eef6faec171441",
     repo: "amoxu/Baofeng-UV-5RM-5RH-RE", commit: "cc03870e0e29d9ded34a55d907d00167e8e0bb6f", path: "factory_firmware/BK_BK4819/5RH_BK_V0.14_231123.BF" },
@@ -734,6 +744,8 @@ const OTHER_FIRMWARE = [
     about: "For the PRO with GPS. Only proven on firmware v1_0_09 with hardware v1_0_0." },
   { id: "mini", name: "UV-5R Mini Radio Mod", by: "jakegarrett13-afk", fits: "UV-5R Mini with ID 5RMINI NRFB or 5MINI NRFB", url: "https://github.com/jakegarrett13-afk/UV-5R_MINI_RADIO_MOD",
     about: "A rewrite for the Mini's own chip." },
+  { id: "uv5rmnrf", name: "Beowulf", by: "KaraZajac", fits: "UV-5RM, UV-5RH and AR-5RM with ID 5RHNRF, 5RHNRF B or 5RHNRFB", url: "https://github.com/KaraZajac/Beowulf",
+    about: "Another firmware from scratch, with repeaters, airports, weather and FM stations built in.", support: "Install it from the Firmware page. Its channels are set on the radio, or with CHIRP." },
   { id: "ar5rm", name: "AR-5RM MDC1200", by: "tpsmonitoruoche2024-web", fits: "AR-5RM with ID 5RHNRF", url: "https://github.com/tpsmonitoruoche2024-web/AR-5RM-MDC1200",
     about: "An AR-5RM version with MDC1200 signaling." },
 ];
@@ -769,7 +781,7 @@ function renderRadio() {
     pick.append(new Option("", "auto"), group("My radio", "mine"), group("With other firmware", "other"), group("Only to flash", "flash"));
     $("otherFirmware").replaceChildren(...OTHER_FIRMWARE.map(f => {
       return make("li", {}, make("h3", {}, make("a", { href: f.url, target: "_blank", rel: "noopener", textContent: f.name }), make("small", { textContent: `by ${f.by}` })),
-        make("p", { textContent: f.about }), make("p", { className: "muted", textContent: `Fits ${f.fits}. ${supportText(f.id)}` }));
+        make("p", { textContent: f.about }), make("p", { className: "muted", textContent: `Fits ${f.fits}. ${f.support ?? supportText(f.id)}` }));
     }));
   }
   pick.options[0].textContent = which.length ? `Automatic: ${RADIOS[which[0]].name}${which.length > 1 ? "?" : ""}` : "Automatic";

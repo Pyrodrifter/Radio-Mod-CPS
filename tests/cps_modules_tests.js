@@ -834,9 +834,9 @@ test("every listed firmware is a fixed file the CPS knows the radio and checksum
   assert.ok(FIRMWARE_FILES.length >= 7);
   for (const f of FIRMWARE_FILES) {
     assert.equal(KNOWN_FIRMWARE[f.sha]?.[0], f.id, f.name);
-    assert.match(firmwareUrl(f), /^https:\\/\\/raw\\.githubusercontent\\.com\\/[\\w.-]+\\/[\\w.-]+\\/[0-9a-f]{40}\\/[^ ]+\\.(BF|bin|ufw|dat)$/, f.name);
-    assert.match(f.file, /^[a-z0-9][\\w-]*(\\.[\\w-]+)*\\.(BF|bin|ufw|dat)$/i, "the desktop app must accept the file name");
-    assert.ok(f.size > 50000 && f.size <= 600000, f.name);
+    assert.match(firmwareUrl(f), /^https:\\/\\/raw\\.githubusercontent\\.com\\/[\\w.-]+\\/[\\w.-]+\\/[0-9a-f]{40}\\/[^ ]+\\.(BF|bin|ufw|dat|html)$/, f.name);
+    assert.match(f.file, /^[a-z0-9][\\w-]*(\\.[\\w-]+)*\\.(BF|bin|ufw|dat|html)$/i, "the desktop app must accept the file name");
+    assert.ok(f.size > 50000 && f.size <= (f.kind === "beowulf" ? 1100000 : 600000), f.name);
   }
 `));
 
@@ -844,11 +844,12 @@ test("the list shows what fits the chosen radio, and keeps the rest apart", () =
   const mine = id => { chooseRadio(id); return firmwareChoices().mine.map(f => f.id); };
   assert.deepEqual(mine("uv25"), ["uv25", "uv25mod"], "the one that has run on a real radio first");
   assert.deepEqual(mine("uv25mod"), ["uv25mod", "uv25"]);
-  assert.deepEqual(mine("uv5rm").sort(), ["kestrel", "uv5rm", "yeti", "yp07"]);
-  assert.deepEqual(mine("kestrel").sort(), ["kestrel", "uv5rm", "yeti", "yp07"], "the same radio, whatever it runs now");
-  assert.deepEqual(mine("plus"), ["plus"]);
+  assert.deepEqual(mine("uv5rm").sort(), ["kestrel", "uv5rm", "uv5rmnrf", "yeti", "yp07"], "with Beowulf, listed under the UV-5RM NRF");
+  assert.deepEqual(mine("kestrel").sort(), ["kestrel", "uv5rm", "uv5rmnrf", "yeti", "yp07"], "the same radio, whatever it runs now");
+  assert.deepEqual(mine("plus"), ["plus", "uv5rmnrf"]);
   assert.deepEqual(mine("uv21r"), ["uv21r"]);
-  assert.ok(mine("ar5rm").every(id => id === "ar5rm"));
+  assert.ok(mine("ar5rm").every(id => ["ar5rm", "uv5rmnrf"].includes(id)));
+  for (const id in RADIOS) { chooseRadio(id); assert.equal(firmwareChoices().mine.some(f => f.kind === "beowulf"), ["ar5rm", "uv5rmnrf", "plus", "yp07", "uv5rm", "yeti", "kestrel"].includes(id), id); }
   for (const id in RADIOS) { chooseRadio(id); const { mine, others } = firmwareChoices(); assert.equal(mine.length + others.length, FIRMWARE_FILES.length); }
 `));
 
@@ -904,7 +905,7 @@ test("the page lists the files with buttons, and the included firmware can be ch
   chooseRadio("uv5rm");
   renderFirmwareList();
   const rows = $("fwList").children;
-  assert.equal(rows.length, 4);
+  assert.equal(rows.length, 5);
   for (const row of rows) { row.button("Use"); row.button("Save file"); }
   assert.ok($("fwOthers").children.length >= 4);
   for (const row of $("fwOthers").children) assert.ok(!row.all().some(e => e.tagName === "BUTTON" && e.text() === "Use"));
